@@ -8,3 +8,5 @@
 - Random-match and private-room bot difficulty scales with the player's rank group (`getRankTier(profile.rank_points)` → per-group min/max word delay + word-length weights in GamePage's `scheduleNextAIWord`); tournament bots keep round-based difficulty. Values live only in that table so they can be tuned in one place.- Rematch: the sender joins the new room already ready, the accepter joins the room before marking the request accepted, and the sender tracks sent request ids in a ref that page-level resets never clear (polled until answered); this keeps both players entering the match even when realtime events or page resets are missed.
 
 - `lottie-react` is aliased in vite.config.ts to its ES build (`build/index.es.js`); the package's browser/UMD entry makes the default import an object in dev and crashes every Lottie screen.
+
+- Match screen visuals live in the `match-*` classes at the end of src/index.css (with a `max-height: 700px` compact block); GamePage only applies those classes, so the look is tuned in one place and short phones never overflow the letter grid.

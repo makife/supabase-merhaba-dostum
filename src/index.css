@@ -2684,3 +2684,320 @@ html.is-android-native .android-prize-hit-zone {
 .cream-panel .cream-checkbox { border-color: hsl(var(--primary) / 0.6); }
 .cream-panel .cream-dot { background: hsl(var(--foreground) / 0.18); }
 .cream-panel .cream-dot-active { background: hsl(var(--primary)); }
+
+/* ============================================================
+   Maç ekranı teması (match-*) — yalnızca GamePage maç görünümü
+   ============================================================ */
+:root {
+  --match-gold: 43 96% 56%;
+  --match-gold-deep: 32 81% 35%;
+  --match-navy: 222 60% 14%;
+  --match-navy-soft: 220 45% 28%;
+  --match-wood: 36 82% 88%;
+  --match-wood-deep: 30 44% 52%;
+  --match-wood-ink: 22 50% 16%;
+  --match-steel: 218 22% 42%;
+  --match-steel-light: 216 28% 65%;
+  --match-purple: 268 62% 34%;
+  --match-purple-deep: 272 68% 20%;
+}
+
+/* Geri / ses / ifade çubuğu — metalik gri düğme */
+button.match-chip,
+button.match-chip:hover,
+button.match-chip:focus {
+  height: 36px;
+  width: auto;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 2px solid hsl(var(--match-steel-light));
+  background: linear-gradient(180deg, hsl(var(--match-steel-light) / 0.95) 0%, hsl(var(--match-steel)) 45%, hsl(220 28% 26%) 100%);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.45), 0 3px 0 hsl(222 40% 12%);
+  color: hsl(0 0% 100%);
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-shadow: 0 1px 1px hsl(222 50% 10% / 0.7);
+}
+button.match-chip.match-chip-icon,
+button.match-chip.match-chip-icon:hover { width: 40px; padding: 0; }
+button.match-chip.match-chip-wide,
+button.match-chip.match-chip-wide:hover {
+  width: 100%;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, hsl(220 14% 46% / 0.9) 0%, hsl(222 18% 26% / 0.92) 100%);
+}
+
+/* Dijital süre göstergesi */
+.match-timer {
+  position: relative;
+  min-width: 132px;
+  height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, hsl(222 62% 12%) 0%, hsl(224 66% 7%) 100%);
+  border: 2px solid hsl(var(--match-steel-light));
+  box-shadow: inset 0 0 0 2px hsl(222 40% 20%), inset 0 0 14px hsl(187 92% 55% / 0.28), 0 3px 0 hsl(222 40% 12%);
+}
+.match-timer::before,
+.match-timer::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  width: 6px;
+  border-radius: 4px;
+  background: hsl(0 84% 58%);
+  box-shadow: 0 0 8px hsl(0 84% 58% / 0.9);
+}
+.match-timer::before { left: -7px; }
+.match-timer::after { right: -7px; }
+.match-timer.match-timer-danger {
+  border-color: hsl(0 84% 60%);
+  box-shadow: inset 0 0 0 2px hsl(0 60% 22%), inset 0 0 14px hsl(0 84% 58% / 0.35), 0 3px 0 hsl(222 40% 12%);
+}
+
+/* Oyuncu kalkanları */
+.match-shield {
+  position: relative;
+  width: min(100%, 148px);
+  margin-top: 10px;
+}
+.match-shield-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34px;
+  bottom: 0;
+  clip-path: polygon(9% 0, 91% 0, 100% 9%, 100% 76%, 50% 100%, 0 76%, 0 9%);
+}
+.match-shield-body::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(9% 0, 91% 0, 100% 9%, 100% 76%, 50% 100%, 0 76%, 0 9%);
+}
+.match-shield-player .match-shield-body {
+  background: linear-gradient(180deg, hsl(var(--match-gold)) 0%, hsl(var(--match-gold-deep)) 100%);
+}
+.match-shield-player .match-shield-body::after {
+  background: linear-gradient(180deg, hsl(var(--match-navy-soft)) 0%, hsl(var(--match-navy)) 100%);
+}
+.match-shield-opponent .match-shield-body {
+  background: linear-gradient(180deg, hsl(24 55% 62%) 0%, hsl(18 50% 28%) 100%);
+}
+.match-shield-opponent .match-shield-body::after {
+  background: linear-gradient(180deg, hsl(18 38% 34%) 0%, hsl(14 45% 18%) 100%);
+}
+.match-shield-content {
+  position: relative;
+  text-align: center;
+  padding: 0 8px 22px;
+}
+.match-avatar {
+  width: 60px;
+  height: 60px;
+}
+.match-avatar-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  max-width: none;
+  pointer-events: none;
+  z-index: 10;
+}
+.match-avatar-frame-gold { width: 100px; height: 100px; transform: translate(-50%, -51%); }
+.match-avatar-frame-bronze { width: 110px; height: 110px; transform: translate(-50%, -47.5%); }
+.match-name {
+  position: relative;
+  z-index: 11;
+  margin: 10px auto 0;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: hsl(0 0% 100%);
+  text-shadow: 0 1px 2px hsl(222 50% 8% / 0.8);
+}
+.match-score { font-family: "Fredoka", sans-serif; line-height: 1.1; }
+.match-vs {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: clamp(64px, 20vw, 92px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Joker paneli */
+.match-joker-panel {
+  padding: 6px 8px 8px;
+  border-radius: 14px;
+  border: 2px solid hsl(var(--match-gold) / 0.85);
+  background: linear-gradient(180deg, hsl(var(--match-purple)) 0%, hsl(var(--match-purple-deep)) 100%);
+  box-shadow: inset 0 0 0 2px hsl(var(--match-purple-deep)), inset 0 1px 0 2px hsl(280 70% 60% / 0.35);
+}
+.match-joker-title {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  color: hsl(var(--match-gold));
+  text-shadow: 0 1px 0 hsl(var(--match-purple-deep)), 0 0 6px hsl(var(--match-purple-deep));
+}
+button.match-joker {
+  border: 2px solid hsl(var(--match-steel-light) / 0.85);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px hsl(222 40% 10% / 0.6), inset 0 1px 0 1px hsl(0 0% 100% / 0.18);
+}
+button.match-joker-blue { background: radial-gradient(120% 120% at 50% 20%, hsl(205 85% 45%) 0%, hsl(222 62% 20%) 70%); }
+button.match-joker-gold { background: radial-gradient(120% 120% at 50% 20%, hsl(40 85% 42%) 0%, hsl(26 60% 16%) 70%); }
+button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hsl(272 75% 48%) 0%, hsl(266 62% 18%) 70%); }
+.match-joker-label {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: hsl(0 0% 100%);
+  text-shadow: 0 1px 2px hsl(222 50% 8% / 0.9);
+}
+.match-joker-count {
+  position: absolute;
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 0.65rem;
+  color: hsl(50 100% 62%);
+}
+
+/* Kelime kutusu */
+.match-word-box {
+  border: 1.5px solid hsl(0 0% 100% / 0.28);
+  background: linear-gradient(180deg, hsl(0 0% 100% / 0.22) 0%, hsl(0 0% 100% / 0.1) 100%);
+}
+.match-word-tiles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+  z-index: 10;
+}
+.match-word-tiles-placeholder { opacity: 0.6; z-index: 1; position: absolute; inset: 0 12px; width: auto; }
+.match-word-tile {
+  flex: 0 1 30px;
+  min-width: 0;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  border: 1.5px solid hsl(var(--match-gold-deep));
+  background: linear-gradient(180deg, hsl(45 96% 70%) 0%, hsl(36 90% 52%) 100%);
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6), 0 2px 0 hsl(26 70% 24%);
+  color: hsl(var(--match-wood-ink));
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  user-select: none;
+}
+.match-count {
+  min-width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  border: 2px solid hsl(var(--match-gold));
+  background: linear-gradient(180deg, hsl(var(--match-navy-soft)) 0%, hsl(var(--match-navy)) 100%);
+  box-shadow: 0 3px 0 hsl(222 50% 8%);
+  color: hsl(var(--match-gold));
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* Harf ızgarası */
+.match-grid-panel {
+  border-radius: 22px;
+  border: 1.5px solid hsl(0 0% 100% / 0.16);
+  background: hsl(222 40% 12% / 0.62);
+}
+.letter-button.match-tile {
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, hsl(38 92% 92%) 0%, hsl(var(--match-wood)) 45%, hsl(32 70% 78%) 100%);
+  box-shadow: inset 0 2px 0 hsl(0 0% 100% / 0.75), 0 4px 0 hsl(var(--match-wood-deep)), 0 6px 6px hsl(222 50% 6% / 0.45);
+  color: hsl(var(--match-wood-ink));
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.35rem, 6.4vw, 1.9rem);
+  line-height: 1;
+}
+.letter-button.match-tile:hover,
+.letter-button.match-tile:focus {
+  box-shadow: inset 0 2px 0 hsl(0 0% 100% / 0.75), 0 4px 0 hsl(var(--match-wood-deep)), 0 6px 6px hsl(222 50% 6% / 0.45);
+}
+.letter-button.match-tile.selected,
+.letter-button.match-tile.selected:hover,
+.letter-button.match-tile.selected:focus {
+  background: transparent;
+  box-shadow: none;
+}
+.match-tile-selected-text { color: hsl(222 75% 20%); }
+
+/* Sil / Gönder */
+button.match-action,
+button.match-action:hover,
+button.match-action:focus {
+  height: 48px;
+  border-radius: 14px;
+  color: hsl(0 0% 100%);
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-shadow: 0 1px 2px hsl(0 0% 0% / 0.45);
+}
+button.match-action-red,
+button.match-action-red:hover,
+button.match-action-red:focus {
+  border: 2px solid hsl(0 70% 28%);
+  background: linear-gradient(180deg, hsl(4 86% 58%) 0%, hsl(0 74% 38%) 100%);
+  box-shadow: inset 0 1px 0 hsl(20 100% 75% / 0.6), 0 4px 0 hsl(0 70% 20%);
+}
+button.match-action-green,
+button.match-action-green:hover,
+button.match-action-green:focus {
+  border: 2px solid hsl(130 70% 22%);
+  background: linear-gradient(180deg, hsl(125 72% 46%) 0%, hsl(132 76% 28%) 100%);
+  box-shadow: inset 0 1px 0 hsl(110 90% 75% / 0.6), 0 4px 0 hsl(134 70% 16%);
+}
+
+@media (max-height: 700px) {
+  .match-avatar { width: 42px; height: 42px; }
+  .match-avatar-frame-gold { width: 70px; height: 70px; }
+  .match-avatar-frame-bronze { width: 78px; height: 78px; }
+  .match-shield { width: min(100%, 120px); margin-top: 6px; }
+  .match-shield-body { top: 22px; }
+  .match-shield-content { padding-bottom: 12px; }
+  .match-name { margin-top: 5px; font-size: 0.8rem; }
+  .match-score.match-score { font-size: 1.4rem; line-height: 1.1; }
+  .match-timer { height: 36px; }
+  .match-joker-panel { padding: 4px 6px 6px; }
+  button.match-joker { padding-top: 3px; padding-bottom: 3px; }
+  button.match-joker > img { width: 22px; height: 22px; }
+  .match-word-box.match-word-box { height: 44px; }
+  .match-count { min-width: 40px; height: 40px; }
+  .match-grid-panel.match-grid-panel { padding: 8px 10px 10px; }
+  .match-grid-panel > .grid { row-gap: 8px; }
+  .letter-button.match-tile { min-height: 0; max-height: 41px; }
+  button.match-action, button.match-action:hover, button.match-action:focus { height: 40px; }
+  button.match-chip.match-chip-wide, button.match-chip.match-chip-wide:hover { height: 36px; }
+}

@@ -122,6 +122,9 @@ import { useGlobalResync } from "@/hooks/useGlobalResync";
 import nativeStorage, { STORAGE_KEYS } from "@/utils/nativeStorage";
 import { useAppReviewPrompt } from "@/hooks/useAppReviewPrompt";
 import SoundEffectsToggle from "@/components/SoundEffectsToggle";
+import matchVsImg from "@/assets/match/match-vs.png";
+import frameGoldDragon from "@/assets/match/frame-gold-dragon.png";
+import frameBronzeSpikes from "@/assets/match/frame-bronze-spikes.png";
 
 // Level calculation helper (same formula as LevelProgress)
 function calcLevelFromScore(totalScore: number): number {
@@ -9256,7 +9259,7 @@ const GamePage = ({
               key={`game-${currentRoom?.id || tournamentMatch?.id || "container"}`}
               className="fixed inset-0 relative overflow-hidden touch-none overscroll-none"
               style={{
-                background: "#1a1a2e",
+                background: "hsl(222 60% 8%)",
                 height: "var(--android-stable-height, 100dvh)",
                 maxHeight: "var(--android-stable-height, 100dvh)",
                 paddingTop: "calc(env(safe-area-inset-top, 8px) + 1rem)",
@@ -9284,15 +9287,15 @@ const GamePage = ({
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="text-xs px-2 py-1 h-8 text-slate-300 hover:text-white border border-white/10 hover:border-white/20 hover:bg-white/10"
+                    className="match-chip"
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       handleBackToMenu();
                     }}
                   >
-                    <ArrowLeft className="w-4 h-4 mr-1" />
-                    Çıkış
+                    <ArrowLeft className="w-4 h-4 mr-1" strokeWidth={3} />
+                    Geri
                   </Button>
 
                   {/* Orta kısım - Timer veya hedef + Turnuva bilgisi */}
@@ -9310,17 +9313,12 @@ const GamePage = ({
                       )}
                       <div className="relative">
                         <div
-                          className={`flex items-center justify-center h-9 px-4 rounded-xl transition-all duration-300 ${
+                          className={`match-timer flex items-center justify-center transition-opacity duration-300 ${
                             displayTime <= 9 ? "invisible opacity-0" : "visible opacity-100"
-                          } ${
-                            displayTime <= 30
-                              ? "bg-red-500/15 border border-red-500/40 shadow-[0_0_12px_rgba(239,68,68,0.25)]"
-                              : "bg-slate-900/70 border border-white/10"
-                          }`}
-                          style={{ minWidth: "110px" }}
+                          } ${displayTime <= 30 ? "match-timer-danger" : ""}`}
                         >
                           <span
-                            className={`font-mono text-lg font-black tracking-wider ${
+                            className={`font-mono text-2xl font-black tracking-wider ${
                               displayTime <= 30 ? "text-red-400" : "text-cyan-300"
                             }`}
                             style={{
@@ -9358,7 +9356,7 @@ const GamePage = ({
 
                   {/* Sağ taraf - Ses efekti aç/kapa + turnuva bilgisi */}
                   <div className="w-16 flex flex-col items-end justify-center gap-1">
-                    <SoundEffectsToggle />
+                    <SoundEffectsToggle className="match-chip match-chip-icon" />
                     {gameMode === "tournament" && (
                       <div className="text-[10px] text-slate-400">vs {getOpponentDisplayName()}</div>
                     )}
@@ -9380,7 +9378,8 @@ const GamePage = ({
                 )}
 
                 {/* Scores - Oyuncu kartları */}
-                <div ref={cardsRowRef} className="grid grid-cols-2 gap-3 relative mb-2">
+                <div ref={cardsRowRef} className="grid grid-cols-2 gap-3 relative mb-2 justify-items-center items-end">
+                  <img src={matchVsImg} alt="VS" className="match-vs" draggable={false} />
                   {/* Süre Azalıyor - avatar kartlarının ortasından kayan büyük yazı */}
                   <AnimatePresence>
                     {timeWarningPlayed && displayTime <= 30 && displayTime >= 27 && (
@@ -9419,16 +9418,13 @@ const GamePage = ({
                     )}
                   </AnimatePresence>
                   {/* Oyuncu kartı */}
-                  <div
-                    className="relative rounded-2xl border border-white/10 overflow-hidden"
-                    style={{ background: "linear-gradient(135deg, rgba(45,52,54,0.95) 0%, rgba(99,110,114,0.6) 100%)" }}
-                  >
-                    {/* Üst glow çizgisi */}
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-400/60 to-transparent" />
-                    <div className="p-3 text-center relative overflow-hidden">
+                  <div className="match-shield match-shield-player">
+                    <div className="match-shield-body" aria-hidden="true" />
+                    <div className="match-shield-content">
                       {isMultiplayerMode && emojiReactions.PlayerEmojiOverlay}
                       <div className="relative inline-block">
-                        <Avatar className="w-14 h-14 mx-auto mb-1.5 ring-2 ring-white/10">
+                        <img src={frameGoldDragon} alt="" aria-hidden="true" className="match-avatar-frame match-avatar-frame-gold" draggable={false} />
+                        <Avatar className="match-avatar mx-auto">
                           <AvatarImage src={profile?.avatar_url || user?.user_metadata?.avatar_url} alt="Profile" />
                           <AvatarFallback className="bg-slate-700">
                             <User className="w-7 h-7 text-slate-300" />
@@ -9440,17 +9436,17 @@ const GamePage = ({
                           </div>
                         )}
                       </div>
-                      <p className="text-xs text-slate-300 font-bold uppercase tracking-wider mb-1">Siz</p>
+                      <p className="match-name">Siz</p>
                       <ScorePop
                         score={playerScore}
                         burstAnimation={benimSkorAnim}
                         onBurst={() => playSpecialSound("/bubbleSkor.mp3")}
-                        className="text-2xl font-black"
+                        className="match-score text-3xl font-black"
                         style={{
-                          color: "#3B82F6",
-                          WebkitTextStroke: "1px #FFFFFF",
+                          color: "hsl(43 96% 56%)",
+                          WebkitTextStroke: "1.5px hsl(26 80% 22%)",
                           paintOrder: "stroke fill",
-                          textShadow: "0 0 12px rgba(59,130,246,0.5)",
+                          textShadow: "0 2px 0 hsl(26 80% 18%)",
                         }}
                       />
                       {gameType === "score" && (
@@ -9495,15 +9491,13 @@ const GamePage = ({
                   )}
 
                   {/* Rakip kartı */}
-                  <div
-                    className="relative rounded-2xl border border-white/10 overflow-hidden"
-                    style={{ background: "linear-gradient(135deg, rgba(45,52,54,0.95) 0%, rgba(99,110,114,0.6) 100%)" }}
-                  >
-                    <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-violet-400/60 to-transparent" />
-                    <div className="p-3 text-center relative overflow-hidden">
+                  <div className="match-shield match-shield-opponent">
+                    <div className="match-shield-body" aria-hidden="true" />
+                    <div className="match-shield-content">
                       {isMultiplayerMode && emojiReactions.OpponentEmojiOverlay}
                       <div className="relative inline-block">
-                        <Avatar className="w-14 h-14 mx-auto mb-1.5 ring-2 ring-white/10 bg-transparent">
+                        <img src={frameBronzeSpikes} alt="" aria-hidden="true" className="match-avatar-frame match-avatar-frame-bronze" draggable={false} />
+                        <Avatar className="match-avatar mx-auto bg-transparent">
                           <AvatarImage src={opponent.avatar} alt="Opponent" />
                           <AvatarFallback className="bg-slate-700">
                             <opponent.icon className="w-7 h-7 text-slate-300" />
@@ -9515,19 +9509,19 @@ const GamePage = ({
                           </div>
                         )}
                       </div>
-                      <p className="text-xs text-slate-300 font-bold uppercase tracking-wider mb-1 truncate max-w-[90px] mx-auto">
+                      <p className="match-name">
                         {opponent.name}
                       </p>
                       <ScorePop
                         score={opponentScore}
                         burstAnimation={rakipSkorAnim}
                         onBurst={() => playSpecialSound("/bubbleSkor.mp3")}
-                        className="text-2xl font-black"
+                        className="match-score text-3xl font-black"
                         style={{
-                          color: "#EF4444",
-                          WebkitTextStroke: "1px #FFFFFF",
+                          color: "hsl(2 88% 58%)",
+                          WebkitTextStroke: "1.5px hsl(0 70% 18%)",
                           paintOrder: "stroke fill",
-                          textShadow: "0 0 12px rgba(239,68,68,0.5)",
+                          textShadow: "0 2px 0 hsl(0 70% 14%)",
                         }}
                       />
                       {gameType === "score" && (
@@ -9595,21 +9589,18 @@ const GamePage = ({
                 )}
 
                 {/* Joker Panel */}
-                <div
-                  className="rounded-2xl border border-white/10 p-2 mb-1"
-                  style={{ background: "rgba(30,30,50,0.7)" }}
-                >
+                <div className="match-joker-panel mb-1">
                   <div ref={jokerHeaderRef} className="flex items-center gap-1.5 mb-1.5">
                     <img src="/icons/jokerler-gorsel.svg" className="w-5 h-5 object-contain" alt="Jokerler" />
-                    <img src="/icons/jokerler-text.svg" className="h-3.5 object-contain" alt="Jokerler" />
+                    <span className="match-joker-title">Jokerler</span>
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {/* Değiştir */}
                     <button
-                      className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors duration-150 overflow-visible ${
+                      className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 transition-colors duration-150 overflow-visible ${
                         jokers.degistir <= 0 || isJokerActive || !gameStarted
-                          ? "opacity-40 cursor-not-allowed border-white/5 bg-white/5"
-                          : "border-emerald-500/30 bg-emerald-900/30 active:scale-95"
+                          ? "match-joker match-joker-blue opacity-40 cursor-not-allowed"
+                          : "match-joker match-joker-blue active:scale-95"
                       }`}
                       onTouchStart={(e) => {
                         e.preventDefault();
@@ -9627,12 +9618,12 @@ const GamePage = ({
                       style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
                     >
                       <img src="/icons/degistir.svg" className="w-7 h-7 mb-0.5 object-contain" alt="Değiştir" />
-                      <span className="text-[10px] font-bold text-slate-300">Değiştir</span>
+                      <span className="match-joker-label">Değiştir</span>
                       <div className="absolute -top-2 -right-2 flex items-center justify-center">
-                        <img src="/icons/jokerler-badge.svg" className="w-7 h-7" alt="badge" />
+                        <img src="/icons/jokerler-badge.svg" className="w-8 h-8" alt="" />
                         <span
-                          className="absolute text-[10px] font-bold text-white"
-                          style={{ WebkitTextStroke: "0.5px black", textShadow: "0 0 2px black" }}
+                          className="match-joker-count"
+                          style={{ textShadow: "0 1px 1px black, 0 0 2px black" }}
                         >
                           {jokers.degistir}
                         </span>
@@ -9640,10 +9631,10 @@ const GamePage = ({
                     </button>
                     {/* Fısılda */}
                     <button
-                      className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors duration-150 overflow-visible ${
+                      className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 transition-colors duration-150 overflow-visible ${
                         jokers.fisilida <= 0 || isJokerActive || !gameStarted
-                          ? "opacity-40 cursor-not-allowed border-white/5 bg-white/5"
-                          : "border-cyan-500/30 bg-cyan-900/30 active:scale-95"
+                          ? "match-joker match-joker-gold opacity-40 cursor-not-allowed"
+                          : "match-joker match-joker-gold active:scale-95"
                       }`}
                       onTouchStart={(e) => {
                         e.preventDefault();
@@ -9661,12 +9652,12 @@ const GamePage = ({
                       style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
                     >
                       <img src="/icons/fisilda.svg" className="w-7 h-7 mb-0.5 object-contain" alt="Fısılda" />
-                      <span className="text-[10px] font-bold text-slate-300">Fısılda</span>
+                      <span className="match-joker-label">Fısılda</span>
                       <div className="absolute -top-2 -right-2 flex items-center justify-center">
-                        <img src="/icons/jokerler-badge.svg" className="w-7 h-7" alt="badge" />
+                        <img src="/icons/jokerler-badge.svg" className="w-8 h-8" alt="" />
                         <span
-                          className="absolute text-[10px] font-bold text-white"
-                          style={{ WebkitTextStroke: "0.5px black", textShadow: "0 0 2px black" }}
+                          className="match-joker-count"
+                          style={{ textShadow: "0 1px 1px black, 0 0 2px black" }}
                         >
                           {jokers.fisilida}
                         </span>
@@ -9674,10 +9665,10 @@ const GamePage = ({
                     </button>
                     {/* Sen Yaz */}
                     <button
-                      className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 rounded-xl border transition-colors duration-150 overflow-visible ${
+                      className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 transition-colors duration-150 overflow-visible ${
                         jokers.senYaz <= 0 || isJokerActive || !gameStarted
-                          ? "opacity-40 cursor-not-allowed border-white/5 bg-white/5"
-                          : "border-violet-500/30 bg-violet-900/30 active:scale-95"
+                          ? "match-joker match-joker-purple opacity-40 cursor-not-allowed"
+                          : "match-joker match-joker-purple active:scale-95"
                       }`}
                       onTouchStart={(e) => {
                         e.preventDefault();
@@ -9695,12 +9686,12 @@ const GamePage = ({
                       style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}
                     >
                       <img src="/icons/senyaz.svg" className="w-7 h-7 mb-0.5 object-contain" alt="Sen Yaz" />
-                      <span className="text-[10px] font-bold text-slate-300">Sen Yaz</span>
+                      <span className="match-joker-label">Sen Yaz</span>
                       <div className="absolute -top-2 -right-2 flex items-center justify-center">
-                        <img src="/icons/jokerler-badge.svg" className="w-7 h-7" alt="badge" />
+                        <img src="/icons/jokerler-badge.svg" className="w-8 h-8" alt="" />
                         <span
-                          className="absolute text-[10px] font-bold text-white"
-                          style={{ WebkitTextStroke: "0.5px black", textShadow: "0 0 2px black" }}
+                          className="match-joker-count"
+                          style={{ textShadow: "0 1px 1px black, 0 0 2px black" }}
                         >
                           {jokers.senYaz}
                         </span>
@@ -9722,7 +9713,7 @@ const GamePage = ({
                               ? "border-2 border-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.4)] bg-emerald-950/40"
                               : inputFlash === "error"
                                 ? "border-2 border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)] bg-red-950/40"
-                                : "border border-white/10 bg-slate-900/70"
+                                : "match-word-box"
                       }`}
                     >
                       <AnimatePresence mode="popLayout">
@@ -9786,30 +9777,45 @@ const GamePage = ({
                       </AnimatePresence>
 
                       {selectedLetters.length === 0 && !isJokerActive && !inputFeedback && !showKelimeGondermedinAnim && (
-                        <span className="text-white/20 font-bold font-mono text-lg select-none tracking-widest uppercase">
-                          K E L İ M E L E
-                        </span>
+                        <div className="match-word-tiles match-word-tiles-placeholder" aria-hidden="true">
+                          {"KELİMELE".split("").map((ch, i) => (
+                            <span key={`ph-${i}`} className="match-word-tile" style={{ fontSize: "1.1rem" }}>
+                              {ch}
+                            </span>
+                          ))}
+                        </div>
                       )}
 
-                      <div className="flex gap-1 items-center justify-center z-10">
-                        {selectedLetters.map((item, idx) => (
+                      <div className="match-word-tiles">
+                        {selectedLetters.map((item) => (
                           <span
                             key={`input-${item.row}-${item.col}`}
-                            style={{ transform: "translateZ(0)", WebkitTransform: "translateZ(0)" }}
-                            className="text-3xl font-mono font-extrabold text-white drop-shadow-sm select-none"
+                            style={{
+                              transform: "translateZ(0)",
+                              WebkitTransform: "translateZ(0)",
+                              fontSize: currentWord.length > 9 ? "0.8rem" : "1.1rem",
+                            }}
+                            className="match-word-tile"
                           >
                             {item.letter}
                           </span>
                         ))}
-                        {currentWord.length > selectedLetters.length && (
-                          <span className="text-3xl font-mono font-extrabold text-white drop-shadow-sm">
-                            {currentWord.slice(selectedLetters.length)}
-                          </span>
-                        )}
+                        {currentWord
+                          .slice(selectedLetters.length)
+                          .split("")
+                          .map((ch, i) => (
+                            <span
+                              key={`typed-${i}`}
+                              className="match-word-tile"
+                              style={{ fontSize: currentWord.length > 9 ? "0.8rem" : "1.1rem" }}
+                            >
+                              {ch}
+                            </span>
+                          ))}
                       </div>
                     </div>
 
-                    <div className="bg-slate-900/70 border border-white/10 text-white text-base font-black px-3 py-1 min-w-10 h-10 flex items-center justify-center shrink-0 rounded-xl shadow-md">
+                    <div className="match-count">
                       {currentWord.length}
                     </div>
                   </div>
@@ -9817,14 +9823,13 @@ const GamePage = ({
 
                 {/* Game Grid */}
                 <div
-                  className="rounded-2xl border border-white/10 mb-2 flex-1 min-h-0 flex items-center justify-center p-3"
+                  className="match-grid-panel mb-2 flex-1 min-h-0 flex items-center justify-center p-3"
                   style={{
-                    background: "rgba(20,20,40,0.6)",
                     transform: "translateZ(0)",
                     WebkitTransform: "translateZ(0)",
                   }}
                 >
-                  <div className="grid grid-cols-4 gap-2 w-full">
+                  <div className="grid grid-cols-4 gap-x-2 gap-y-3 w-full">
                     {gameGrid.map((row, rowIndex) =>
                       row.map((letter, colIndex) => {
                         const isSelected = selectedLetters.some((s) => s.row === rowIndex && s.col === colIndex);
@@ -9851,9 +9856,9 @@ const GamePage = ({
                                 : undefined;
                         const selectedStyle = isSelected
                           ? {
-                              background: "linear-gradient(135deg, #a855f7 0%, #6d28d9 100%)",
-                              borderColor: "rgba(168,85,247,0.9)",
-                              boxShadow: "0 0 20px rgba(168,85,247,0.5)",
+                              background: "linear-gradient(180deg, hsl(213 94% 68%) 0%, hsl(221 83% 53%) 100%)",
+                              borderColor: "hsl(212 96% 78%)",
+                              boxShadow: "0 4px 0 hsl(224 64% 28%), 0 0 14px hsl(217 91% 60% / 0.6)",
                             }
                           : undefined;
                         const colorStyle = { ...selectedStyle, ...highlightStyle };
@@ -9865,7 +9870,7 @@ const GamePage = ({
                           <button
                             key={`${rowIndex}-${colIndex}`}
                             type="button"
-                            className={`letter-button text-xl font-black relative overflow-visible rounded-xl border border-white/10 bg-white/5 text-white focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 ${isSelected ? "selected" : ""} ${!gameStarted ? "opacity-40 cursor-not-allowed" : ""}`}
+                            className={`letter-button match-tile relative overflow-visible focus:outline-none focus:ring-0 focus-visible:ring-0 focus-visible:ring-offset-0 ${isSelected ? "selected" : ""} ${!gameStarted ? "opacity-40 cursor-not-allowed" : ""}`}
                             disabled={!gameStarted}
                             onPointerDown={(e) => {
                               if (!gameStarted) return;
@@ -9886,7 +9891,7 @@ const GamePage = ({
                           >
                             <span
                               aria-hidden="true"
-                              className="absolute -inset-px rounded-xl border pointer-events-none z-0"
+                              className="absolute inset-0 rounded-[14px] border-2 pointer-events-none z-0"
                               style={{
                                 opacity: hasColor ? 1 : 0,
                                 borderColor: "transparent",
@@ -9894,7 +9899,7 @@ const GamePage = ({
                               }}
                             />
                             <span
-                              className={`absolute inset-0 flex items-center justify-center z-10 ${isSelected ? "opacity-100 text-white font-black" : "opacity-0"}`}
+                              className={`absolute inset-0 flex items-center justify-center z-10 ${isSelected ? "opacity-100 match-tile-selected-text" : "opacity-0"}`}
                             >
                               {letter}
                             </span>
@@ -9932,11 +9937,11 @@ const GamePage = ({
                       e.preventDefault();
                       clearWord();
                     }}
-                    className="h-12 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/20 rounded-xl font-bold"
+                    className="match-action match-action-red"
                     disabled={selectedLetters.length === 0 || isJokerActive || !gameStarted}
                     style={{ touchAction: "manipulation" }}
                   >
-                    <img src="/icons/silgi-gorsel.svg" alt="Sil" className="w-5 h-5 mr-2" />
+                    <Trash2 className="w-5 h-5 mr-2 text-amber-300" strokeWidth={2.5} />
                     Sil
                   </Button>
 
@@ -9955,11 +9960,11 @@ const GamePage = ({
                       playSound("buttonClick");
                       submitWord();
                     }}
-                    className="h-12 rounded-xl font-black text-base bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 border-0 shadow-[0_0_20px_rgba(16,185,129,0.3)] transition-all"
+                    className="match-action match-action-green"
                     disabled={currentWord.length < 3 || isValidating || isJokerActive || !gameStarted}
                     style={{ touchAction: "manipulation" }}
                   >
-                    <img src="/icons/gonder-gorsel.svg" alt="Gönder" className="w-5 h-5 mr-2" />
+                    <Send className="w-5 h-5 mr-2" strokeWidth={2.5} />
                     {isValidating ? "Kontrol..." : "Gönder"}
                   </Button>
                 </div>

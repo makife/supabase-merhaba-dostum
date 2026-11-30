@@ -259,7 +259,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
       gameStarted && !gameEnded ? (
         <Button
           variant="outline"
-          className="h-12 w-full bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 text-white border-blue-600 hover:from-blue-400 hover:via-cyan-400 hover:to-blue-500 transition-none"
+          className="match-chip match-chip-wide transition-none"
           onClick={() => setShowPicker(!showPicker)}
           disabled={cooldown}
         >
