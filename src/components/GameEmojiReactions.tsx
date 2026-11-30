@@ -283,11 +283,11 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
                       <Button
                         variant="ghost"
                         onClick={() => sendEmoji(emoji.src)}
-                        className="w-full h-full p-2 active:scale-90"
+                        className="match-emoji-choice w-full h-full p-2 active:scale-90"
                         title={emoji.label}
                         aria-label={emoji.label}
                       >
-                        <AnimatedReactionEmoji src={emoji.src} label={emoji.label} className="w-20 h-20" />
+                        <AnimatedReactionEmoji src={emoji.src} label={emoji.label} className="match-emoji-preview" />
                       </Button>
                     </motion.div>
                   ))}
@@ -308,7 +308,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="absolute inset-0 z-50 flex items-center justify-center bg-white rounded-lg"
+            className="match-emoji-overlay"
           >
             <AnimatedReactionEmoji key={playerEmoji.timestamp} src={playerEmoji.emojiSrc} className="w-full h-full" />
           </motion.div>
@@ -325,7 +325,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
-            className="absolute inset-0 z-50 flex items-center justify-center bg-white rounded-lg"
+            className="match-emoji-overlay"
           >
             <AnimatedReactionEmoji key={opponentEmoji.timestamp} src={opponentEmoji.emojiSrc} className="w-full h-full" />
           </motion.div>

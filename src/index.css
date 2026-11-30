@@ -2948,6 +2948,20 @@ button.match-chip.match-chip-wide:hover {
 }
 .match-score { font-family: "Fredoka", sans-serif; line-height: 1.1; }
 .match-opponent-details { position: relative; width: 100%; min-width: 0; }
+.match-emoji-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: transparent;
+}
+.match-emoji-preview { width: 80px; height: 80px; flex-shrink: 0; }
+button.match-emoji-choice,
+button.match-emoji-choice:hover,
+button.match-emoji-choice:focus { background: transparent; }
 .match-opponent-status {
   position: absolute;
   inset: 0;

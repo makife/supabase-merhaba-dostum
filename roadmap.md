@@ -51,3 +51,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] WebP ifadeleri yeni klasördeki 11 Lottie animasyonuyla değiştir; seçim, oyuncu, rakip ve bot gösterimini ortaklaştır.
 - [x] Eski 15 WebP dosyasını kaldır; 11 seçeneğin yüklenmesi, seçimden sonra oyuncu kartında görünmesi ve animasyonun ilerlemesi ayrı kontrol ekranında doğrulandı.
 - Canlı iki oyunculu maç kontrolü hesap oturumu gerektirdiğinden yapılamadı.
+
+## İfade boyutu ve şeffaflık
+
+- [x] Emoji çevresindeki fonu kaldır ve kartın tamamını kaplayan şeffaf gösterim kullan.
+- [x] Animasyonların iç boşluklarını eşitle; seçim ve profil üzerinde aynı oranla göster.
+- [x] 393×665 ve 430×932 ölçülerinde gerçek ifade parçalarıyla eşit 80px önizleme, şeffaf fon ve kartı kaplayan emoji kontrol edildi; canlı iki oyunculu maç hesap oturumu gerektirdiğinden denenemedi.

@@ -18,3 +18,5 @@
 - The match backdrop (blue gradient + faint letters) is the shared `MatchBackground` component; screens that want the match look reuse it (`animated` for the diagonal letter flow) so the backdrop stays identical everywhere.
 
 - Match reactions use `AnimatedReactionEmoji` with cached, allowlisted animation loads from `public/ifadeEmojiler`; picker, local, remote and bot overlays share the renderer and reuse loaded data without importing public JSON as JavaScript modules.
+
+- Reaction emoji SVG viewboxes use a stable square visible-body crop per asset in `reactionEmojiViewBoxes`; sharing the crop between previews and overlays removes inconsistent source-canvas margins and prevents loose effects from shrinking faces without rescaling each frame.

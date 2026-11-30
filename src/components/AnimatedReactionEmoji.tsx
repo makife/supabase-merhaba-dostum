@@ -1,6 +1,7 @@
 import Lottie from "lottie-react";
 import { useReducedMotion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { reactionEmojiViewBoxes } from "./reactionEmojiViewBoxes";
 
 const animations = new Map<string, Promise<object>>();
 
@@ -24,6 +25,7 @@ export function AnimatedReactionEmoji({ src, label = "İfade", className }: {
   className?: string;
 }) {
   const reducedMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
   const [animationData, setAnimationData] = useState<object | null>(null);
   useEffect(() => {
     let active = true;
@@ -37,11 +39,16 @@ export function AnimatedReactionEmoji({ src, label = "İfade", className }: {
   if (!animationData) return null;
 
   return (
-    <div className={className} role="img" aria-label={label}>
+    <div ref={containerRef} className={className} role="img" aria-label={label}>
       <Lottie
         animationData={animationData}
         autoplay={!reducedMotion}
         loop={!reducedMotion}
+        onDOMLoaded={() => {
+          const viewBox = reactionEmojiViewBoxes[src];
+          const svg = containerRef.current?.querySelector("svg");
+          if (svg && viewBox) svg.setAttribute("viewBox", viewBox);
+        }}
         rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
         className="h-full w-full pointer-events-none"
       />
