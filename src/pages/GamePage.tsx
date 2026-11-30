@@ -9314,7 +9314,7 @@ const GamePage = ({
                       <div className="relative">
                         <div
                           className={`match-timer flex items-center justify-center transition-opacity duration-300 ${
-                            displayTime <= 9 ? "invisible opacity-0" : "visible opacity-100"
+                            gameStarted && !gameEnded && displayTime >= 1 && displayTime <= 10 ? "invisible opacity-0" : "visible opacity-100"
                           } ${displayTime <= 30 ? "match-timer-danger" : ""}`}
                         >
                           <span
@@ -9332,7 +9332,11 @@ const GamePage = ({
                             {formatTime(displayTime)}
                           </span>
                         </div>
-                        {/* Süre Azalıyor - moved to avatar cards overlay below */}
+                        {gameStarted && !gameEnded && displayTime >= 1 && displayTime <= 11 && (
+                          <div className="match-final-countdown">
+                            <FinalCountdown displayTime={displayTime} onCountdownTick={handleFinalCountdownTick} />
+                          </div>
+                        )}
                       </div>
                     </div>
                   ) : (
@@ -9459,13 +9463,6 @@ const GamePage = ({
                       )}
                     </div>
                   </div>
-
-                  {/* Son 10 saniye geri sayım - kartların ortasında, ifadelerin üstünde */}
-                  {gameStarted && !gameEnded && gameType === "timed" && displayTime >= 1 && displayTime <= 11 && (
-                    <div className="absolute left-1/2 top-1/2 z-[9999] -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-                      <FinalCountdown displayTime={displayTime} onCountdownTick={handleFinalCountdownTick} />
-                    </div>
-                  )}
 
                   {/* 🔥 Combo Boost (2x..9x) ve bonus puan animasyonu */}
                   {gameStarted && !gameEnded && (

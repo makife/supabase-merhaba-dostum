@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Full Turkish glyph coverage; Fredoka lacks Ğ, İ and Ş. Scoped to match letters. */
+@font-face {
+  font-family: "Match Letters";
+  src: url("/fonts/match-comfortaa.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
@@ -2758,6 +2767,22 @@ button.match-chip.match-chip-wide:hover {
   box-shadow: inset 0 0 0 2px hsl(0 60% 22%), inset 0 0 14px hsl(0 84% 58% / 0.35), 0 3px 0 hsl(222 40% 12%);
 }
 
+.match-final-countdown {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 50;
+}
+.match-final-countdown-animation {
+  flex-shrink: 0;
+  width: 128px;
+  height: 128px;
+  pointer-events: none;
+}
+
 /* Oyuncu kalkanları */
 .match-shield {
   position: relative;
@@ -2807,7 +2832,7 @@ button.match-chip.match-chip-wide:hover {
   pointer-events: none;
   z-index: 10;
 }
-.match-avatar-frame-gold { width: 100px; height: 100px; transform: translate(-50%, -51%); }
+.match-avatar-frame-gold { width: 92px; height: 92px; transform: translate(-50%, -51%); }
 .match-avatar-frame-bronze { width: 110px; height: 110px; transform: translate(-50%, -47.5%); }
 .match-name {
   position: relative;
@@ -2842,8 +2867,8 @@ button.match-chip.match-chip-wide:hover {
   padding: 6px 8px 8px;
   border-radius: 14px;
   border: 2px solid hsl(var(--match-gold) / 0.85);
-  background: linear-gradient(180deg, hsl(var(--match-purple)) 0%, hsl(var(--match-purple-deep)) 100%);
-  box-shadow: inset 0 0 0 2px hsl(var(--match-purple-deep)), inset 0 1px 0 2px hsl(280 70% 60% / 0.35);
+  background: linear-gradient(180deg, hsl(var(--match-purple) / 0.7) 0%, hsl(var(--match-purple-deep) / 0.72) 100%);
+  box-shadow: inset 0 0 0 2px hsl(var(--match-purple-deep) / 0.65), inset 0 1px 0 2px hsl(280 70% 60% / 0.35);
 }
 .match-joker-title {
   font-family: "Fredoka", sans-serif;
@@ -2902,7 +2927,8 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   background: linear-gradient(180deg, hsl(45 96% 70%) 0%, hsl(36 90% 52%) 100%);
   box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6), 0 2px 0 hsl(26 70% 24%);
   color: hsl(var(--match-wood-ink));
-  font-family: "Fredoka", sans-serif;
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  letter-spacing: 0;
   font-weight: 700;
   line-height: 1;
   user-select: none;
@@ -2936,9 +2962,10 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   background: linear-gradient(180deg, hsl(38 92% 92%) 0%, hsl(var(--match-wood)) 45%, hsl(32 70% 78%) 100%);
   box-shadow: inset 0 2px 0 hsl(0 0% 100% / 0.75), 0 4px 0 hsl(var(--match-wood-deep)), 0 6px 6px hsl(222 50% 6% / 0.45);
   color: hsl(var(--match-wood-ink));
-  font-family: "Fredoka", sans-serif;
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  letter-spacing: 0;
   font-weight: 700;
-  font-size: clamp(1.35rem, 6.4vw, 1.9rem);
+  font-size: 1.75rem;
   line-height: 1;
 }
 .letter-button.match-tile:hover,
@@ -2982,7 +3009,7 @@ button.match-action-green:focus {
 
 @media (max-height: 700px) {
   .match-avatar { width: 42px; height: 42px; }
-  .match-avatar-frame-gold { width: 70px; height: 70px; }
+  .match-avatar-frame-gold { width: 64px; height: 64px; }
   .match-avatar-frame-bronze { width: 78px; height: 78px; }
   .match-shield { width: min(100%, 120px); margin-top: 6px; }
   .match-shield-body { top: 22px; }

@@ -147,14 +147,7 @@ const FinalCountdown = memo(({ displayTime }: FinalCountdownProps) => {
   if (!showCountdown) return null;
 
   return (
-    <div
-      style={{
-        display: "inline-block",
-        width: "16rem",
-        height: "16rem",
-        pointerEvents: "none",
-      }}
-    >
+    <div className="match-final-countdown-animation">
       <Lottie
         lottieRef={lottieRef}
         animationData={sonOnSaniyeAnim}
