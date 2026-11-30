@@ -40,3 +40,8 @@
 - [x] Yeni renkleri 393×665 telefon ölçüsünde gerçek stillerle ayrı görünümde kontrol et; önizleme hatasız.
 
 Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol edilemedi.
+## Kombo puanı ve arama ekranı
+
+- [x] Kombo bonusunu sarı, maç fontunda "+30" yazısı yap; PTS kaldırıldı.
+- [x] Rakip arama ekranına maçın mavi arka planını ve sağ üstten sol alta yavaş akan soluk harfleri koy.
+- [x] 393×665 ölçüsünde gerçek stillerle ayrı görünümde kontrol edildi; canlı arama/maç giriş gerektirdiği için denenemedi.

@@ -6,7 +6,7 @@ import { playNativeSound } from "@/services/nativeAudioService";
 /**
  * ComboBoost
  * - `comboEventId` her arttığında, comboCount değerine göre Boost{N}.json + BoostX.json yan yana oynatılır (2x-9x).
- * - `bonusEventId` her arttığında, bonusAmount değerine göre BoostArti{X}.json (10/20/30/50/100) oynatılır.
+ * - `bonusEventId` her arttığında, bonus puanı sarı "+{X}" yazısı olarak gösterilir (10/20/30/50/100).
  * - Görseller "son 10 saniye" lottie boyutuyla aynı: 16rem x 16rem.
  */
  
@@ -48,14 +48,13 @@ if (typeof window !== "undefined") {
   setTimeout(() => {
     [2, 3, 4, 5, 6, 7, 8, 9].forEach((n) => loadAnim(`/Boost${n}.json`));
     loadAnim("/BoostX.json");
-    [10, 20, 30, 50, 100].forEach((n) => loadAnim(`/BoostArti${n}.json`));
   }, 1500);
 }
  
 const ComboBoost = memo(
   ({ comboEventId, comboCount, bonusEventId, bonusAmount, resetId }: ComboBoostProps) => {
     const [comboData, setComboData] = useState<{ id: number; num: any; x: any } | null>(null);
-    const [bonusData, setBonusData] = useState<{ id: number; data: any } | null>(null);
+    const [bonusData, setBonusData] = useState<{ id: number; amount: number } | null>(null);
     const lastComboIdRef = useRef(0);
     const lastBonusIdRef = useRef(0);
  
@@ -93,9 +92,7 @@ const ComboBoost = memo(
     useEffect(() => {
       if (bonusEventId === 0 || bonusEventId === lastBonusIdRef.current || !bonusAmount) return;
       lastBonusIdRef.current = bonusEventId;
-      loadAnim(`/BoostArti${bonusAmount}.json`).then((data) => {
-        if (data) setBonusData({ id: bonusEventId, data });
-      });
+      setBonusData({ id: bonusEventId, amount: bonusAmount });
       // BoostArtiSes — native iOS/Android'de NativeAudio, web'de HTML5 fallback
       playNativeSound("boost_arti_ses", 0.85).catch(() => {});
       const t = setTimeout(() => {
@@ -142,13 +139,8 @@ const ComboBoost = memo(
           </>
         )}
         {bonusData && !comboData && (
-          <div style={{ width: "32rem", height: "32rem" }}>
-            <Lottie
-              animationData={bonusData.data}
-              loop={false}
-              autoplay
-              style={{ width: "100%", height: "100%" }}
-            />
+          <div key={bonusData.id} className="match-bonus-points">
+            +{bonusData.amount}
           </div>
         )}
       </div>

@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import modalBg from "@/assets/rakipAraniyorModal.webp";
 import rakipBulundu from "@/assets/rakipBulundu.webp";
 import dunyaHaritasiArama from "@/assets/dunyaHaritasiArama.json";
+import MatchBackground from "@/components/MatchBackground";
 import { PressableZone } from "@/components/ui/pressable-zone";
 import {
   playMatchmakingSearchSound,
@@ -138,10 +139,11 @@ export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingPro
 
 
   return (
-    <div className={cn("fixed inset-0 flex items-center justify-center p-4 z-[9999]", showFound ? "bg-transparent" : "bg-black/70 backdrop-blur-sm")}>
+    <div className="fixed inset-0 flex items-center justify-center p-4 z-[9999] overflow-hidden">
+      <MatchBackground animated />
       <div
         className={cn(
-          "relative w-full max-w-[380px] animate-in fade-in zoom-in-95 duration-300 transition-transform duration-300",
+          "relative z-[1] w-full max-w-[380px] animate-in fade-in zoom-in-95 duration-300 transition-transform duration-300",
           showFound && "-translate-y-[12%]"
         )}
       >

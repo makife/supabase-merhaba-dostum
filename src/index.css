@@ -2757,6 +2757,49 @@ html.is-android-native .android-prize-hit-zone {
   -webkit-text-stroke: 1px hsl(var(--match-background-letter) / 0.09);
 }
 
+.match-background-flow {
+  position: absolute;
+  left: 0;
+  top: -100%;
+  width: 200%;
+  height: 200%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  will-change: transform;
+  animation: match-background-flow 70s linear infinite;
+}
+.match-background-flow-tile { position: relative; }
+@keyframes match-background-flow {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 50%, 0); }
+}
+
+/* Kombo bonus puanı (+30) */
+.match-bonus-points {
+  font-family: "Fredoka", sans-serif;
+  font-weight: 700;
+  font-size: clamp(64px, 21vw, 96px);
+  line-height: 1;
+  white-space: nowrap;
+  color: hsl(var(--match-gold));
+  -webkit-text-stroke: 5px hsl(var(--match-navy));
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 hsl(var(--match-gold-deep)), 0 0 22px hsl(var(--match-gold) / 0.55);
+  animation: match-bonus-points 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes match-bonus-points {
+  0% { opacity: 0; transform: translateY(18px) scale(0.4); }
+  18% { opacity: 1; transform: translateY(0) scale(1.15); }
+  30% { transform: translateY(0) scale(1); }
+  75% { opacity: 1; transform: translateY(-10px) scale(1); }
+  100% { opacity: 0; transform: translateY(-34px) scale(0.92); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-background-flow { animation: none; }
+  .match-bonus-points { animation: none; }
+}
+
 /* Geri / ses / ifade çubuğu — metalik gri düğme */
 button.match-chip,
 button.match-chip:hover,

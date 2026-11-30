@@ -41,6 +41,7 @@ import GameCountdown, { ensureImagesLoaded } from "@/components/GameCountdown";
 import FinalCountdown from "@/components/FinalCountdown";
 import MatchWordFeedback, { type MatchWordFeedbackTone } from "@/components/MatchWordFeedback";
 import ComboBoost from "@/components/ComboBoost";
+import MatchBackground from "@/components/MatchBackground";
 import NiceCatchText from "@/components/NiceCatchText";
 import { playNativeSound } from "@/services/nativeAudioService";
 
@@ -259,15 +260,6 @@ const GamePage = ({
     () => MAC_ARKA_PLANLAR[Math.floor(Math.random() * MAC_ARKA_PLANLAR.length)],
   );
   const matchBgLottieRef = useRef<LottieRefCurrentProps | null>(null);
-  const backgroundLetters = useMemo(() => {
-    const alphabet = Array.from("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ");
-    return Array.from({ length: 40 }, (_, index) => ({
-      letter: alphabet[Math.floor(Math.random() * alphabet.length)],
-      left: `${(index % 5) * 20 + 3 + Math.random() * 12}%`,
-      top: `${Math.floor(index / 5) * 12.5 + 2 + Math.random() * 7}%`,
-      transform: `translate(-50%, -50%) rotate(${Math.random() * 60 - 30}deg) scale(${0.7 + Math.random() * 0.6})`,
-    }));
-  }, [matchBgAnim]);
 
   useEffect(() => {
     Promise.all([
@@ -9293,17 +9285,7 @@ const GamePage = ({
               }}
             >
 
-              <div
-                className={`match-background match-background-${Math.max(0, MAC_ARKA_PLANLAR.indexOf(matchBgAnim)) % 3}`}
-                aria-hidden="true"
-              />
-              <div className="match-background-letters" aria-hidden="true">
-                {backgroundLetters.map(({ letter, ...position }, index) => (
-                  <span key={index} className="match-background-letter" style={position}>
-                    {letter}
-                  </span>
-                ))}
-              </div>
+              <MatchBackground variant={Math.max(0, MAC_ARKA_PLANLAR.indexOf(matchBgAnim))} seed={matchBgAnim} />
               <div className="h-full flex flex-col px-2 relative z-15 min-h-0">
                 {/* Header */}
                 <div className="match-header py-2 shrink-0">
