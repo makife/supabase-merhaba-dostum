@@ -57,3 +57,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Emoji çevresindeki fonu kaldır ve kartın tamamını kaplayan şeffaf gösterim kullan.
 - [x] Animasyonların iç boşluklarını eşitle; seçim ve profil üzerinde aynı oranla göster.
 - [x] 393×665 ve 430×932 ölçülerinde gerçek ifade parçalarıyla eşit 80px önizleme, şeffaf fon ve kartı kaplayan emoji kontrol edildi; canlı iki oyunculu maç hesap oturumu gerektirdiğinden denenemedi.
+
+## Oyun modları ve Challenge arka planı
+
+- [x] Oyun Modları ve Düello & Challenge sayfalarında eski koyu arka planı kaldırıp maçın ortak mavi, soluk harfli arka planını kullan.
+- [x] Derleme hatasız; sayfalar giriş gerektirdiğinden bağımsız telefon önizlemesinde yalnızca giriş ekranına yönlendirme doğrulandı, canlı sayfa görünümü kontrol edilemedi.

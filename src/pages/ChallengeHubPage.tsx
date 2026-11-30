@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSounds } from "@/hooks/useSounds";
 import { getDailyChallengeStatus, ChallengeType } from "@/hooks/useDailyChallenge";
 import HomeCardCarousel from "@/components/home/HomeCardCarousel";
+import MatchBackground from "@/components/MatchBackground";
 import type { SlidePanelItem } from "@/components/home/HomeSlidePanel";
 import oynandiIcon from "@/assets/oynandi.svg";
 import refleksKart from "@/assets/refleksKart.webp";
@@ -130,11 +131,7 @@ const ChallengeHubPage = () => {
 
   return (
     <div className="fixed inset-0 z-0 flex flex-col">
-      <div
-        className="absolute inset-0"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-amber-500/20 via-transparent to-transparent pointer-events-none opacity-30" />
+      <MatchBackground />
 
       <div className="relative z-10 flex-1 min-h-0 flex flex-col pt-8 pb-6 pl-4 pr-6">
         <div className="flex items-center justify-between mb-4">
