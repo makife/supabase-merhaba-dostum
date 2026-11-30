@@ -12,3 +12,5 @@
 - Match screen visuals live in the `match-*` classes at the end of src/index.css (with a `max-height: 700px` compact block); GamePage only applies those classes, so the look is tuned in one place and short phones never overflow the letter grid.
 
 - Match grid and word-entry letters share a locally bundled font with complete Turkish glyph coverage; this prevents per-character fallback and network-dependent typography.
+
+- Match submission feedback captures the submitted word and renders it through MatchWordFeedback; only its letter tiles animate, while non-word notices stay outside the word-entry surface.

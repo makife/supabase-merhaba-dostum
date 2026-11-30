@@ -39,6 +39,7 @@ import { calculateServerOffset } from "@/utils/serverTimeSync";
 import { useServerTimeContext, subscribeToOffsetChange } from "@/contexts/ServerTimeContext";
 import GameCountdown, { ensureImagesLoaded } from "@/components/GameCountdown";
 import FinalCountdown from "@/components/FinalCountdown";
+import MatchWordFeedback, { type MatchWordFeedbackTone } from "@/components/MatchWordFeedback";
 import ComboBoost from "@/components/ComboBoost";
 import NiceCatchText from "@/components/NiceCatchText";
 import { playNativeSound } from "@/services/nativeAudioService";
@@ -1025,11 +1026,13 @@ const GamePage = ({
   const [selectedLetters, setSelectedLetters] = useState<{ letter: string; row: number; col: number }[]>([]);
   // currentWord artık derived value - selectedLetters'dan otomatik hesaplanır
   const currentWord = useMemo(() => selectedLetters.map((s) => s.letter).join(""), [selectedLetters]);
-  const [inputFlash, setInputFlash] = useState<"success" | "success-long" | "success-xlong" | "error" | null>(null);
   const [inputFeedback, setInputFeedback] = useState<{
     text: string;
-    type: "success" | "success-long" | "success-xlong" | "error" | "bonus";
+    type: MatchWordFeedbackTone;
+    word: string;
+    id: number;
   } | null>(null);
+  const inputFeedbackIdRef = useRef(0);
   const inputFeedbackTimerRef = useRef<NodeJS.Timeout | null>(null);
   const [usedWords, setUsedWords] = useState<Set<string>>(new Set());
   const [playerWords, setPlayerWords] = useState<string[]>([]);
@@ -4897,7 +4900,7 @@ const GamePage = ({
     }, 600);
 
     // Input feedback göster - Sen Yaz kelimeyi yeşil olarak göster
-    showCustomToast(normalizedSelectedWord, "", "green");
+    showCustomToast(normalizedSelectedWord, "", "green", normalizedSelectedWord);
 
     const animationDelay = 800;
     setTimeout(async () => {
@@ -8039,7 +8042,12 @@ const GamePage = ({
     title: string,
     _description: string,
     color: "red" | "green" | "white" | "blue" | "bonus" = "red",
+    word?: string,
   ) => {
+    if (!word) {
+      toast({ title, description: _description || undefined });
+      return;
+    }
     // Önceki timer'ı temizle
     if (inputFeedbackTimerRef.current) {
       clearTimeout(inputFeedbackTimerRef.current);
@@ -8055,7 +8063,8 @@ const GamePage = ({
             : color === "bonus"
               ? "bonus"
               : "error";
-    setInputFeedback({ text: title, type: feedbackType });
+    inputFeedbackIdRef.current += 1;
+    setInputFeedback({ text: title, type: feedbackType, word, id: inputFeedbackIdRef.current });
 
     // bonus için daha uzun süre göster
     const duration = color === "bonus" ? 1500 : 700;
@@ -8080,7 +8089,7 @@ const GamePage = ({
 
     try {
       if (currentWord.length < 3) {
-        showCustomToast("Geçersiz Kelime", "");
+        showCustomToast("Geçersiz Kelime", "", "red", currentWord);
         return;
       }
 
@@ -8099,7 +8108,7 @@ const GamePage = ({
       // SADECE KENDİ KELİMELERİMİ KONTROL ET - rakibin kelimelerini değil!
       if (usedWords.has(normalizedWord)) {
         console.log("❌ Word already used by me!");
-        showCustomToast("Kelime Zaten Kullanıldı", "");
+        showCustomToast("Kelime Zaten Kullanıldı", "", "red", currentWord);
         playSound("wrongWord");
         breakCombo();
         clearWord();
@@ -8111,9 +8120,7 @@ const GamePage = ({
 
       if (!result.isValid) {
         playSound("wrongWord");
-        showCustomToast("Geçersiz Kelime", "");
-        setInputFlash("error");
-        setTimeout(() => setInputFlash(null), 600);
+        showCustomToast("Geçersiz Kelime", "", "red", currentWord);
         breakCombo();
         clearWord();
         return;
@@ -8133,9 +8140,7 @@ const GamePage = ({
         setTimeout(() => setShowKelimeleAnim(false), 3000);
 
         // Mor animasyon göster
-        setInputFlash("success");
-        setTimeout(() => setInputFlash(null), 600);
-        showCustomToast("✨ BONUS ✨", "", "bonus");
+        showCustomToast("✨ BONUS ✨", "", "bonus", normalizedWord);
 
         // Joker ödülleri ver (arka planda)
         if (user) {
@@ -8187,9 +8192,7 @@ const GamePage = ({
         // Normal kelime: 6+ harf beyaz, kısa kelime yeşil feedback
         const isLong = normalizedWord.length >= 6;
         const isXLong = normalizedWord.length >= 7;
-        setInputFlash(isXLong ? "success-xlong" : isLong ? "success-long" : "success");
-        setTimeout(() => setInputFlash(null), 600);
-        showCustomToast(normalizedWord, "", isXLong ? "blue" : isLong ? "white" : "green");
+        showCustomToast(normalizedWord, "", isXLong ? "blue" : isLong ? "white" : "green", normalizedWord);
 
         // 🎉 5+ harfli kelimede ortada harf animasyonu (1 kerelik)
         if (normalizedWord.length >= 5) {
@@ -9282,7 +9285,7 @@ const GamePage = ({
               )}
               <div className="h-full flex flex-col px-2 relative z-15 min-h-0">
                 {/* Header */}
-                <div className="flex items-center justify-between py-2 shrink-0">
+                <div className="match-header py-2 shrink-0">
                   {/* Sol taraf - Geri butonu */}
                   <Button
                     variant="ghost"
@@ -9700,47 +9703,15 @@ const GamePage = ({
                 {/* Current Word Input */}
                 <div className="mb-1">
                   <div className="flex items-center space-x-2 w-full">
-                    <div
-                      className={`flex items-center justify-center h-14 w-full rounded-2xl backdrop-blur-md transition-all duration-200 px-3 relative overflow-hidden ${
-                        inputFlash === "success-xlong"
-                          ? "border-2 border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.5)] bg-cyan-950/40"
-                          : inputFlash === "success-long"
-                            ? "border-2 border-white shadow-[0_0_20px_rgba(255,255,255,0.5)] bg-white/15"
-                            : inputFlash === "success"
-                              ? "border-2 border-emerald-400 shadow-[0_0_20px_rgba(52,211,153,0.4)] bg-emerald-950/40"
-                              : inputFlash === "error"
-                                ? "border-2 border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.4)] bg-red-950/40"
-                                : "match-word-box"
-                      }`}
-                    >
-                      <AnimatePresence mode="popLayout">
-                        {inputFeedback && (
-                          <motion.div
-                            key={inputFeedback.text + Date.now()}
-                            initial={{ opacity: 1, x: 0 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            exit={{ opacity: 0, x: -200 }}
-                            transition={{ duration: 0.3, ease: "easeIn" }}
-                            className={`absolute inset-0 flex items-center justify-center z-20 rounded-2xl ${
-                              inputFeedback.type === "bonus"
-                                ? "bg-violet-600/95 shadow-[0_0_20px_rgba(139,92,246,0.6)]"
-                                : inputFeedback.type === "success-xlong"
-                                  ? "bg-cyan-500/90 shadow-[0_0_20px_rgba(34,211,238,0.6)]"
-                                  : inputFeedback.type === "success-long"
-                                    ? "bg-white/90 shadow-[0_0_20px_rgba(255,255,255,0.6)] text-slate-900"
-                                    : inputFeedback.type === "success"
-                                      ? "bg-emerald-500/90"
-                                      : "bg-red-500/90"
-                            }`}
-                          >
-                            <span
-                              className={`font-black font-mono tracking-wider drop-shadow-md ${inputFeedback.type === "success-long" ? "text-slate-900" : "text-white"} ${inputFeedback.type === "bonus" ? "text-2xl animate-pulse" : "text-xl"}`}
-                            >
-                              {inputFeedback.text}
-                            </span>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                    <div className="match-word-box flex items-center justify-center h-14 w-full rounded-2xl backdrop-blur-md px-3 relative overflow-hidden">
+                      {inputFeedback && (
+                        <MatchWordFeedback
+                          key={inputFeedback.id}
+                          word={inputFeedback.word}
+                          tone={inputFeedback.type}
+                          label={inputFeedback.text}
+                        />
+                      )}
 
                       <AnimatePresence>
                         {showKelimeGondermedinAnim && kelimeGondermedinAnim && (
@@ -9773,7 +9744,7 @@ const GamePage = ({
                         )}
                       </AnimatePresence>
 
-                      {selectedLetters.length === 0 && !isJokerActive && !inputFeedback && !showKelimeGondermedinAnim && (
+                      {currentWord.length === 0 && !isJokerActive && !inputFeedback && !showKelimeGondermedinAnim && (
                         <div className="match-word-tiles match-word-tiles-placeholder" aria-hidden="true">
                           {"KELİMELE".split("").map((ch, i) => (
                             <span key={`ph-${i}`} className="match-word-tile" style={{ fontSize: "1.1rem" }}>
@@ -9783,7 +9754,7 @@ const GamePage = ({
                         </div>
                       )}
 
-                      <div className="match-word-tiles">
+                      <div className={`match-word-tiles ${inputFeedback ? "invisible" : ""}`}>
                         {selectedLetters.map((item) => (
                           <span
                             key={`input-${item.row}-${item.col}`}

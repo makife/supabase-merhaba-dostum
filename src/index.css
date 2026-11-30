@@ -2739,6 +2739,13 @@ button.match-chip.match-chip-wide:hover {
 }
 
 /* Dijital süre göstergesi */
+.match-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+}
+.match-header > :first-child { justify-self: start; }
+.match-header > :last-child { justify-self: end; }
 .match-timer {
   position: relative;
   min-width: 132px;
@@ -2778,8 +2785,8 @@ button.match-chip.match-chip-wide:hover {
 }
 .match-final-countdown-animation {
   flex-shrink: 0;
-  width: 128px;
-  height: 128px;
+  width: 256px;
+  height: 256px;
   pointer-events: none;
 }
 
@@ -2914,7 +2921,7 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   min-width: 0;
   z-index: 10;
 }
-.match-word-tiles-placeholder { opacity: 0.6; z-index: 1; position: absolute; inset: 0 12px; width: auto; }
+.match-word-tiles-placeholder { opacity: 0.28; z-index: 1; position: absolute; inset: 0 12px; width: auto; }
 .match-word-tile {
   flex: 0 1 30px;
   min-width: 0;
@@ -2930,8 +2937,41 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   font-family: "Match Letters", "Comfortaa", sans-serif;
   letter-spacing: 0;
   font-weight: 700;
+  -webkit-text-stroke: 0.45px currentColor;
+  paint-order: stroke fill;
   line-height: 1;
   user-select: none;
+}
+.match-word-tile-small { font-size: 0.8rem; }
+.match-word-feedback {
+  position: absolute;
+  inset: 0 12px;
+  width: auto;
+  pointer-events: none;
+  --feedback-tile: 145 65% 48%;
+  --feedback-tile-deep: 145 65% 30%;
+  --feedback-ink: 145 75% 10%;
+}
+.match-word-feedback-error { --feedback-tile: 0 84% 68%; --feedback-tile-deep: 0 75% 45%; --feedback-ink: 0 75% 12%; }
+.match-word-feedback-success-long { --feedback-tile: 0 0% 100%; --feedback-tile-deep: 216 20% 80%; --feedback-ink: 222 50% 16%; }
+.match-word-feedback-success-xlong { --feedback-tile: 187 90% 65%; --feedback-tile-deep: 195 85% 40%; --feedback-ink: 200 80% 12%; }
+.match-word-feedback-bonus { --feedback-tile: 276 85% 75%; --feedback-tile-deep: 272 70% 48%; --feedback-ink: 272 75% 12%; }
+.match-word-feedback-tile {
+  background: linear-gradient(180deg, hsl(var(--feedback-tile)), hsl(var(--feedback-tile-deep)));
+  color: hsl(var(--feedback-ink));
+  border-color: hsl(var(--feedback-tile-deep));
+  box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.6), 0 2px 0 hsl(var(--feedback-tile-deep));
+  font-size: 1.1rem;
+  animation: match-word-feedback-slide 700ms ease-in forwards;
+}
+.match-word-feedback-tile.match-word-tile-small { font-size: 0.8rem; }
+.match-word-feedback-bonus .match-word-feedback-tile { animation-duration: 1500ms; }
+@keyframes match-word-feedback-slide {
+  0%, 55% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-320px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-word-feedback-tile { animation: none; }
 }
 .match-count {
   min-width: 44px;
@@ -2965,6 +3005,8 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   font-family: "Match Letters", "Comfortaa", sans-serif;
   letter-spacing: 0;
   font-weight: 700;
+  -webkit-text-stroke: 0.85px currentColor;
+  paint-order: stroke fill;
   font-size: 1.75rem;
   line-height: 1;
 }
