@@ -63,6 +63,7 @@ import { useImmersiveBars } from "@/hooks/useImmersiveBars";
 import { SafeStatusBar, SafeNavigationBar, SafePushNotifications } from "@/utils/safePluginWrapper";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { supabase } from "@/integrations/supabase/client";
+import { hasPlayAccess } from "@/utils/playAccess";
 import RoomAutoNavigator from "@/components/RoomAutoNavigator";
 import { RematchDialog } from "@/components/RematchDialog";
 import { UpdateDialog } from "@/components/UpdateDialog";
@@ -720,6 +721,7 @@ const AppRoutes = () => {
 const GlobalRematchDialogWrapper = () => {
   const { incomingRequest, acceptRematch, rejectRematch } = useRematchContext();
   const { profile } = useUser();
+  const { user } = useAuth();
   const [isAdBusy, setIsAdBusy] = React.useState(false);
 
   // Reklam yüklenirken/gösterilirken rematch kabul butonunu kilitle
@@ -733,8 +735,35 @@ const GlobalRematchDialogWrapper = () => {
   }, []);
 
   // Kullanıcının yeterli hakkı var mı kontrol et
-  const totalCredits = (profile?.game_credits || 0) + (profile?.bonus_credits || 0);
-  const hasEnoughCredits = totalCredits >= 1;
+  // Oyun hakkı VEYA aktif sınırsız hak / VIP yeterlidir. Ekrandaki profil eski
+  // kalabildiği için (satın alma, reklam ödülü) istek gelince sunucudan taze bakılır.
+  const profileId = user?.id;
+  const requestId = incomingRequest?.id;
+  const hasAccessLocally = hasPlayAccess(profile);
+  const [hasFreshAccess, setHasFreshAccess] = React.useState(false);
+
+  React.useEffect(() => {
+    setHasFreshAccess(false);
+    if (!requestId || !profileId) return;
+    let cancelled = false;
+    const check = async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("game_credits, bonus_credits, premium_until, unlimited_lives_until")
+        .eq("id", profileId)
+        .maybeSingle();
+      if (!cancelled && data) setHasFreshAccess(hasPlayAccess(data));
+    };
+    check();
+    // Kart açıkken hak satın alınırsa/kazanılırsa buton kendiliğinden açılsın
+    const interval = setInterval(check, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [requestId, profileId]);
+
+  const hasEnoughCredits = hasAccessLocally || hasFreshAccess;
 
   const handleAccept = async () => {
     try {
