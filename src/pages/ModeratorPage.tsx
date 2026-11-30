@@ -372,8 +372,17 @@ const ModeratorPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div
+      className="fixed inset-0 overflow-y-auto overflow-x-hidden bg-background px-6"
+      style={{
+        paddingTop: "max(env(safe-area-inset-top), 1.5rem)",
+        paddingBottom: "max(env(safe-area-inset-bottom), 1.5rem)",
+        WebkitOverflowScrolling: "touch",
+        overscrollBehavior: "contain",
+        touchAction: "pan-y",
+      }}
+    >
+      <div className="max-w-7xl mx-auto space-y-6 pb-10">
         <div className="flex items-center gap-3">
           <Button
             variant="outline"
