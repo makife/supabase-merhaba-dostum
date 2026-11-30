@@ -20,4 +20,10 @@
 - [x] İpuçlarını ve kelime yorumlarını Jokerler başlığının sağındaki alana taşı; çakışmayı önle.
 - [x] Gerçek parçaları ayrı kontrol ekranında üç telefon boyutunda ve azaltılmış hareket ayarında kontrol et.
 
+## Joker hizası ve rakip hazırlığı
+
+- [x] Joker mesajlarını kısalt, üç jokerin yazısını ortala ve manuel gönderim animasyonuyla aynı hızda göster.
+- [x] Rakibin hazırlık yazısını ad ve skor alanına sığdır; bu sırada ad ve skoru gizle.
+- [x] Ayrı kontrol ekranında üç telefon ölçüsünde hizalama, animasyon hızı ve dört hazırlık durumunu kontrol et.
+
 Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol edilemedi.

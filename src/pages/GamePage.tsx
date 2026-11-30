@@ -4516,7 +4516,7 @@ const GamePage = ({
     setGameGrid(newGrid);
 
     // Input feedback göster
-    showJokerFeedback("Değiştirme Yapılıyor", "joker-blue");
+    showJokerFeedback("Değiştiriliyor..", "joker-blue");
 
     // ⚠️ Server'a grid gönderme - sadece lokal değişiklik
     console.log("🎯 Değiştir jokeri - sadece lokal grid değişikliği");
@@ -4656,7 +4656,7 @@ const GamePage = ({
       const selectedWord = validWords[Math.floor(Math.random() * validWords.length)];
 
       // Input feedback göster
-      showJokerFeedback("Harfleri Takip Et", "joker-gold");
+      showJokerFeedback("Harfleri izle!", "joker-gold");
 
       // Kelime sırasına göre harfleri bul
       const wordPositions: { row: number; col: number }[] = [];
@@ -8042,7 +8042,7 @@ const GamePage = ({
     inputFeedbackTimerRef.current = setTimeout(() => {
       setInputFeedback(null);
       inputFeedbackTimerRef.current = null;
-    }, 3500);
+    }, 700);
   };
 
   useEffect(() => () => {
@@ -9512,54 +9512,58 @@ const GamePage = ({
                           </div>
                         )}
                       </div>
-                      <p className="match-name">
-                        {opponent.name}
-                      </p>
-                      <ScorePop
-                        score={opponentScore}
-                        burstAnimation={rakipSkorAnim}
-                        onBurst={() => playSpecialSound("/bubbleSkor.mp3")}
-                        className="match-score text-3xl font-black"
-                        style={{
-                          color: "hsl(2 88% 58%)",
-                          WebkitTextStroke: "1.5px hsl(0 70% 18%)",
-                          paintOrder: "stroke fill",
-                          textShadow: "0 2px 0 hsl(0 70% 14%)",
-                        }}
-                      />
-                      {gameType === "score" && (
-                        <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-violet-400 to-purple-500 transition-all duration-500"
-                            style={{ width: `${Math.min((opponentScore / 500) * 100, 100)}%` }}
+                      <div className="match-opponent-details">
+                        <div className={preparingOpponent ? "invisible" : ""} aria-hidden={Boolean(preparingOpponent)}>
+                          <p className="match-name">
+                            {opponent.name}
+                          </p>
+                          <ScorePop
+                            score={opponentScore}
+                            burstAnimation={rakipSkorAnim}
+                            onBurst={() => playSpecialSound("/bubbleSkor.mp3")}
+                            className="match-score text-3xl font-black"
+                            style={{
+                              color: "hsl(2 88% 58%)",
+                              WebkitTextStroke: "1.5px hsl(0 70% 18%)",
+                              paintOrder: "stroke fill",
+                              textShadow: "0 2px 0 hsl(0 70% 14%)",
+                            }}
                           />
-                        </div>
-                      )}
-
-                      {preparingOpponent && (
-                        <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-sm flex items-center justify-center rounded-2xl">
-                          {preparingOpponent === "preparing" ? (
-                            <div className="text-center animate-pulse">
-                              <p className="text-xs font-bold text-slate-300">
-                                {gameMode === "vs-computer" ? "AI Hazırlanıyor..." : "Oyuncu Hazırlanıyor..."}
-                              </p>
-                              <div className="flex gap-1 justify-center mt-2">
-                                {[0, 150, 300].map((delay) => (
-                                  <div
-                                    key={delay}
-                                    className="w-1.5 h-1.5 bg-cyan-400 rounded-full animate-bounce"
-                                    style={{ animationDelay: `${delay}ms` }}
-                                  />
-                                ))}
-                              </div>
+                          {gameType === "score" && (
+                            <div className="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-violet-400 to-purple-500 transition-all duration-500"
+                                style={{ width: `${Math.min((opponentScore / 500) * 100, 100)}%` }}
+                              />
                             </div>
-                          ) : (
-                            <span className="text-xs font-bold text-green-400 animate-pulse">
-                              ✓ {gameMode === "vs-computer" ? "AI Hazır!" : "Oyuncu Hazır!"}
-                            </span>
                           )}
                         </div>
-                      )}
+
+                        {preparingOpponent && (
+                          <div className="match-opponent-status" role="status">
+                            {preparingOpponent === "preparing" ? (
+                              <div className="text-center animate-pulse">
+                                <p className="match-opponent-status-label">
+                                  {gameMode === "vs-computer" ? "AI Hazırlanıyor..." : "Oyuncu Hazırlanıyor..."}
+                                </p>
+                                <div className="flex gap-1 justify-center mt-2">
+                                  {[0, 150, 300].map((delay) => (
+                                    <div
+                                      key={delay}
+                                      className="match-opponent-status-dot animate-bounce"
+                                      style={{ animationDelay: `${delay}ms` }}
+                                    />
+                                  ))}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="match-opponent-status-label match-opponent-status-ready animate-pulse">
+                                ✓ {gameMode === "vs-computer" ? "AI Hazır!" : "Oyuncu Hazır!"}
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>

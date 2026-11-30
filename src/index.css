@@ -2865,6 +2865,30 @@ button.match-chip.match-chip-wide:hover {
   text-shadow: 0 1px 2px hsl(222 50% 8% / 0.8);
 }
 .match-score { font-family: "Fredoka", sans-serif; line-height: 1.1; }
+.match-opponent-details { position: relative; width: 100%; min-width: 0; }
+.match-opponent-status {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+}
+.match-opponent-status-label {
+  display: block;
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: hsl(var(--match-wood));
+  text-shadow: 0 1px 2px hsl(var(--match-navy));
+}
+.match-opponent-status-ready { color: hsl(var(--match-feedback-light)); }
+.match-opponent-status-dot { width: 6px; height: 6px; border-radius: 50%; background: hsl(var(--match-gold)); }
 .match-vs {
   position: absolute;
   left: 50%;
@@ -2988,20 +3012,14 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 .match-word-feedback-joker-blue { --feedback-tile: var(--match-joker-blue); --feedback-tile-deep: var(--match-joker-blue-deep); --feedback-ink: var(--match-feedback-light); }
 .match-word-feedback-joker-gold { --feedback-tile: var(--match-joker-gold); --feedback-tile-deep: var(--match-joker-gold-deep); --feedback-ink: var(--match-feedback-light); }
 .match-word-feedback-joker-purple { --feedback-tile: var(--match-joker-violet); --feedback-tile-deep: var(--match-joker-violet-deep); --feedback-ink: var(--match-feedback-light); }
-.match-joker-feedback { justify-content: flex-start; gap: 3px; width: max-content; min-width: 100%; right: auto; }
+.match-joker-feedback { justify-content: center; gap: 3px; }
 .match-joker-feedback .match-word-feedback-tile {
-  flex: 0 0 26px;
+  flex: 0 1 26px;
   width: 26px;
   height: 30px;
   font-size: 0.85rem;
-  animation: match-joker-feedback-slide 3500ms linear forwards;
 }
 .match-feedback-space { flex: 0 0 8px; }
-@keyframes match-joker-feedback-slide {
-  0%, 15% { transform: translateX(0); opacity: 1; }
-  95% { transform: translateX(-650px); opacity: 1; }
-  100% { transform: translateX(-680px); opacity: 0; }
-}
 .match-word-feedback-tile {
   background: linear-gradient(180deg, hsl(var(--feedback-tile)), hsl(var(--feedback-tile-deep)));
   color: hsl(var(--feedback-ink));
@@ -3018,8 +3036,6 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 }
 @media (prefers-reduced-motion: reduce) {
   .match-word-feedback-tile, .match-joker-feedback .match-word-feedback-tile, .match-joker-comment { animation: none; }
-  .match-joker-feedback { width: auto; min-width: 0; right: 12px; flex-wrap: wrap; gap: 2px; justify-content: center; align-content: center; }
-  .match-joker-feedback .match-word-feedback-tile { flex: 0 0 12px; width: 12px; height: 16px; font-size: 0.6rem; }
 }
 .match-count {
   min-width: 44px;
