@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      // Use the ES build: the package's "browser" (UMD) entry gives a module object as the default import in dev.
+      "lottie-react": path.resolve(__dirname, "./node_modules/lottie-react/build/index.es.js"),
     },
   },
 }));
