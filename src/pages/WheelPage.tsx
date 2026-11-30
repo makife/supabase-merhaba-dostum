@@ -522,7 +522,7 @@ const WheelPage = () => {
 
   return (
     <div
-      className="min-h-screen bg-slate-950 text-white flex flex-col items-center py-6 px-4 relative overflow-hidden"
+      className="fixed inset-0 bg-slate-950 text-white flex flex-col items-center py-6 px-4 overflow-y-auto overflow-x-hidden"
       style={{ touchAction: isSpinning ? "none" : "auto" }}
     >
       {isSpinning && <div className="fixed inset-0 z-50" aria-hidden="true" />}
@@ -538,7 +538,7 @@ const WheelPage = () => {
         </div>
       )}
 
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0 opacity-30">
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 opacity-30">
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-purple-900/40 to-blue-900/40" />
       </div>
 

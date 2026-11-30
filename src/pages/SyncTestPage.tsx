@@ -48,7 +48,7 @@ export default function SyncTestPage() {
   }
 
   return (
-    <div className="min-h-screen p-4 bg-background">
+    <div className="fixed inset-0 overflow-y-auto p-4 bg-background">
       <div className="max-w-2xl mx-auto space-y-4">
         <Button variant="outline" onClick={() => navigate("/")}>
           ← Ana Sayfa
