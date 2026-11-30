@@ -33,4 +33,10 @@
 - [x] Sen Yaz kullanıldığında ızgara harflerini joker kartıyla aynı mor tonlarına boya.
 - [x] Üç telefon ölçüsünde ayrı görünüm kontrolünde harfleri, mor rengi ve ortalanmış mesajları kontrol et; önizleme açılışı hatasız.
 
+## Mavi geçiş ve açık mor
+
+- [x] Referanstaki koyu mavi üstten parlak mavi/turkuaz merkeze geçen arka planı uygula; soluk rastgele harfleri koru.
+- [x] Sen Yaz ile yanan harfleri açık mor yap.
+- [x] Yeni renkleri 393×665 telefon ölçüsünde gerçek stillerle ayrı görünümde kontrol et; önizleme hatasız.
+
 Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol edilemedi.

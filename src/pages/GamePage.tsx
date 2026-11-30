@@ -9293,17 +9293,10 @@ const GamePage = ({
               }}
             >
 
-              {matchBgAnim && (
-                <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-                  <img
-                    src={matchBgAnim}
-                    alt=""
-                    aria-hidden="true"
-                    decoding="async"
-                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                  />
-                </div>
-              )}
+              <div
+                className={`match-background match-background-${Math.max(0, MAC_ARKA_PLANLAR.indexOf(matchBgAnim)) % 3}`}
+                aria-hidden="true"
+              />
               <div className="match-background-letters" aria-hidden="true">
                 {backgroundLetters.map(({ letter, ...position }, index) => (
                   <span key={index} className="match-background-letter" style={position}>
@@ -9818,7 +9811,7 @@ const GamePage = ({
                               : isHighlighted && selectedJoker === "senYaz"
                                 ? {
                                     background: "var(--match-joker-violet-highlight)",
-                                    borderColor: "hsl(var(--match-joker-violet) / 0.9)",
+                                    borderColor: "hsl(var(--match-joker-violet-light) / 0.9)",
                                     boxShadow: "var(--match-joker-violet-glow)",
                                   }
                                 : undefined;

@@ -2717,9 +2717,26 @@ html.is-android-native .android-prize-hit-zone {
   --match-joker-violet-deep: 266 62% 18%;
   --match-feedback-light: 36 82% 96%;
   --match-background-letter: 0 0% 100%;
-  --match-joker-violet-highlight: linear-gradient(135deg, hsl(var(--match-joker-violet)), hsl(var(--match-joker-violet-deep)));
-  --match-joker-violet-glow: 0 0 20px hsl(var(--match-joker-violet) / 0.6);
+  --match-background-blue-top: 215 94% 30%;
+  --match-background-blue-middle: 201 100% 49%;
+  --match-background-blue-bottom: 203 100% 48%;
+  --match-background-blue-center: 190 100% 48%;
+  --match-joker-violet-light: 276 92% 82%;
+  --match-joker-violet-light-deep: 273 83% 67%;
+  --match-joker-violet-highlight: linear-gradient(135deg, hsl(var(--match-joker-violet-light)), hsl(var(--match-joker-violet-light-deep)));
+  --match-joker-violet-glow: 0 0 20px hsl(var(--match-joker-violet-light) / 0.6);
 }
+
+.match-background {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent, hsl(var(--match-background-blue-center) / 0.5) 50%, transparent),
+    linear-gradient(180deg, hsl(var(--match-background-blue-top)) 0%, hsl(var(--match-background-blue-middle)) 25%, hsl(var(--match-background-blue-bottom)) 100%);
+}
+.match-background-1 { --match-background-blue-center: 193 100% 49%; }
+.match-background-2 { --match-background-blue-top: 213 95% 32%; --match-background-blue-center: 188 100% 48%; }
 
 .match-background-letters {
   position: absolute;
@@ -3033,7 +3050,7 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 .match-word-feedback-bonus { --feedback-tile: 276 85% 75%; --feedback-tile-deep: 272 70% 48%; --feedback-ink: 272 75% 12%; }
 .match-word-feedback-joker-blue { --feedback-tile: var(--match-joker-blue); --feedback-tile-deep: var(--match-joker-blue-deep); --feedback-ink: var(--match-feedback-light); }
 .match-word-feedback-joker-gold { --feedback-tile: var(--match-joker-gold); --feedback-tile-deep: var(--match-joker-gold-deep); --feedback-ink: var(--match-feedback-light); }
-.match-word-feedback-joker-purple { --feedback-tile: var(--match-joker-violet); --feedback-tile-deep: var(--match-joker-violet-deep); --feedback-ink: var(--match-feedback-light); }
+.match-word-feedback-joker-purple { --feedback-tile: var(--match-joker-violet-light); --feedback-tile-deep: var(--match-joker-violet-light-deep); --feedback-ink: 272 75% 12%; }
 .match-joker-feedback { justify-content: center; gap: 3px; }
 .match-joker-feedback .match-word-feedback-tile {
   flex: 0 1 26px;

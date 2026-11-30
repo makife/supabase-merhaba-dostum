@@ -9,7 +9,7 @@
 
 - `lottie-react` is aliased in vite.config.ts to its ES build (`build/index.es.js`); the package's browser/UMD entry makes the default import an object in dev and crashes every Lottie screen.
 
-- Match screen visuals live in the `match-*` classes at the end of src/index.css (with a `max-height: 700px` compact block); GamePage applies those classes and memoizes decorative letter positions per background above the existing random image, so styling stays centralized and rerenders never shuffle the pattern.
+- Match screen visuals live in the `match-*` classes at the end of src/index.css (with a `max-height: 700px` compact block); GamePage uses its per-match background selection to choose a blue gradient variant and memoizes decorative letter positions, so styling stays centralized and rerenders never shuffle the pattern.
 
 - Match grid and word-entry letters share a locally bundled font with complete Turkish glyph coverage; this prevents per-character fallback and network-dependent typography.
 
