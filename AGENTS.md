@@ -20,3 +20,5 @@
 - Match reactions use `AnimatedReactionEmoji` with cached, allowlisted animation loads from `public/ifadeEmojiler`; picker, local, remote and bot overlays share the renderer and reuse loaded data without importing public JSON as JavaScript modules.
 
 - Reaction emoji SVG viewboxes use a stable square visible-body crop per asset in `reactionEmojiViewBoxes`; sharing the crop between previews and overlays removes inconsistent source-canvas margins and prevents loose effects from shrinking faces without rescaling each frame.
+
+- Lucky wheel: the gold frame image (`public/sansCarkiSeffaf.png`, background removed, centred on the inner disc) stays static while an SVG disc of equal wedges generated from the reward list rotates inside it; the source artwork's wedge count and widths differ from the reward list, so prizes and odds never depend on the image. Styles live in the `wheel-*` classes in src/index.css.

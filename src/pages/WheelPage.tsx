@@ -18,6 +18,7 @@ import cicekCarkLoadingAnim from "@/assets/cicekCarkLoading.json";
 import merakEmojiCarkAnim from "@/assets/merakEmojiCark.json";
 import sevinmeEmojiCarkAnim from "@/assets/sevinmeEmojiCark.json";
 import uzulmeEmojiCarkAnim from "@/assets/uzulmeEmojiCark.json";
+import MatchBackground from "@/components/MatchBackground";
 
 interface WheelReward {
   type: "credits" | "joker" | "empty" | "ink";
@@ -119,6 +120,8 @@ const WheelPage = () => {
 
       return {
         ...segment,
+        // Çark görselindeki gökkuşağı sırası: üstte sarı, saat yönünde turuncu → kırmızı → mor → mavi → yeşil
+        wedgeFill: `hsl(${(56 - index * 24 + 360) % 360} 100% 52%)`,
         pathData: `M 0 0 L ${startX} ${startY} A 1 1 0 ${largeArcFlag} 1 ${endX} ${endY} Z`,
         rotateAngle,
         isGrandPrize: false,
@@ -508,13 +511,11 @@ const WheelPage = () => {
 
   if (isInitializing) {
     return (
-      <div
-        className="fixed inset-0 flex items-center justify-center"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
-        <div className="flex flex-col items-center gap-4">
+      <div className="wheel-page fixed inset-0 flex items-center justify-center">
+        <MatchBackground variant={2} />
+        <div className="relative z-10 flex flex-col items-center gap-4">
           <Lottie animationData={cicekCarkLoadingAnim} loop autoplay style={{ width: 160, height: 160 }} />
-          <p className="text-slate-400 font-medium">Yükleniyor...</p>
+          <p className="wheel-subtitle">Yükleniyor...</p>
         </div>
       </div>
     );
@@ -522,7 +523,7 @@ const WheelPage = () => {
 
   return (
     <div
-      className="fixed inset-0 bg-slate-950 text-white flex flex-col items-center py-6 px-4 overflow-y-auto overflow-x-hidden"
+      className="wheel-page fixed inset-0 text-white flex flex-col items-center py-6 px-4 overflow-y-auto overflow-x-hidden"
       style={{ touchAction: isSpinning ? "none" : "auto" }}
     >
       {isSpinning && <div className="fixed inset-0 z-50" aria-hidden="true" />}
@@ -538,98 +539,95 @@ const WheelPage = () => {
         </div>
       )}
 
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0 opacity-30">
-        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-purple-900/40 to-blue-900/40" />
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <MatchBackground variant={2} />
       </div>
 
       <div className="w-full max-w-md z-10 flex flex-col gap-6">
         <div className="flex items-center justify-start">
-          <Button onClick={() => { playSound("buttonClick"); navigate("/"); }} variant="ghost" className="text-white hover:bg-white/10">
-            <ArrowLeft className="w-6 h-6 mr-2" />
-            Ana Menü
+          <Button onClick={() => { playSound("buttonClick"); navigate("/"); }} variant="ghost" size="sm" className="match-chip">
+            <ArrowLeft className="w-4 h-4 mr-1" strokeWidth={3} />
+            Geri
           </Button>
         </div>
 
         <div className="text-center space-y-2">
-          <h1 className="text-3xl font-black bg-gradient-to-r from-yellow-300 via-orange-400 to-red-500 bg-clip-text text-transparent drop-shadow-sm">
-            ŞANS ÇARKI
-          </h1>
-          <p className="text-sm text-gray-400">Her gün 1 ücretsiz çevirme hakkı!</p>
+          <h1 className="wheel-title">ŞANS ÇARKI</h1>
+          <p className="wheel-subtitle">Her gün 1 ücretsiz çevirme hakkı!</p>
         </div>
 
         <div className="relative w-full aspect-square max-w-[360px] mx-auto">
-          <div className="absolute inset-2 bg-gradient-to-tr from-yellow-500/10 to-purple-500/10 rounded-full animate-pulse" />
+          {/* Altın çerçeve sabit durur, içindeki dilimler döner */}
+          <img src="/sansCarkiSeffaf.png" alt="" className="wheel-frame" draggable={false} />
 
-          <div className="absolute inset-0 rounded-full border-[12px] border-slate-800 shadow-[0_0_20px_rgba(0,0,0,0.5)] bg-slate-900 overflow-hidden relative">
-            <div
-              ref={wheelRef}
-              className="w-full h-full"
-            >
+          <div className="wheel-disc">
+            <div ref={wheelRef} className="w-full h-full">
               <svg viewBox="-1 -1 2 2" className="w-full h-full transform -rotate-90">
                 {renderedSegments.map((segment, index) => (
-                  <g
-                    key={index}
-                    className={
-                      segment.isGrandPrize && !isSpinning
-                        ? "drop-shadow-[0_0_2px_rgba(255,215,0,0.8)]"
-                        : ""
-                    }
-                  >
-                    <path
-                      d={segment.pathData}
-                      fill={segment.color}
-                      stroke={segment.isGrandPrize ? "#FFD700" : "#1e293b"}
-                      strokeWidth={segment.isGrandPrize ? "0.04" : "0.01"}
-                    />
+                  <g key={index}>
+                    <path d={segment.pathData} fill={segment.wedgeFill} className="wheel-wedge" />
                     <text
-                      x="0.65"
+                      x="0.62"
                       y="0"
-                      fill="white"
-                      fontSize="0.09"
-                      fontWeight="bold"
                       textAnchor="middle"
-                      dominantBaseline="middle"
+                      dominantBaseline="central"
                       transform={`rotate(${segment.rotateAngle} 0 0)`}
-                      style={{
-                        textShadow: isSpinning ? "none" : "1px 1px 2px rgba(0,0,0,0.8)",
-                        filter: segment.isGrandPrize && !isSpinning ? "drop-shadow(0 0 1px black)" : "none",
-                      }}
+                      className="wheel-label"
                     >
                       {segment.text}
                     </text>
                   </g>
                 ))}
+                <circle r="0.992" className="wheel-disc-edge" />
               </svg>
             </div>
-
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-600 rounded-full shadow-lg border-4 border-slate-900 flex items-center justify-center z-20">
-              <Lottie
-                key={centerEmotion}
-                animationData={
-                  centerEmotion === "sevinme"
-                    ? sevinmeEmojiCarkAnim
-                    : centerEmotion === "uzulme"
-                      ? uzulmeEmojiCarkAnim
-                      : merakEmojiCarkAnim
-                }
-                loop
-                autoplay
-                style={{ width: 56, height: 56 }}
-              />
-            </div>
           </div>
 
-          <div className="absolute top-[-10px] left-1/2 -translate-x-1/2 z-30 filter drop-shadow-lg">
-            <div className="w-8 h-10 bg-red-600 clip-path-polygon-[50%_100%,_0%_0%,_100%_0%] rounded-t-sm border-t-2 border-red-400" />
+          <div className="wheel-hub">
+            <Lottie
+              key={centerEmotion}
+              animationData={
+                centerEmotion === "sevinme"
+                  ? sevinmeEmojiCarkAnim
+                  : centerEmotion === "uzulme"
+                    ? uzulmeEmojiCarkAnim
+                    : merakEmojiCarkAnim
+              }
+              loop
+              autoplay
+              style={{ width: 56, height: 56 }}
+            />
           </div>
+
+          <svg viewBox="0 0 60 78" className="wheel-pointer" aria-hidden="true">
+            <defs>
+              <linearGradient id="wheel-pointer-gold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" className="wheel-pointer-gold-light" />
+                <stop offset="0.55" className="wheel-pointer-gold" />
+                <stop offset="1" className="wheel-pointer-gold-deep" />
+              </linearGradient>
+              <radialGradient id="wheel-pointer-gem" cx="0.38" cy="0.32" r="0.75">
+                <stop offset="0" className="wheel-pointer-gem-light" />
+                <stop offset="1" className="wheel-pointer-gem" />
+              </radialGradient>
+            </defs>
+            <path
+              d="M30 75 C24 56 5 46 5 27 A25 25 0 1 1 55 27 C55 46 36 56 30 75 Z"
+              fill="url(#wheel-pointer-gold)"
+              className="wheel-pointer-outline"
+            />
+            <path d="M12 22 A19 19 0 0 1 34 9" className="wheel-pointer-shine" />
+            <circle cx="30" cy="27" r="12" fill="url(#wheel-pointer-gem)" className="wheel-pointer-outline" />
+            <circle cx="26" cy="23" r="3.2" className="wheel-pointer-gem-shine" />
+          </svg>
         </div>
 
         <div className="flex flex-col items-center gap-4 mt-2">
           {totalSpins > 0 && !isSpinning && (
-            <div className="flex items-center gap-2 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 px-4 py-2 rounded-full border border-yellow-500/30">
+            <div className="wheel-pill">
               <Sparkles className="w-4 h-4 text-yellow-400" />
               <span className="text-yellow-300 font-bold text-lg">x{totalSpins}</span>
-              <span className="text-gray-400 text-sm">çevirme hakkı</span>
+              <span className="text-white/85 text-sm">çevirme hakkı</span>
             </div>
           )}
 
@@ -663,7 +661,7 @@ const WheelPage = () => {
           </Button>
 
           {!canSpin && !isSpinning && (
-            <p className="text-xs text-gray-500 bg-slate-900/50 px-3 py-1 rounded-full border border-slate-800">
+            <p className="wheel-pill wheel-pill-note">
               Bir sonraki çevirme hakkı için yarını bekle.
             </p>
           )}
@@ -680,7 +678,7 @@ const WheelPage = () => {
                   🎁
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Son Kazancın</p>
+                  <p className="text-xs text-white/75">Son Kazancın</p>
                   <p className="font-bold text-white text-lg">{lastReward.text}</p>
                 </div>
               </div>
