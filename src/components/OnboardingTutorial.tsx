@@ -139,7 +139,7 @@ export const OnboardingTutorial = () => {
       {/* Tutorial card */}
       <Card
         className={cn(
-          "fixed z-[10000] w-[85vw] max-w-sm shadow-2xl",
+          "cream-panel fixed z-[10000] w-[85vw] max-w-sm",
           highlightPosition ? "absolute" : "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
         )}
         style={highlightPosition ? getCardPosition() : {}}

@@ -50,65 +50,62 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
         <div className="space-y-4">
           <div
             className="max-h-52 overflow-y-auto p-4 rounded-2xl text-sm space-y-3"
-            style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}
+            data-cream-surface
           >
-            <h4 className="font-semibold text-white/90">Kişisel Verilerin Korunması</h4>
-            <p className="text-white/55 leading-relaxed">
+            <h4 className="font-semibold cream-heading">Kişisel Verilerin Korunması</h4>
+            <p className="cream-body leading-relaxed">
               Kelimele uygulaması, 6698 sayılı KVKK kapsamında kişisel verilerinizin korunmasına önem vermektedir.
             </p>
 
-            <h4 className="font-semibold text-white/90">Toplanan Veriler</h4>
-            <ul className="text-white/55 space-y-1 leading-relaxed">
+            <h4 className="font-semibold cream-heading">Toplanan Veriler</h4>
+            <ul className="cream-body space-y-1 leading-relaxed">
               <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> E-posta adresi
+                <span className="cream-accent mt-0.5">›</span> E-posta adresi
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> Kullanıcı adı ve profil bilgileri
+                <span className="cream-accent mt-0.5">›</span> Kullanıcı adı ve profil bilgileri
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> Oyun istatistikleri ve başarılar
+                <span className="cream-accent mt-0.5">›</span> Oyun istatistikleri ve başarılar
               </li>
               <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> Cihaz bilgileri
-              </li>
-            </ul>
-
-            <h4 className="font-semibold text-white/90">Verilerin Kullanımı</h4>
-            <ul className="text-white/55 space-y-1 leading-relaxed">
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> Oyun deneyiminizi kişiselleştirmek
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> Hesap güvenliğinizi sağlamak
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-indigo-400 mt-0.5">›</span> Liderlik tabloları oluşturmak
+                <span className="cream-accent mt-0.5">›</span> Cihaz bilgileri
               </li>
             </ul>
 
-            <h4 className="font-semibold text-white/90">Veri Güvenliği</h4>
-            <p className="text-white/55 leading-relaxed">
+            <h4 className="font-semibold cream-heading">Verilerin Kullanımı</h4>
+            <ul className="cream-body space-y-1 leading-relaxed">
+              <li className="flex items-start gap-2">
+                <span className="cream-accent mt-0.5">›</span> Oyun deneyiminizi kişiselleştirmek
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="cream-accent mt-0.5">›</span> Hesap güvenliğinizi sağlamak
+              </li>
+              <li className="flex items-start gap-2">
+                <span className="cream-accent mt-0.5">›</span> Liderlik tabloları oluşturmak
+              </li>
+            </ul>
+
+            <h4 className="font-semibold cream-heading">Veri Güvenliği</h4>
+            <p className="cream-body leading-relaxed">
               Tüm verileriniz şifrelenerek güvenli sunucularda saklanır. Üçüncü taraflarla paylaşılmaz ve satılmaz.
             </p>
 
-            <p className="text-xs text-white/30 pt-2">İletişim: info@kelimele.site</p>
+            <p className="text-xs cream-body pt-2">İletişim: info@kelimele.site</p>
           </div>
 
           <div
             className="flex items-start gap-3 p-4 rounded-2xl cursor-pointer transition-all active:scale-[0.98]"
-            style={{
-              background: kvkkAccepted ? "rgba(99,102,241,0.12)" : "rgba(255,255,255,0.04)",
-              border: kvkkAccepted ? "1px solid rgba(99,102,241,0.4)" : "1px solid rgba(255,255,255,0.08)",
-            }}
+            data-cream-surface data-active={kvkkAccepted}
             onClick={() => setKvkkAccepted(!kvkkAccepted)}
           >
             <Checkbox
               id="kvkk"
               checked={kvkkAccepted}
               onCheckedChange={(checked) => setKvkkAccepted(!!checked)}
-              className="mt-0.5 border-white/30 data-[state=checked]:bg-indigo-500 data-[state=checked]:border-indigo-500"
+              className="mt-0.5 cream-checkbox"
             />
-            <label htmlFor="kvkk" className="text-sm text-white/70 cursor-pointer select-none leading-relaxed">
+            <label htmlFor="kvkk" className="text-sm cream-body cursor-pointer select-none leading-relaxed">
               KVKK metnini okudum, anladım ve kişisel verilerimin işlenmesine onay veriyorum.
             </label>
           </div>
@@ -121,7 +118,7 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
       icon: Bell,
       content: (
         <div className="space-y-4">
-          <p className="text-sm text-white/50 leading-relaxed">
+          <p className="text-sm cream-body leading-relaxed">
             Kelimele'nin tüm özelliklerinden faydalanabilmek için aşağıdaki izinlere ihtiyacımız var:
           </p>
 
@@ -129,55 +126,45 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
             {/* Bildirim İzni */}
             <div
               className="p-4 rounded-2xl flex items-center justify-between transition-all"
-              style={{
-                background: permissionsGranted.notifications ? "rgba(34,197,94,0.08)" : "rgba(255,255,255,0.04)",
-                border: permissionsGranted.notifications
-                  ? "1px solid rgba(34,197,94,0.25)"
-                  : "1px solid rgba(255,255,255,0.08)",
-              }}
+              data-cream-surface data-success={permissionsGranted.notifications}
             >
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: "rgba(99,102,241,0.15)" }}
+                  data-cream-surface
                 >
-                  <Bell className="w-5 h-5 text-indigo-400" />
+                  <Bell className="w-5 h-5 cream-accent" />
                 </div>
                 <div>
-                  <p className="font-semibold text-white/90 text-sm">Bildirimler</p>
-                  <p className="text-xs text-white/45">Oyun davetleri ve güncellemeler</p>
+                  <p className="font-semibold cream-heading text-sm">Bildirimler</p>
+                  <p className="text-xs cream-body">Oyun davetleri ve güncellemeler</p>
                 </div>
               </div>
-              {permissionsGranted.notifications && <CheckCircle2 className="w-5 h-5 text-green-400" />}
+              {permissionsGranted.notifications && <CheckCircle2 className="w-5 h-5 cream-accent" />}
             </div>
 
             {/* Kamera İzni */}
             <div
               className="p-4 rounded-2xl flex items-center justify-between transition-all"
-              style={{
-                background: permissionsGranted.camera ? "rgba(34,197,94,0.08)" : "rgba(255,255,255,0.04)",
-                border: permissionsGranted.camera
-                  ? "1px solid rgba(34,197,94,0.25)"
-                  : "1px solid rgba(255,255,255,0.08)",
-              }}
+              data-cream-surface data-success={permissionsGranted.camera}
             >
               <div className="flex items-center gap-3">
                 <div
                   className="w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: "rgba(99,102,241,0.15)" }}
+                  data-cream-surface
                 >
-                  <Camera className="w-5 h-5 text-indigo-400" />
+                  <Camera className="w-5 h-5 cream-accent" />
                 </div>
                 <div>
-                  <p className="font-semibold text-white/90 text-sm">Kamera & Galeri</p>
-                  <p className="text-xs text-white/45">Profil fotoğrafı için</p>
+                  <p className="font-semibold cream-heading text-sm">Kamera & Galeri</p>
+                  <p className="text-xs cream-body">Profil fotoğrafı için</p>
                 </div>
               </div>
-              {permissionsGranted.camera && <CheckCircle2 className="w-5 h-5 text-green-400" />}
+              {permissionsGranted.camera && <CheckCircle2 className="w-5 h-5 cream-accent" />}
             </div>
           </div>
 
-          <p className="text-xs text-white/30">* İzinleri daha sonra ayarlardan değiştirebilirsiniz</p>
+          <p className="text-xs cream-body">* İzinleri daha sonra ayarlardan değiştirebilirsiniz</p>
         </div>
       ),
     },
@@ -223,11 +210,11 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
         // 🔥 FIX: SafePushNotifications yerine doğrudan Capacitor plugin kullan
         // SafePushNotifications ayrı module cache'i ile çakışma yaratıyordu
         const { PushNotifications } = await import("@capacitor/push-notifications");
-        
+
         // Önce izin durumunu kontrol et — iOS'ta sadece "prompt" ise dialog açılır
         const currentStatus = await PushNotifications.checkPermissions();
         console.log("📱 [Onboarding] Mevcut izin durumu:", currentStatus.receive);
-        
+
         if (currentStatus.receive === "granted") {
           // Zaten izin var, sadece register yap
           granted.notifications = true;
@@ -347,36 +334,22 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
   return (
     <Dialog open={open} onOpenChange={() => {}}>
       <DialogContent
-        className="max-w-sm w-[calc(100%-2rem)] rounded-3xl border-0 p-0 shadow-2xl overflow-hidden"
-        style={{
-          background: "linear-gradient(145deg, #0f1729 0%, #1a1a2e 50%, #16213e 100%)",
-          boxShadow: "0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)",
-        }}
+        className="cream-panel max-w-sm w-[calc(100%-2rem)] rounded-3xl border-0 p-0 overflow-hidden"
         onInteractOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
-        {/* Glow efekti */}
-        <div
-          className="absolute -top-20 -right-20 w-48 h-48 rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 70%)" }}
-        />
-        <div
-          className="absolute -bottom-16 -left-16 w-40 h-40 rounded-full pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 70%)" }}
-        />
-
         {/* Header */}
-        <div className="relative z-10 px-6 pt-7 pb-5" style={{ borderBottom: "1px solid rgba(255,255,255,0.06)" }}>
+        <div className="relative z-10 px-6 pt-7 pb-5 border-b cream-divider" >
           <div className="flex items-center gap-3 mb-1">
             <div
               className="w-9 h-9 rounded-xl flex items-center justify-center"
-              style={{ background: "rgba(99,102,241,0.2)", border: "1px solid rgba(99,102,241,0.3)" }}
+              data-cream-surface
             >
-              <CurrentIcon className="w-4 h-4 text-indigo-400" />
+              <CurrentIcon className="w-4 h-4 cream-accent" />
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-base font-bold text-white leading-tight">{steps[currentStep].title}</h2>
-              <p className="text-xs text-white/40">{steps[currentStep].description}</p>
+              <h2 className="text-base font-bold cream-heading leading-tight">{steps[currentStep].title}</h2>
+              <p className="text-xs cream-body">{steps[currentStep].description}</p>
             </div>
             <div className="shrink-0 -mr-2 -mt-2 pointer-events-none">
               <Lottie animationData={aiRobotAnim} loop autoplay style={{ width: 64, height: 64 }} />
@@ -389,15 +362,15 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
 
         {/* Footer */}
         <div
-          className="relative z-10 px-6 pb-6 pt-4 flex items-center justify-between"
-          style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
+          className="relative z-10 px-6 pb-6 pt-4 border-t cream-divider flex items-center justify-between"
+
         >
-          <button
+          <Button
             onClick={handleSkip}
-            className="text-sm text-white/35 hover:text-white/60 transition-colors px-2 py-1"
+            variant="ghost" className="text-sm px-2 py-1"
           >
             Atla
-          </button>
+          </Button>
 
           <div className="flex items-center gap-2">
             {/* Adım göstergesi */}
@@ -405,38 +378,33 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
               {steps.map((_, index) => (
                 <div
                   key={index}
-                  className="rounded-full transition-all duration-300"
+                  className={`rounded-full transition-all duration-300 ${index === currentStep ? "cream-dot-active" : "cream-dot"}`}
                   style={{
                     width: index === currentStep ? "16px" : "6px",
                     height: "6px",
-                    background: index === currentStep ? "#6366f1" : "rgba(255,255,255,0.2)",
                   }}
                 />
               ))}
             </div>
 
             {currentStep > 0 && (
-              <button
+              <Button
                 onClick={() => setCurrentStep(currentStep - 1)}
-                className="px-4 py-2 rounded-xl text-sm font-medium text-white/60 hover:text-white/90 transition-colors"
-                style={{ background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.08)" }}
+                variant="outline" className="px-4 py-2 rounded-xl text-sm font-medium"
+                data-cream-surface
               >
                 Geri
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               onClick={handleNext}
               disabled={(currentStep === 0 && !kvkkAccepted) || isLoading}
-              className="px-5 py-2 rounded-xl text-sm font-bold text-white transition-all active:scale-95 disabled:opacity-40"
-              style={{
-                background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-                boxShadow: "0 4px 15px rgba(99,102,241,0.35)",
-              }}
+              className="px-5 py-2 rounded-xl text-sm font-bold transition-all active:scale-95 disabled:opacity-40"
             >
               {isLoading ? (
                 <span className="flex items-center gap-2">
-                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="w-3.5 h-3.5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
                   Yükleniyor
                 </span>
               ) : currentStep === steps.length - 1 ? (
@@ -444,7 +412,7 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
               ) : (
                 "İleri"
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </DialogContent>

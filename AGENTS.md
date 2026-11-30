@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Onboarding dialogs share a locally scoped semantic CSS theme so their surfaces, text and design-system controls remain consistent without changing the global app theme.
+
 - Android home layout uses native window bounds converted from physical to CSS pixels and visibility-independent system-bar/cutout insets; pin them at startup, exclude IME, and inset the whole home layer so transient bars cannot stretch islands or controls. Never derive CSS layout height from screen.height.
 
 - Normalize profile activity timestamps without timezone offsets as UTC and display both membership and activity dates in the same explicit timezone; this prevents device-dependent date shifts. Ignore activity dates earlier than membership and prefer the freshest valid profile/presence timestamp.
