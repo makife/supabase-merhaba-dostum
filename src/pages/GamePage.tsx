@@ -255,8 +255,6 @@ const GamePage = ({
   }, [rocketControls]);
   const [gunlukKonfetiAnim, setGunlukKonfetiAnim] = useState<any>(null);
   const [showGunlukKonfetiAnim, setShowGunlukKonfetiAnim] = useState(false);
-  const [kelimeGondermedinAnim, setKelimeGondermedinAnim] = useState<any>(null);
-  const [showKelimeGondermedinAnim, setShowKelimeGondermedinAnim] = useState(false);
   const [matchBgAnim, setMatchBgAnim] = useState<string>(
     () => MAC_ARKA_PLANLAR[Math.floor(Math.random() * MAC_ARKA_PLANLAR.length)],
   );
@@ -270,16 +268,14 @@ const GamePage = ({
       fetch("/kazanmajson.json").then((r) => r.json()),
       fetch("/altiharf.json").then((r) => r.json()),
       fetch("/gunlukKonfeti.json").then((r) => r.json()),
-      fetch("/kelimeGondermedinGoz.json").then((r) => r.json()),
     ])
-      .then(([win, lose, tie, confetti, altiHarf, gunlukKonfeti, kelimeGondermedin]) => {
+      .then(([win, lose, tie, confetti, altiHarf, gunlukKonfeti]) => {
         setWinAnim(win);
         setLoseAnim(lose);
         setTieAnim(tie);
         setConfettiAnim(confetti);
         setAltiHarfAnim(altiHarf);
         setGunlukKonfetiAnim(gunlukKonfeti);
-        setKelimeGondermedinAnim(kelimeGondermedin);
       })
       .catch(console.error);
   }, []);
@@ -1662,8 +1658,6 @@ const GamePage = ({
       if (playerScoreRef.current === 0) {
         setHintEvent((p) => ({ id: p.id + 1, text: "Henüz kelime göndermedin..." }));
         playNativeSound("beep", 0.5);
-        setShowKelimeGondermedinAnim(true);
-        setTimeout(() => setShowKelimeGondermedinAnim(false), 4000);
       }
     }, 15000);
     const t30 = setTimeout(() => {
@@ -4522,7 +4516,7 @@ const GamePage = ({
     setGameGrid(newGrid);
 
     // Input feedback göster
-    showCustomToast("Değiştirme Yapılıyor", "", "green");
+    showJokerFeedback("Değiştirme Yapılıyor", "joker-blue");
 
     // ⚠️ Server'a grid gönderme - sadece lokal değişiklik
     console.log("🎯 Değiştir jokeri - sadece lokal grid değişikliği");
@@ -4662,7 +4656,7 @@ const GamePage = ({
       const selectedWord = validWords[Math.floor(Math.random() * validWords.length)];
 
       // Input feedback göster
-      showCustomToast("Harfleri Takip Et", "", "green");
+      showJokerFeedback("Harfleri Takip Et", "joker-gold");
 
       // Kelime sırasına göre harfleri bul
       const wordPositions: { row: number; col: number }[] = [];
@@ -4899,8 +4893,8 @@ const GamePage = ({
       setHighlightedLetters([]);
     }, 600);
 
-    // Input feedback göster - Sen Yaz kelimeyi yeşil olarak göster
-    showCustomToast(normalizedSelectedWord, "", "green", normalizedSelectedWord);
+    // Sen Yaz: kendi joker kartının renginde harf kutuları
+    showJokerFeedback(normalizedSelectedWord, "joker-purple");
 
     const animationDelay = 800;
     setTimeout(async () => {
@@ -7994,9 +7988,6 @@ const GamePage = ({
     (letter: string, row: number, col: number) => {
       if (gameEnded || (waitingForPlayer && !gameStarted) || (isJokerActive && !isFisildaAnimating)) return;
 
-      // Kullanıcı harfe dokunduğunda "kelime göndermedin" göz animasyonunu kapat
-      if (showKelimeGondermedinAnim) setShowKelimeGondermedinAnim(false);
-
       // Per-hücre debounce: farklı harflere hızlı basınca hiçbiri kaçmaz,
       // sadece aynı hücreye çok hızlı çift dokunma engellenir.
       const now = Date.now();
@@ -8024,7 +8015,6 @@ const GamePage = ({
       gameStarted,
       isJokerActive,
       isFisildaAnimating,
-      showKelimeGondermedinAnim,
       playSound,
       isNative,
     ],
@@ -8036,6 +8026,28 @@ const GamePage = ({
     setSelectedLetters([]);
     // currentWord artık derived value, otomatik temizlenecek
   };
+
+  const showJokerFeedback = (
+    text: string,
+    tone: "joker-blue" | "joker-gold" | "joker-purple",
+  ) => {
+    if (inputFeedbackTimerRef.current) clearTimeout(inputFeedbackTimerRef.current);
+    inputFeedbackIdRef.current += 1;
+    setInputFeedback({
+      text,
+      type: tone,
+      word: text.toLocaleUpperCase("tr-TR"),
+      id: inputFeedbackIdRef.current,
+    });
+    inputFeedbackTimerRef.current = setTimeout(() => {
+      setInputFeedback(null);
+      inputFeedbackTimerRef.current = null;
+    }, 3500);
+  };
+
+  useEffect(() => () => {
+    if (inputFeedbackTimerRef.current) clearTimeout(inputFeedbackTimerRef.current);
+  }, []);
 
   // Input field içinde feedback gösterme fonksiyonu
   const showCustomToast = (
@@ -9478,15 +9490,6 @@ const GamePage = ({
                         bonusAmount={bonusEvent.amount}
                         resetId={comboResetId}
                       />
-                      <NiceCatchText eventId={niceCatchEvent.id} wordLength={niceCatchEvent.length} />
-                      <NiceCatchText
-                        eventId={hintEvent.id}
-                        customText={hintEvent.text}
-                        holdMs={1000}
-                        letterInStepMs={15}
-                        letterOutStepMs={15}
-                        fontSize="1.09375rem"
-                      />
                     </div>
                   )}
 
@@ -9590,9 +9593,17 @@ const GamePage = ({
 
                 {/* Joker Panel */}
                 <div className="match-joker-panel mb-1">
-                  <div ref={jokerHeaderRef} className="flex items-center gap-1.5 mb-1.5">
+                  <div ref={jokerHeaderRef} className="match-joker-header">
                     <img src="/icons/jokerler-gorsel.svg" className="w-5 h-5 object-contain" alt="Jokerler" />
                     <span className="match-joker-title">Jokerler</span>
+                    {gameStarted && !gameEnded && (
+                      <NiceCatchText
+                        eventId={niceCatchEvent.id}
+                        wordLength={niceCatchEvent.length}
+                        hintEventId={hintEvent.id}
+                        hintText={hintEvent.text}
+                      />
+                    )}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
                     {/* Değiştir */}
@@ -9713,38 +9724,7 @@ const GamePage = ({
                         />
                       )}
 
-                      <AnimatePresence>
-                        {showKelimeGondermedinAnim && kelimeGondermedinAnim && (
-                          <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.25 }}
-                            className="absolute inset-0 flex items-center justify-center z-30 pointer-events-none"
-                            style={{ gap: "16px" }}
-                          >
-                            <div style={{ height: "100%", aspectRatio: "1 / 1", transform: "scale(1.6) translateX(-6px)", transformOrigin: "center" }}>
-                              <Lottie
-                                animationData={kelimeGondermedinAnim}
-                                loop
-                                autoplay
-                                style={{ height: "100%", width: "100%" }}
-                              />
-                            </div>
-                            <div style={{ height: "100%", aspectRatio: "1 / 1", transform: "scale(1.6) translateX(6px)", transformOrigin: "center" }}>
-                              <Lottie
-                                animationData={kelimeGondermedinAnim}
-                                loop
-                                autoplay
-                                style={{ height: "100%", width: "100%" }}
-                              />
-                            </div>
-
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-
-                      {currentWord.length === 0 && !isJokerActive && !inputFeedback && !showKelimeGondermedinAnim && (
+                      {currentWord.length === 0 && !isJokerActive && !inputFeedback && (
                         <div className="match-word-tiles match-word-tiles-placeholder" aria-hidden="true">
                           {"KELİMELE".split("").map((ch, i) => (
                             <span key={`ph-${i}`} className="match-word-tile" style={{ fontSize: "1.1rem" }}>

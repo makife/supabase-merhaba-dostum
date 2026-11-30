@@ -13,4 +13,4 @@
 
 - Match grid and word-entry letters share a locally bundled font with complete Turkish glyph coverage; this prevents per-character fallback and network-dependent typography.
 
-- Match submission feedback captures the submitted word and renders it through MatchWordFeedback; only its letter tiles animate, while non-word notices stay outside the word-entry surface.
+- MatchWordFeedback renders submitted words and joker-use messages as animated letter tiles; joker tones share the card color tokens. NiceCatchText merges hints and word praise into one bounded joker-header slot, while unrelated notices stay outside word entry.

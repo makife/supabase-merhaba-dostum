@@ -14,4 +14,10 @@
 - [x] Gönderim geri bildiriminde yalnızca kelimenin harf kutularını renklendirip kaydır.
 - [x] Üç telefon ölçüsünde merkez, boyut, kalınlık ve taşma kontrolü; beş geri bildirim rengi ve azaltılmış hareket kontrolü.
 
+## Joker mesajları ve yorumlar
+
+- [x] Joker kullanım mesajlarını joker rengiyle kelime alanında sola kayan harf kutuları olarak göster.
+- [x] İpuçlarını ve kelime yorumlarını Jokerler başlığının sağındaki alana taşı; çakışmayı önle.
+- [x] Gerçek parçaları ayrı kontrol ekranında üç telefon boyutunda ve azaltılmış hareket ayarında kontrol et.
+
 Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol edilemedi.
