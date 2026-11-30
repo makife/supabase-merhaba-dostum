@@ -259,6 +259,15 @@ const GamePage = ({
     () => MAC_ARKA_PLANLAR[Math.floor(Math.random() * MAC_ARKA_PLANLAR.length)],
   );
   const matchBgLottieRef = useRef<LottieRefCurrentProps | null>(null);
+  const backgroundLetters = useMemo(() => {
+    const alphabet = Array.from("ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ");
+    return Array.from({ length: 40 }, (_, index) => ({
+      letter: alphabet[Math.floor(Math.random() * alphabet.length)],
+      left: `${(index % 5) * 20 + 3 + Math.random() * 12}%`,
+      top: `${Math.floor(index / 5) * 12.5 + 2 + Math.random() * 7}%`,
+      transform: `translate(-50%, -50%) rotate(${Math.random() * 60 - 30}deg) scale(${0.7 + Math.random() * 0.6})`,
+    }));
+  }, [matchBgAnim]);
 
   useEffect(() => {
     Promise.all([
@@ -4516,7 +4525,7 @@ const GamePage = ({
     setGameGrid(newGrid);
 
     // Input feedback göster
-    showJokerFeedback("Değiştiriliyor..", "joker-blue");
+    showJokerFeedback("Değişim", "joker-blue");
 
     // ⚠️ Server'a grid gönderme - sadece lokal değişiklik
     console.log("🎯 Değiştir jokeri - sadece lokal grid değişikliği");
@@ -4656,7 +4665,7 @@ const GamePage = ({
       const selectedWord = validWords[Math.floor(Math.random() * validWords.length)];
 
       // Input feedback göster
-      showJokerFeedback("Harfleri izle!", "joker-gold");
+      showJokerFeedback("Takip et!", "joker-gold");
 
       // Kelime sırasına göre harfleri bul
       const wordPositions: { row: number; col: number }[] = [];
@@ -9295,6 +9304,13 @@ const GamePage = ({
                   />
                 </div>
               )}
+              <div className="match-background-letters" aria-hidden="true">
+                {backgroundLetters.map(({ letter, ...position }, index) => (
+                  <span key={index} className="match-background-letter" style={position}>
+                    {letter}
+                  </span>
+                ))}
+              </div>
               <div className="h-full flex flex-col px-2 relative z-15 min-h-0">
                 {/* Header */}
                 <div className="match-header py-2 shrink-0">
@@ -9801,9 +9817,9 @@ const GamePage = ({
                                 }
                               : isHighlighted && selectedJoker === "senYaz"
                                 ? {
-                                    background: "linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)",
-                                    borderColor: "rgba(59,130,246,0.9)",
-                                    boxShadow: "0 0 20px rgba(59,130,246,0.6)",
+                                    background: "var(--match-joker-violet-highlight)",
+                                    borderColor: "hsl(var(--match-joker-violet) / 0.9)",
+                                    boxShadow: "var(--match-joker-violet-glow)",
                                   }
                                 : undefined;
                         const selectedStyle = isSelected

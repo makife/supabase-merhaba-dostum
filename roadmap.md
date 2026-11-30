@@ -26,4 +26,11 @@
 - [x] Rakibin hazırlık yazısını ad ve skor alanına sığdır; bu sırada ad ve skoru gizle.
 - [x] Ayrı kontrol ekranında üç telefon ölçüsünde hizalama, animasyon hızı ve dört hazırlık durumunu kontrol et.
 
+## Kısa joker mesajları ve arka plan harfleri
+
+- [x] Joker mesajlarını “Değişim” ve “Takip et!” olarak değiştir.
+- [x] Değişken maç arka planına çok soluk, rastgele yerleşimli harfler ekle.
+- [x] Sen Yaz kullanıldığında ızgara harflerini joker kartıyla aynı mor tonlarına boya.
+- [x] Üç telefon ölçüsünde ayrı görünüm kontrolünde harfleri, mor rengi ve ortalanmış mesajları kontrol et; önizleme açılışı hatasız.
+
 Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol edilemedi.

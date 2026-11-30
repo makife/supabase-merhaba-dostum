@@ -2716,6 +2716,28 @@ html.is-android-native .android-prize-hit-zone {
   --match-joker-violet: 272 75% 48%;
   --match-joker-violet-deep: 266 62% 18%;
   --match-feedback-light: 36 82% 96%;
+  --match-background-letter: 0 0% 100%;
+  --match-joker-violet-highlight: linear-gradient(135deg, hsl(var(--match-joker-violet)), hsl(var(--match-joker-violet-deep)));
+  --match-joker-violet-glow: 0 0 20px hsl(var(--match-joker-violet) / 0.6);
+}
+
+.match-background-letters {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.match-background-letter {
+  position: absolute;
+  font-family: "Match Letters", sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  color: hsl(var(--match-background-letter) / 0.025);
+  -webkit-text-stroke: 1px hsl(var(--match-background-letter) / 0.09);
 }
 
 /* Geri / ses / ifade çubuğu — metalik gri düğme */
