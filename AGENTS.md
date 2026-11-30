@@ -16,3 +16,5 @@
 - MatchWordFeedback renders submitted words and joker-use messages as animated letter tiles; joker tones share the card color tokens. NiceCatchText merges hints and word praise into one bounded joker-header slot, while unrelated notices stay outside word entry.
 
 - The match backdrop (blue gradient + faint letters) is the shared `MatchBackground` component; screens that want the match look reuse it (`animated` for the diagonal letter flow) so the backdrop stays identical everywhere.
+
+- Match reactions use `AnimatedReactionEmoji` with cached, allowlisted animation loads from `public/ifadeEmojiler`; picker, local, remote and bot overlays share the renderer and reuse loaded data without importing public JSON as JavaScript modules.

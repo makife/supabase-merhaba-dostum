@@ -1,42 +1,24 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Smile } from "lucide-react";
+import { AnimatedReactionEmoji } from "@/components/AnimatedReactionEmoji";
 import { supabase } from "@/integrations/supabase/client";
 import { playNativeSound } from "@/services/nativeAudioService";
 
 const EMOJIS = [
-  { id: "gulen", src: "/emojiler/gulenEmoji.webp", label: "Gülen" },
-  { id: "kahkaha", src: "/emojiler/kahkahaEmoji.webp", label: "Kahkaha" },
-  { id: "opucuk", src: "/emojiler/opucukEmoji.webp", label: "Öpücük" },
-  { id: "kizgin", src: "/emojiler/kizginEmoji.webp", label: "Kızgın" },
-  { id: "aglayan", src: "/emojiler/aglayanEmoji.webp", label: "Ağlayan" },
-  { id: "coksikici", src: "/emojiler/coksikiciEmoji.webp", label: "Çok Sıkıcı" },
-  { id: "uyuyan", src: "/emojiler/uyuyanEmoji.webp", label: "Uyuyan" },
-  { id: "fermuar", src: "/emojiler/fermuarEmoji.webp", label: "Fermuar" },
-  { id: "aklimagelmiyor", src: "/emojiler/aklimagelmiyorEmoji.webp", label: "Aklıma Gelmiyor" },
-  { id: "izgara", src: "/emojiler/izgaraEmoji.webp", label: "Izgara" },
-  { id: "konfeti", src: "/emojiler/konfetiEmoji.webp", label: "Konfeti" },
-  { id: "tekraroynayalim", src: "/emojiler/tekraroynayalimEmoji.webp", label: "Tekrar Oynayalım" },
-  { id: "sanirim", src: "/emojiler/sanirimEmoji.webp", label: "Sanırım Kazanıyorum" },
-  { id: "galiba", src: "/emojiler/galibaEmoji.webp", label: "Galiba Kaybettim" },
-  { id: "iyiolan", src: "/emojiler/iyiolanEmoji.webp", label: "iyi olan kazansın" },
+  { id: "devil", src: "/ifadeEmojiler/1emoji.json", label: "Şeytani" },
+  { id: "kahkaha", src: "/ifadeEmojiler/2emoji.json", label: "Kahkaha" },
+  { id: "sanirim", src: "/ifadeEmojiler/3emoji.json", label: "Havalı" },
+  { id: "gulen", src: "/ifadeEmojiler/4emoji.json", label: "Gülen" },
+  { id: "konfeti", src: "/ifadeEmojiler/5emoji.json", label: "Yıldız Gözler" },
+  { id: "iyiolan", src: "/ifadeEmojiler/6emoji.json", label: "Gülmekten Yıkılan" },
+  { id: "izgara", src: "/ifadeEmojiler/7emoji.json", label: "Şaşkın" },
+  { id: "aglayan", src: "/ifadeEmojiler/8emoji.json", label: "İfade 8" },
+  { id: "galiba", src: "/ifadeEmojiler/9emoji.json", label: "İfade 9" },
+  { id: "coksikici", src: "/ifadeEmojiler/10emoji.json", label: "İsteksiz" },
+  { id: "aklimagelmiyor", src: "/ifadeEmojiler/11emoji.json", label: "İfade 11" },
 ];
 
-// Görseller public/emojiler/ klasöründe, AAB'ye derleniyor - fetch gereksiz
-// Tarayıcı/WebView cache'i ile doğrudan yüklenir
-const preloadedImages = new Set<string>();
-
-function preloadEmojiImages() {
-  EMOJIS.forEach((emoji) => {
-    if (preloadedImages.has(emoji.id)) return;
-    const img = new Image();
-    img.src = emoji.src;
-    img.onload = () => preloadedImages.add(emoji.id);
-  });
-}
-
-preloadEmojiImages();
 
 interface GameEmojiReactionsProps {
   roomId: string;
@@ -178,7 +160,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
           break;
         }
       }
-      const found = EMOJIS.find((e) => e.id === chosenId);
+      const found = EMOJIS.find((e) => e.id === (chosenId === "tekraroynayalim" ? "gulen" : chosenId));
       if (!found) return null;
       // Tek seferlik kategorideyse işaretle
       if (["sanirim", "galiba", "tekraroynayalim", "izgara"].includes(chosenId)) {
@@ -286,7 +268,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
               <div className="overflow-x-auto scrollbar-hide">
                 <div className="flex gap-2 w-max px-1">
                   {EMOJIS.map((emoji, index) => (
-                    <motion.button
+                    <motion.div
                       key={emoji.id}
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
@@ -296,18 +278,18 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
                         damping: 15,
                         delay: index * 0.03,
                       }}
-                      onClick={() => sendEmoji(emoji.src)}
-                      className="w-24 h-24 flex-shrink-0 rounded-xl hover:bg-amber-100 transition-colors flex items-center justify-center active:scale-90"
-                      title={emoji.label}
+                      className="w-24 h-24 flex-shrink-0"
                     >
-                      <img
-                        src={emoji.src}
-                        alt={emoji.label}
-                        className="w-20 h-20 object-contain"
-                        loading="eager"
-                        decoding="async"
-                      />
-                    </motion.button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => sendEmoji(emoji.src)}
+                        className="w-full h-full p-2 active:scale-90"
+                        title={emoji.label}
+                        aria-label={emoji.label}
+                      >
+                        <AnimatedReactionEmoji src={emoji.src} label={emoji.label} className="w-20 h-20" />
+                      </Button>
+                    </motion.div>
                   ))}
                 </div>
               </div>
@@ -328,7 +310,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
             className="absolute inset-0 z-50 flex items-center justify-center bg-white rounded-lg"
           >
-            <img src={playerEmoji.emojiSrc} alt="emoji" className="w-40 h-40 object-contain" />
+            <AnimatedReactionEmoji key={playerEmoji.timestamp} src={playerEmoji.emojiSrc} className="w-full h-full" />
           </motion.div>
         )}
       </AnimatePresence>
@@ -345,7 +327,7 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
             transition={{ type: "spring", stiffness: 400, damping: 20 }}
             className="absolute inset-0 z-50 flex items-center justify-center bg-white rounded-lg"
           >
-            <img src={opponentEmoji.emojiSrc} alt="emoji" className="w-40 h-40 object-contain" />
+            <AnimatedReactionEmoji key={opponentEmoji.timestamp} src={opponentEmoji.emojiSrc} className="w-full h-full" />
           </motion.div>
         )}
       </AnimatePresence>

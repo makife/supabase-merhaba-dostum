@@ -45,3 +45,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Kombo bonusunu sarı, maç fontunda "+30" yazısı yap; PTS kaldırıldı.
 - [x] Rakip arama ekranına maçın mavi arka planını ve sağ üstten sol alta yavaş akan soluk harfleri koy.
 - [x] 393×665 ölçüsünde gerçek stillerle ayrı görünümde kontrol edildi; canlı arama/maç giriş gerektirdiği için denenemedi.
+
+## Hareketli ifadeler
+
+- [x] WebP ifadeleri yeni klasördeki 11 Lottie animasyonuyla değiştir; seçim, oyuncu, rakip ve bot gösterimini ortaklaştır.
+- [x] Eski 15 WebP dosyasını kaldır; 11 seçeneğin yüklenmesi, seçimden sonra oyuncu kartında görünmesi ve animasyonun ilerlemesi ayrı kontrol ekranında doğrulandı.
+- Canlı iki oyunculu maç kontrolü hesap oturumu gerektirdiğinden yapılamadı.
