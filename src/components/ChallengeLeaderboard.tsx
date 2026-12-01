@@ -55,7 +55,7 @@ export const ChallengeLeaderboard = ({
   if (leaderboard.length === 0) {
     return (
       <div className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
-        <p className="text-xs text-slate-500">Henüz kimse oynamamış. İlk sen ol! 🚀</p>
+        <p className="text-xs text-slate-500">Henüz kimse oynamamış. İlk sen ol!</p>
       </div>
     );
   }

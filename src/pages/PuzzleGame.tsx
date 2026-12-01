@@ -1,15 +1,15 @@
 import { homeBackPath } from "@/utils/challengeBackPath";
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Lottie from "lottie-react";
-import { Timer, RotateCcw, Trophy, ArrowLeft, Type } from "lucide-react";
+import { Timer, Trophy, ArrowLeft, Footprints } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 import { useDailyChallenge } from "@/hooks/useDailyChallenge";
 import { ChallengeLeaderboard } from "@/components/ChallengeLeaderboard";
 import { useGameMute } from "@/hooks/useGameMute";
 import { GameMuteButton } from "@/components/GameMuteButton";
 import { useExitGameConfirm } from "@/hooks/useExitGameConfirm";
 import { playChallengeWinSound } from "@/utils/challengeWinSound";
+import MatchBackground from "@/components/MatchBackground";
 
 
 interface GameState {
@@ -261,11 +261,9 @@ const PuzzleGamePage: React.FC = () => {
 
   if (!isWordsLoaded || challengeLoading) {
     return (
-      <div
-        className="fixed inset-0 flex items-center justify-center"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
-        <div className="w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
+      <div className="kpuzzle-page fixed inset-0 flex items-center justify-center overflow-hidden">
+        <MatchBackground />
+        <div className="kpuzzle-spinner relative z-10" />
       </div>
     );
   }
@@ -274,117 +272,113 @@ const PuzzleGamePage: React.FC = () => {
     return (gameState.moves + gameState.timeElapsed / 5).toFixed(2);
   };
 
+  const goHome = () => {
+    playSound("buttonClick");
+    navigate(homeBackPath());
+  };
+
   return (
-    <div
-      className="fixed inset-0 flex flex-col text-slate-100 font-sans overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1028 0%, #2d1b4e 50%, #1a1040 100%)" }}
-    >
+    <div className="kpuzzle-page fixed inset-0 flex flex-col overflow-hidden">
+      <MatchBackground />
+
       {/* Header */}
-      <div className="px-5 pt-12 pb-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              playSound("buttonClick");
-              requestExit(() => navigate(homeBackPath()), !gameState.started || gameState.isCompleted);
-            }}
-            className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center active:scale-90 transition-transform"
-          >
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <div>
-            <h1 className="text-lg font-black text-white">Kelime Puzzle</h1>
-            <p className="text-[10px] text-purple-400/80">Harfleri doğru sıraya diz</p>
+      <div className="kpuzzle-header flex-none relative z-30">
+        <div className="kpuzzle-content px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between mb-2">
+            <button
+              type="button"
+              onClick={() => {
+                playSound("buttonClick");
+                requestExit(() => navigate(homeBackPath()), !gameState.started || gameState.isCompleted);
+              }}
+              className="match-chip inline-flex items-center"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Geri
+            </button>
+            <div className="flex items-center gap-2">
+              <GameMuteButton gameId="puzzle" size={40} className="match-chip match-chip-icon" />
+              <button
+                type="button"
+                aria-label="Sıralama"
+                onClick={() => setShowLeaderboard(!showLeaderboard)}
+                className="match-chip match-chip-icon inline-flex items-center justify-center"
+              >
+                <Trophy className="w-5 h-5" />
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <GameMuteButton gameId="puzzle" size={40} />
-          <button
-            onClick={() => setShowLeaderboard(!showLeaderboard)}
-            className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center active:scale-90 transition-transform"
-          >
-            <Trophy className="w-5 h-5 text-amber-400" />
-          </button>
+          <h1 className="kpuzzle-title">Kelime Puzzle</h1>
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col overflow-hidden px-5 pb-8">
+      <div className="kpuzzle-content relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden px-4 pb-6">
         {showLeaderboard ? (
-          <div className="flex-1 flex flex-col min-h-0 mt-4">
-            <ChallengeLeaderboard
-              leaderboard={leaderboard}
-              title="Günlük Puzzle Sıralaması"
-              scrollable
-              showPuzzleColumns
-              ascendingSort
-            />
+          <div className="flex-1 flex flex-col min-h-0 mt-2">
+            <div className="kpuzzle-rank-panel flex-1 min-h-0 flex flex-col">
+              <ChallengeLeaderboard
+                leaderboard={leaderboard}
+                title="Günlük Sıralama"
+                scrollable
+                showPuzzleColumns
+                ascendingSort
+              />
+            </div>
             <button
+              type="button"
               onClick={() => setShowLeaderboard(false)}
-              className="mt-3 shrink-0 px-6 py-3 bg-white/10 border border-white/10 rounded-2xl font-bold text-white active:scale-95 transition-transform text-sm"
+              className="kpuzzle-action kpuzzle-action-secondary mt-3 shrink-0"
             >
               Oyuna Dön
             </button>
           </div>
         ) : (
-          <div className="flex flex-col gap-4 mt-2 flex-1 overflow-y-auto">
+          <div className="flex flex-col gap-3 mt-2 flex-1 overflow-y-auto pb-2">
             {/* Start Screen */}
             {!gameState.started && !gameState.isCompleted && (
-              <div className="flex flex-col items-center gap-4 mt-8">
-                <div className="bg-white/10 p-5 rounded-xl backdrop-blur-sm border border-white/10 w-full text-center">
-                  <div className="flex justify-center mb-3">
-                    {puzzleAnim ? (
-                      // Yaklaşık 170. satırda, Lottie componentini şu şekilde güncelle:
-<Lottie 
-  animationData={puzzleAnim} 
-  loop 
-  autoplay 
-  style={{ width: 120, height: 120 }} 
-  rendererSettings={{
-    preserveAspectRatio: 'xMidYMid slice'
-  }}
-/>
-                    ) : (
-                      <div className="text-4xl">🧩</div>
-                    )}
-                  </div>
-                  <h2 className="text-xl font-bold text-white mb-2">Kelime Puzzle</h2>
-                  <p className="text-sm text-white/60 mb-1">3x3 ızgarada harfleri doğru sıraya diz</p>
-                  <p className="text-xs text-white/40 mt-1">Skor = Hamle + Süre÷5</p>
-                  <p className="text-xs text-white/40 mt-1">(en düşük puan = en iyi sıralama)</p>
-                  <div className="mt-3 bg-amber-500/10 border border-amber-400/20 rounded-lg p-3">
-                    <p className="text-xs text-amber-300 font-bold">🏆 1. Lik Ödülü</p>
-                    <div className="flex items-center justify-center gap-1.5 mt-1">
-                      <img src="/damlaMurekkep.webp" alt="mürekkep" className="w-5 h-5 object-contain brightness-110" />
-                      <span className="text-sm text-white">3 Damla Mürekkep</span>
+              <div className="flex flex-col items-center gap-3">
+                <div className="kpuzzle-card w-full text-center">
+                  {puzzleAnim && (
+                    <div className="flex justify-center mb-1">
+                      <Lottie
+                        animationData={puzzleAnim}
+                        loop
+                        autoplay
+                        style={{ width: 110, height: 110 }}
+                        rendererSettings={{ preserveAspectRatio: "xMidYMid slice" }}
+                      />
                     </div>
+                  )}
+                  <p className="kpuzzle-card-lead">Harfleri kaydır, kelimeyi kur.</p>
+                  <p className="kpuzzle-card-text">Az hamle ve kısa süre kazandırır.</p>
+                  <div className="kpuzzle-prize">
+                    <span>1.lik ödülü</span>
+                    <img src="/damlaMurekkep.webp" alt="" className="w-5 h-5 object-contain" />
+                    <strong>3 Damla Mürekkep</strong>
                   </div>
                 </div>
 
                 {hasPlayedToday ? (
-                  <div className="p-4 bg-white/5 border border-white/10 rounded-xl text-center w-full">
-                    <span className="text-sm text-slate-400">Bugün zaten oynadın! Yarın tekrar gel 🕐</span>
-                    {todayScore != null && <div className="text-amber-400 font-bold mt-2">Skorun: {todayScore}</div>}
+                  <div className="kpuzzle-card w-full text-center">
+                    <p className="kpuzzle-card-lead">Bugün oynadın, yarın yine gel.</p>
+                    {todayScore != null && <p className="kpuzzle-score">Skor: {todayScore}</p>}
                   </div>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => {
                       initializeBoard();
                       markAsPlayed();
                       playSound("buttonClick");
                     }}
                     disabled={!isWordsLoaded}
-                    className="w-full py-4 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl font-bold text-white text-lg active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-purple-500/30"
+                    className="kpuzzle-action w-full"
                   >
-                    🚀 Başlat
+                    Başla
                   </button>
                 )}
 
-                <button
-                  onClick={() => {
-                    playSound("buttonClick");
-                    navigate(homeBackPath());
-                  }}
-                  className="w-full px-6 py-3 bg-white/10 border border-white/10 rounded-2xl font-bold text-white active:scale-95 transition-transform text-sm"
-                >
+                <button type="button" onClick={goHome} className="kpuzzle-action kpuzzle-action-secondary w-full">
                   Ana Sayfa
                 </button>
               </div>
@@ -393,82 +387,63 @@ const PuzzleGamePage: React.FC = () => {
             {/* Game Area */}
             {gameState.started && (
               <>
-                {/* Stats */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-1.5 text-white/80">
-                      <Timer size={14} />
-                      <span className="text-sm font-mono">{formatTime(gameState.timeElapsed)}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-white/80">
-                      <span className="text-sm">
-                        Hamle: <span className="font-bold text-white">{gameState.moves}</span>
-                      </span>
-                    </div>
+                <div className="flex items-center justify-center gap-2">
+                  <div className="kpuzzle-stat">
+                    <Timer size={15} />
+                    <span>{formatTime(gameState.timeElapsed)}</span>
+                  </div>
+                  <div className="kpuzzle-stat">
+                    <Footprints size={15} />
+                    <span>{gameState.moves} hamle</span>
                   </div>
                 </div>
 
                 {/* Target Word */}
-                <div className="bg-white/10 p-3 rounded-xl backdrop-blur-sm border border-white/10">
-                  <div className="text-center">
-                    <div className="text-white/60 text-xs uppercase mb-1 flex items-center justify-center gap-1">
-                      <Type size={12} />
-                      Hedef Kelime
-                    </div>
-                    <div className="text-2xl font-bold text-white tracking-widest font-mono">
-                      {gameState.targetWord}
-                    </div>
+                <div className="kpuzzle-card kpuzzle-target">
+                  <div className="kpuzzle-target-label">Hedef</div>
+                  <div className="kpuzzle-target-word" aria-label={gameState.targetWord}>
+                    {gameState.targetWord.split("").map((letter, i) => (
+                      <span key={i} className="kpuzzle-target-letter" aria-hidden="true">
+                        {letter}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
                 {/* Game Board */}
-                <div
-                  className="grid gap-2 p-4 bg-black/20 rounded-2xl backdrop-blur-sm"
-                  style={{ gridTemplateColumns: `repeat(${DIFFICULTY}, 1fr)` }}
-                >
-                  {gameState.board.map((number, index) => (
-                    <button
-                      key={index}
-                      onClick={() => makeMove(index)}
-                      disabled={gameState.isCompleted}
-                      className={`aspect-square rounded-lg font-bold text-2xl transition-all duration-200 transform flex items-center justify-center ${
-                        number === 0
-                          ? "bg-transparent"
-                          : `bg-gradient-to-br from-cyan-400 to-purple-500 text-white shadow-lg border-2 border-white/20 ${
-                              isValidMove(index, gameState.emptyIndex) && !gameState.isCompleted
-                                ? "hover:scale-105 active:scale-95 hover:shadow-cyan-400/50 cursor-pointer"
-                                : "cursor-not-allowed opacity-70"
-                            }`
-                      }`}
-                    >
-                      {number !== 0 && getLetterForTile(number)}
-                    </button>
-                  ))}
+                <div className="kpuzzle-board" style={{ gridTemplateColumns: `repeat(${DIFFICULTY}, 1fr)` }}>
+                  {gameState.board.map((number, index) => {
+                    if (number === 0) return <div key={index} className="kpuzzle-slot" />;
+                    const movable = isValidMove(index, gameState.emptyIndex) && !gameState.isCompleted;
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        onClick={() => makeMove(index)}
+                        disabled={gameState.isCompleted}
+                        className={`kpuzzle-tile ${movable ? "kpuzzle-tile-movable" : ""} ${
+                          gameState.isCompleted ? "kpuzzle-tile-done" : ""
+                        }`}
+                      >
+                        {getLetterForTile(number)}
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {/* Completed */}
                 {gameState.isCompleted && (
-                  <div className="p-4 bg-green-500/20 border border-green-400/30 rounded-xl text-center">
-                    <div className="text-green-400 font-bold text-lg mb-1">🎉 Harika!</div>
-                    <div className="text-white font-semibold mb-1">"{gameState.targetWord}"</div>
-                    <div className="text-white/80 text-sm">
-                      {gameState.moves} hamlede, {formatTime(gameState.timeElapsed)} sürede tamamladın!
-                    </div>
-                    <div className="text-amber-400 font-bold text-lg mt-2">
-                      Skor: {calculateScore()} (en düşük skor = en iyi sıralama)
-                    </div>
+                  <div className="kpuzzle-card kpuzzle-card-good text-center">
+                    <p className="kpuzzle-card-lead">Tamamlandı!</p>
+                    <p className="kpuzzle-card-text">
+                      {gameState.moves} hamle · {formatTime(gameState.timeElapsed)}
+                    </p>
+                    <p className="kpuzzle-score">Skor: {calculateScore()}</p>
                   </div>
                 )}
 
-                {/* Home button */}
                 {(gameState.isCompleted || hasPlayedToday) && (
-                  <button
-                    onClick={() => {
-                      playSound("buttonClick");
-                      navigate(homeBackPath());
-                    }}
-                    className="shrink-0 px-6 py-3 bg-white/10 border border-white/10 rounded-2xl font-bold text-white active:scale-95 transition-transform text-sm"
-                  >
+                  <button type="button" onClick={goHome} className="kpuzzle-action kpuzzle-action-secondary shrink-0">
                     Ana Sayfa
                   </button>
                 )}
@@ -479,30 +454,22 @@ const PuzzleGamePage: React.FC = () => {
       </div>
 
       {showCongratsDialog && gameState.isCompleted && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-5 animate-fade-in">
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="w-full max-w-sm rounded-2xl border border-white/20 bg-[#1e2d45] shadow-2xl shadow-purple-950/50 p-6 text-center animate-scale-in"
-          >
-            <Trophy className="w-12 h-12 text-amber-400 mx-auto mb-2" />
-            <div className="text-2xl font-black text-white">🎉 Tebrikler!</div>
-            <div className="mt-2 text-sm text-purple-200">
-              "{gameState.targetWord}" kelimesini {gameState.moves} hamlede,{" "}
-              {formatTime(gameState.timeElapsed)} sürede tamamladın!
-            </div>
-            <div className="mt-3 text-amber-400 font-bold text-lg">
-              Skor: {calculateScore()}
-            </div>
-            <div className="mt-1 text-[11px] text-white/50">
-              (en düşük skor = en iyi sıralama)
-            </div>
+        <div className="kpuzzle-overlay fixed inset-0 z-50 flex items-center justify-center px-5 animate-fade-in">
+          <div role="dialog" aria-modal="true" className="kpuzzle-card kpuzzle-dialog w-full max-w-sm text-center animate-scale-in">
+            <Trophy className="kpuzzle-dialog-icon mx-auto" />
+            <div className="kpuzzle-dialog-title">Tebrikler!</div>
+            <p className="kpuzzle-card-text mt-1">
+              {gameState.moves} hamle · {formatTime(gameState.timeElapsed)}
+            </p>
+            <p className="kpuzzle-score">Skor: {calculateScore()}</p>
+            <p className="kpuzzle-card-text">Düşük skor daha iyi.</p>
             <button
+              type="button"
               onClick={() => {
                 playSound("buttonClick");
                 setShowCongratsDialog(false);
               }}
-              className="mt-5 w-full py-3 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl font-bold text-white active:scale-95 transition-transform shadow-lg shadow-purple-500/30"
+              className="kpuzzle-action w-full mt-4"
             >
               Harika!
             </button>
@@ -511,7 +478,6 @@ const PuzzleGamePage: React.FC = () => {
       )}
 
       {ExitConfirmDialog}
-
     </div>
   );
 };

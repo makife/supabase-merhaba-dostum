@@ -40,3 +40,5 @@
 - Profile page and its badges dialog use page-scoped `--pf-*` tokens and `profile-*` classes in src/index.css with `MatchBackground`; portaled dialogs opt in through `.profile-theme` so the red theme never leaks into other screens.
 
 - Settings page uses page-scoped `--st-*` tokens and `settings-*` classes in src/index.css with `MatchBackground`; its info modals stay dark (`.settings-theme settings-dialog`) because their HTML content is authored for a dark surface.
+
+- Kelime Puzzle page uses page-scoped `--pz-*` tokens and `kpuzzle-*` classes in src/index.css with `MatchBackground`; the shared ChallengeLeaderboard keeps its dark look, so the page mounts it inside the dark `kpuzzle-rank-panel` (the older unprefixed `puzzle-*` classes are legacy and must not be reused).
