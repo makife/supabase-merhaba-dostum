@@ -4,6 +4,7 @@ import { homeBackPath } from "@/utils/challengeBackPath";
 import { useNavigate } from "react-router-dom";
 import { ArrowLeft, Users, Plus, RefreshCw } from "lucide-react";
 import MatchBackground from "@/components/MatchBackground";
+import { Button } from "@/components/ui/button";
 import { TournamentCard } from "@/components/TournamentCard";
 import CreateTournamentDialog from "@/components/CreateTournamentDialog";
 import { useTournamentContext } from "@/contexts/TournamentContext";
@@ -84,159 +85,67 @@ const TournamentPage = () => {
   }, [fetchTournaments, isListRefreshing, playSound]);
 
   return (
-    <div className="tournament-page fixed inset-0 flex flex-col text-slate-100 overflow-hidden">
+    <div className="tournament-page fixed inset-0 flex flex-col overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <MatchBackground />
       </div>
 
-      {/* ── HEADER ── */}
-      <div className="tournament-header flex-none z-10 px-5 pb-4">
-        <div className="flex items-center justify-between">
-          {/* Geri butonu */}
-          <button
-            type="button"
-            onClick={() => { playSound("buttonClick"); navigate(homeBackPath()); }}
-            className="match-chip flex items-center justify-center"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" strokeWidth={3} />
-            Geri
-          </button>
-
-          {/* Başlık */}
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-5 bg-amber-400 rounded-full" />
-            <h1 className="tournament-heading text-sm uppercase">Turnuvalar</h1>
-          </div>
-
-          {/* Yenile butonu */}
-          <button
-            type="button"
-            onClick={handleRefreshTournaments}
-            disabled={isListRefreshing}
-            className="match-chip match-chip-icon flex items-center justify-center disabled:opacity-40"
-            aria-label="Turnuvaları yenile"
-          >
-            <RefreshCw className={`w-4 h-4 ${isListRefreshing ? "animate-spin" : ""}`} />
-          </button>
+      <header className="tournament-header flex-none relative z-10 px-5 pb-3">
+        <div className="flex items-center justify-between gap-3">
+          <Button variant="ghost" onClick={() => { playSound("buttonClick"); navigate(homeBackPath()); }} className="match-chip">
+            <ArrowLeft strokeWidth={3} /> Geri
+          </Button>
+          <Button variant="ghost" size="icon" onClick={handleRefreshTournaments} disabled={isListRefreshing}
+            className="match-chip match-chip-icon" aria-label="Turnuvaları yenile">
+            <RefreshCw className={isListRefreshing ? "animate-spin" : ""} />
+          </Button>
         </div>
+        <h1 className="tournament-title text-center mt-4">Turnuvalar</h1>
+        <p className="tournament-subtitle text-xs text-center mt-2">8 oyunculu heyecan dolu turnuvalara katıl!</p>
+      </header>
 
-        {/* Alt yazı */}
-        <p className="tournament-subtitle text-[11px] text-center mt-3">8 oyunculu heyecan dolu turnuvalara katıl!</p>
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-6 pb-8 relative z-10">
+        <section className="tournament-new-panel overflow-hidden rounded-lg p-4">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h2 className="tournament-heading text-lg">Yeni Turnuva</h2>
+            {kupaAnim && <Lottie animationData={kupaAnim} loop autoplay style={{ width: 40, height: 40 }} />}
+          </div>
+          <Button variant="ghost" onClick={handleOpenCreate} disabled={loading}
+            className="tournament-create-action w-full h-auto whitespace-normal justify-start px-3 py-4 gap-3 text-left">
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-sm">{loading ? "Oluşturuluyor..." : "Yeni Turnuva Oluştur"}</p>
+              <p className="tournament-action-subtitle text-[11px] mt-1">Kendi turnuvanı oluştur ve davet et</p>
+            </div>
+            <Plus className="shrink-0" />
+          </Button>
+        </section>
+
+        <section aria-labelledby="active-tournaments-heading">
+          <h2 id="active-tournaments-heading" className="tournament-heading text-lg mb-3">Aktif Turnuvalar</h2>
+          {loading && tournaments.length === 0 ? (
+            <div className="flex flex-col items-center py-8 gap-3">
+              <RefreshCw className="w-8 h-8 animate-spin" />
+              <p className="tournament-subtitle text-xs">Yükleniyor</p>
+            </div>
+          ) : tournaments.length === 0 ? (
+            <div className="flex flex-col items-center py-10 gap-3">
+              <Users className="w-10 h-10" />
+              <div className="text-center">
+                <p className="font-bold text-sm mb-1">Aktif Turnuva Yok</p>
+                <p className="tournament-subtitle text-xs">İlk turnuvayı sen oluştur!</p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {tournaments.map((tournament) => (
+                <TournamentCard key={tournament.id} tournament={tournament} onJoin={handleJoinTournament}
+                  disabled={loading} hasLeft={hasLeftTournament(tournament.id)} onExpired={handleTournamentExpired} />
+              ))}
+            </div>
+          )}
+        </section>
       </div>
-
-      {/* ── SCROLLABLE İÇERİK ── */}
-      <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4 pb-8 relative z-10">
-        {/* Turnuva Oluştur Kartı */}
-        <div className="tournament-panel rounded-3xl overflow-hidden">
-          <div className="px-5 pt-5 pb-4 border-b border-white/5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-1 h-5 bg-amber-400 rounded-full" />
-                <h2 className="tournament-heading text-sm uppercase">Yeni Turnuva</h2>
-              </div>
-              {kupaAnim && (
-                <Lottie animationData={kupaAnim} loop autoplay style={{ width: 40, height: 40 }} />
-              )}
-            </div>
-          </div>
-          <div className="px-4 py-4">
-            <div
-              onClick={!loading ? handleOpenCreate : undefined}
-              className={`flex items-center gap-3 cursor-pointer rounded-2xl px-3 py-3 ring-1 transition-colors duration-150 active:scale-95 shadow-[0_2px_12px_rgba(0,0,0,0.3)]
-                ${
-                  loading
-                    ? "bg-white/4 ring-white/5 opacity-50 cursor-not-allowed"
-                    : "bg-amber-500/10 ring-amber-500/20 hover:bg-amber-500/15"
-                }`}
-            >
-              <span className="w-1.5 h-1.5 rounded-full flex-shrink-0 bg-amber-400" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-white/95">
-                  {loading ? "Oluşturuluyor..." : "Yeni Turnuva Oluştur"}
-                </p>
-                <p className="text-[11px] text-slate-400">Kendi turnuvanı oluştur ve davet et</p>
-              </div>
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 bg-amber-500/20 text-amber-300">
-                <Plus className="w-4 h-4" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Aktif Turnuvalar */}
-        <div className="tournament-panel rounded-3xl overflow-hidden">
-          <div className="px-5 pt-5 pb-4 border-b border-white/5">
-            <div className="flex items-center gap-2">
-              <div className="w-1 h-5 bg-indigo-400 rounded-full" />
-              <h2 className="tournament-heading text-sm uppercase">Aktif Turnuvalar</h2>
-            </div>
-          </div>
-
-          <div className="px-4 py-4">
-            {loading && tournaments.length === 0 ? (
-              <div className="flex flex-col items-center py-8 gap-3">
-                <div className="w-8 h-8 rounded-full border-2 border-white/10 border-t-amber-400 animate-spin" />
-                <p className="text-xs text-slate-400 uppercase tracking-widest">Yükleniyor</p>
-              </div>
-            ) : tournaments.length === 0 ? (
-              <div className="flex flex-col items-center py-10 gap-3">
-                <div className="w-16 h-16 rounded-2xl bg-white/5 ring-1 ring-white/10 flex items-center justify-center">
-                  <Users className="w-8 h-8 text-slate-500" />
-                </div>
-                <div className="text-center">
-                  <p className="text-sm font-semibold text-white/70 mb-1">Aktif Turnuva Yok</p>
-                  <p className="text-[11px] text-slate-500">İlk turnuvayı sen oluştur!</p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {tournaments.map((tournament) => (
-                  <TournamentCard
-                    key={tournament.id}
-                    tournament={tournament}
-                    onJoin={handleJoinTournament}
-                    disabled={loading}
-                    hasLeft={hasLeftTournament(tournament.id)}
-                    onExpired={handleTournamentExpired}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Turnuva Kuralları */}
-        <div className="tournament-panel rounded-3xl overflow-hidden">
-          <div className="px-5 pt-5 pb-4 border-b border-white/5">
-            <div className="flex items-center gap-2">
-              <div className="w-1 h-5 bg-rose-400 rounded-full" />
-              <h2 className="tournament-heading text-sm uppercase">Turnuva Kuralları</h2>
-            </div>
-          </div>
-          <div className="px-5 py-4 space-y-2.5">
-            {[
-              { dot: "bg-blue-400", text: "Her turnuvada maksimum 8 oyuncu katılabilir" },
-              { dot: "bg-purple-400", text: "Yetersiz oyuncu durumunda botlar otomatik eklenir" },
-              { dot: "bg-amber-400", text: "Turnuva 3 aşamada tamamlanır: Çeyrek Final → Yarı Final → Final" },
-              { dot: "bg-cyan-400", text: "Her maç zamana karşı oynanır (2 dakika)" },
-              { dot: "bg-red-400", text: "Turnuva başladıktan sonra katılım mümkün değildir" },
-            ].map((rule, i) => (
-              <div key={i} className="flex items-start gap-2.5">
-                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 mt-1.5 ${rule.dot}`} />
-                <p className="text-xs text-slate-300 leading-relaxed">{rule.text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="h-2" />
-        </div>
-      </div>
-
-      <CreateTournamentDialog
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        loading={loading}
-        onCreate={handleConfirmCreate}
-      />
+      <CreateTournamentDialog open={createOpen} onOpenChange={setCreateOpen} loading={loading} onCreate={handleConfirmCreate} />
     </div>
   );
 };

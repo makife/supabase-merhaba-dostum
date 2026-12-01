@@ -68,3 +68,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Maç arka planını turuncu tonlarla uygula, yazı tipini ve kartları ambiyansa uyarla.
 - [x] Ana Sayfa düğmesini maçtaki metalik Geri düğmesiyle değiştir.
 - [x] 393×665 ölçüsünde gerçek stillerle taşma ve yazı tipi kontrol edildi; derleme hatasız. Oturum açılamadığı için canlı sayfa etkileşimi denenemedi.
+
+## Turnuva kartlarını sadeleştirme
+
+- [x] Kurallar kartını ve başlığın arka panelini kaldır; başlığı büyük mavi yap.
+- [x] Yeni Turnuva mavi, oluşturma düğmesi turuncu, açık turnuva kartları mor; aktif listeyi dış panelsiz göster.
+- [x] Gerçek sayfa parçalarıyla ayrı kontrol ekranında 360, 393 ve 430px telefonlar ile geniş ekran kontrol edildi; taşma/hata yok, oluşturma düğmesi pencereyi açıyor. Canlı hesapla turnuva oluşturma ve katılma denenmedi.

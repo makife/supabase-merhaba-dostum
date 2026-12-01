@@ -74,22 +74,22 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
   };
 
   return (
-    <Card className={`bg-white/10 backdrop-blur-md border-white/20 hover:bg-white/15 transition-all ${hasLeft || isPrivate ? 'opacity-70' : ''}`}>
+    <Card className={`tournament-open-card rounded-lg transition-all ${hasLeft || isPrivate ? 'opacity-70' : ''}`}>
       <CardContent className="p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <div className="w-12 h-12 flex items-center justify-center overflow-hidden">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="tournament-card-avatar w-12 h-12 shrink-0 flex items-center justify-center overflow-hidden">
               {tournament.avatar_url ? (
                 <img src={tournament.avatar_url} alt="" className="w-12 h-12 object-contain" />
               ) : (
-                <Trophy className="w-6 h-6 text-amber-400" />
+                <Trophy className="w-6 h-6" />
               )}
             </div>
             
-            <div>
-              <h3 className="font-bold text-white mb-1">{tournament.name}</h3>
+            <div className="min-w-0">
+              <h3 className="tournament-card-title font-bold mb-1">{tournament.name}</h3>
               
-              <div className="flex items-center space-x-4 text-sm text-gray-300">
+              <div className="flex items-center gap-3 min-w-0 text-sm text-gray-300">
                 {!isPrivate && (
                   <div className="flex items-center">
                     <Clock className="w-4 h-4 mr-1" />
@@ -97,7 +97,7 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
                   </div>
                 )}
                 {isPrivate && (
-                  <span className="text-xs text-red-200/90">Davetli oyuncular</span>
+                  <span className="text-xs">Davetli oyuncular</span>
                 )}
               </div>
             </div>
@@ -108,10 +108,10 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
             disabled={isDisabled}
             className={`${
               isPrivate
-                ? 'bg-red-600 hover:bg-red-600 text-white !opacity-100 cursor-not-allowed'
+                ? 'tournament-join tournament-join-private cursor-not-allowed'
                 : hasLeft
-                  ? 'bg-gray-500 text-white disabled:opacity-50'
-                  : 'bg-green-500 hover:bg-green-600 text-white disabled:opacity-50'
+                  ? 'tournament-join tournament-join-left'
+                  : 'tournament-join'
             }`}
             size="sm"
           >
