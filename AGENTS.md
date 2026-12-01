@@ -38,3 +38,5 @@
 - Leaderboard visuals use page-scoped `leaderboard-*` tokens and `MatchBackground`; fetch lifetime `profiles.total_score` alongside presence to calculate profile-consistent levels without changing period ranking sources.
 
 - Profile page and its badges dialog use page-scoped `--pf-*` tokens and `profile-*` classes in src/index.css with `MatchBackground`; portaled dialogs opt in through `.profile-theme` so the red theme never leaks into other screens.
+
+- Settings page uses page-scoped `--st-*` tokens and `settings-*` classes in src/index.css with `MatchBackground`; its info modals stay dark (`.settings-theme settings-dialog`) because their HTML content is authored for a dark surface.

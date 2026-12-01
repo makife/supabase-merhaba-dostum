@@ -124,3 +124,6 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Rozetler penceresi aynı temada (kazanılanlar altın, kilitliler açık kart + ilerleme).
 - [x] 360, 393 ve 1280px'te örnek verilerle kontrol edildi; taşma yok. Gerçek hesapla ve başka oyuncunun profilinde denenmedi.
 
+## Ayarlar görünümü
+- [x] Kahverengi harfli arka plan, metalik Geri, büyük başlık, açık kartlar, uyumlu anahtarlar ve düğmeler; bilgi pencereleri koyu kahve.
+

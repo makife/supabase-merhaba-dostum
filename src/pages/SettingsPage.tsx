@@ -28,9 +28,11 @@ import { nativeStorage, STORAGE_KEYS } from "@/utils/nativeStorage";
 import { ContactDialog } from "@/components/ContactDialog";
 import { useExitGameConfirm } from "@/hooks/useExitGameConfirm";
 import { showSignedOutCard } from "@/components/SignedOutOverlay";
+import MatchBackground from "@/components/MatchBackground";
 import DeleteAccountCardDialog from "@/components/DeleteAccountCardDialog";
 import {
   ArrowLeft,
+  ChevronRight,
   Bell,
   Info,
   Shield,
@@ -443,77 +445,52 @@ const SettingsPage = () => {
     <div
       ref={swipeRef}
       {...swipeHandlers}
-      className="fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
+      className="settings-page fixed inset-0 flex flex-col overflow-hidden"
     >
-      {/* Light Effects */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-indigo-500/20 via-transparent to-transparent pointer-events-none opacity-30" />
+      <MatchBackground />
 
       {/* Header */}
-      <div className="flex-none z-30 bg-[#1e2d45] border-b border-indigo-500/20 shadow-2xl" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-        <div className="px-5 py-4">
-          <div className="flex items-center justify-between">
+      <div className="settings-header flex-none relative z-30">
+        <div className="settings-content px-4 pt-3 pb-2">
+          <div className="flex items-center mb-2">
             <Button
               onClick={() => {
                 playSound("buttonClick");
                 navigate("/");
               }}
-              className="bg-[#1e2d45] border border-indigo-500/20 text-white"
+              className="match-chip"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
               Geri
             </Button>
-
-            <div className="flex items-center gap-2">
-              <img src="/icons/ayarlar-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-              <img src="/icons/ayarlar-text.svg" alt="Ayarlar" className="h-7 object-contain" />
-            </div>
-
-            <div className="w-20" />
           </div>
+          <h1 className="settings-title">Ayarlar</h1>
         </div>
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 relative z-10">
+      <div className="settings-content flex-1 min-h-0 overflow-y-auto px-4 pt-2 pb-4 space-y-4 relative z-10">
         {/* Game Settings */}
-        <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-              <Smartphone className="w-5 h-5 text-white" />
-            </div>
-            <h2 className="text-lg font-bold text-white">Oyun Ayarları</h2>
-          </div>
-
-          <div className="space-y-4">
-            {/* Notifications */}
-            <div className="flex items-center justify-between p-3 bg-[#0f1829] rounded-xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-amber-500/20 rounded-lg flex items-center justify-center">
-                  <Bell className="w-5 h-5 text-amber-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-white">Bildirimler</p>
-                  <p className="text-xs text-slate-400">Oyun bildirimlerini alın</p>
-                </div>
+        <section className="settings-card">
+          <h2 className="settings-card-title"><Smartphone className="w-5 h-5" />Oyun Ayarları</h2>
+          <div className="space-y-2">
+            <div className="settings-row">
+              <div className="settings-row-icon"><Bell className="w-5 h-5" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="settings-row-title">Bildirimler</p>
+                <p className="settings-row-text">Oyun bildirimlerini alın</p>
               </div>
               <Switch
                 checked={notifications}
                 onCheckedChange={handleNotificationChange}
-                className="data-[state=checked]:bg-green-500"
+                className="settings-switch"
               />
             </div>
-
-            {/* Sounds */}
-            <div className="flex items-center justify-between p-3 bg-[#0f1829] rounded-xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center">
-                  <Volume className="w-5 h-5 text-blue-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-white">Ses Efektleri</p>
-                  <p className="text-xs text-slate-400">Oyun seslerini aç/kapat</p>
-                </div>
+            <div className="settings-row">
+              <div className="settings-row-icon"><Volume className="w-5 h-5" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="settings-row-title">Ses Efektleri</p>
+                <p className="settings-row-text">Oyun seslerini aç/kapat</p>
               </div>
               <Switch
                 checked={soundsEnabled}
@@ -521,20 +498,14 @@ const SettingsPage = () => {
                   setSoundsEnabled(checked);
                   if (checked) playSound("buttonClick");
                 }}
-                className="data-[state=checked]:bg-green-500"
+                className="settings-switch"
               />
             </div>
-
-            {/* Music */}
-            <div className="flex items-center justify-between p-3 bg-[#0f1829] rounded-xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                  <Music className="w-5 h-5 text-purple-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-white">Arka Plan Müziği</p>
-                  <p className="text-xs text-slate-400">Oyun müziğini aç/kapat</p>
-                </div>
+            <div className="settings-row">
+              <div className="settings-row-icon"><Music className="w-5 h-5" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="settings-row-title">Arka Plan Müziği</p>
+                <p className="settings-row-text">Oyun müziğini aç/kapat</p>
               </div>
               <Switch
                 checked={musicEnabled}
@@ -542,93 +513,61 @@ const SettingsPage = () => {
                   setMusicEnabled(checked);
                   if (checked) playSound("buttonClick");
                 }}
-                className="data-[state=checked]:bg-green-500"
+                className="settings-switch"
               />
             </div>
-
-            {/* Game Invites */}
-            <div className="flex items-center justify-between p-3 bg-[#0f1829] rounded-xl">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-pink-500/20 rounded-lg flex items-center justify-center">
-                  <Gamepad2 className="w-5 h-5 text-pink-400" />
-                </div>
-                <div>
-                  <p className="font-medium text-white">Oyun Davet İstekleri</p>
-                  <p className="text-xs text-slate-400">Diğer oyunculardan davet al</p>
-                </div>
+            <div className="settings-row">
+              <div className="settings-row-icon"><Gamepad2 className="w-5 h-5" /></div>
+              <div className="flex-1 min-w-0">
+                <p className="settings-row-title">Oyun Davet İstekleri</p>
+                <p className="settings-row-text">Diğer oyunculardan davet al</p>
               </div>
               <Switch
                 checked={gameInvitesEnabled}
                 onCheckedChange={handleGameInvitesChange}
                 disabled={gameInvitesLoading}
-                className="data-[state=checked]:bg-green-500"
+                className="settings-switch"
               />
             </div>
           </div>
-        </div>
+        </section>
 
         {/* Support & Info */}
-        <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center gap-2 mb-4">
-            <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-              <Info className="w-5 h-5 text-white" />
-            </div>
-            <h2 className="text-lg font-bold text-white">Destek & Bilgi</h2>
-          </div>
-
+        <section className="settings-card">
+          <h2 className="settings-card-title"><Info className="w-5 h-5" />Destek & Bilgi</h2>
           <div className="space-y-2">
-            <button
-              onClick={openHowToPlay}
-              className="w-full flex items-center gap-3 p-3 bg-[#0f1829] rounded-xl transition-all active:scale-95"
-            >
-              <PlayCircle className="w-5 h-5 text-indigo-400" />
-              <span className="text-white font-medium">Nasıl Oynanır</span>
+            <button onClick={openHowToPlay} className="settings-row settings-row-link">
+              <div className="settings-row-icon"><PlayCircle className="w-5 h-5" /></div>
+              <span className="settings-row-title flex-1 text-left">Nasıl Oynanır</span>
+              <ChevronRight className="w-4 h-4 settings-muted" />
             </button>
-
-            <button
-              onClick={openSupport}
-              className="w-full flex items-center gap-3 p-3 bg-[#0f1829] rounded-xl transition-all active:scale-95"
-            >
-              <HelpCircle className="w-5 h-5 text-blue-400" />
-              <span className="text-white font-medium">Yardım & Destek</span>
+            <button onClick={openSupport} className="settings-row settings-row-link">
+              <div className="settings-row-icon"><HelpCircle className="w-5 h-5" /></div>
+              <span className="settings-row-title flex-1 text-left">Yardım & Destek</span>
+              <ChevronRight className="w-4 h-4 settings-muted" />
             </button>
-
-            <button
-              onClick={openPrivacyPolicy}
-              className="w-full flex items-center gap-3 p-3 bg-[#0f1829] rounded-xl transition-all active:scale-95"
-            >
-              <Shield className="w-5 h-5 text-green-400" />
-              <span className="text-white font-medium">Gizlilik Politikası</span>
+            <button onClick={openPrivacyPolicy} className="settings-row settings-row-link">
+              <div className="settings-row-icon"><Shield className="w-5 h-5" /></div>
+              <span className="settings-row-title flex-1 text-left">Gizlilik Politikası</span>
+              <ChevronRight className="w-4 h-4 settings-muted" />
             </button>
-
-            <button
-              onClick={openAbout}
-              className="w-full flex items-center gap-3 p-3 bg-[#0f1829] rounded-xl transition-all active:scale-95"
-            >
-              <Info className="w-5 h-5 text-purple-400" />
-              <span className="text-white font-medium">Hakkımızda</span>
+            <button onClick={openAbout} className="settings-row settings-row-link">
+              <div className="settings-row-icon"><Info className="w-5 h-5" /></div>
+              <span className="settings-row-title flex-1 text-left">Hakkımızda</span>
+              <ChevronRight className="w-4 h-4 settings-muted" />
             </button>
-
-            <button
-              onClick={() => setContactOpen(true)}
-              className="w-full flex items-center gap-3 p-3 bg-[#0f1829] rounded-xl transition-all active:scale-95"
-            >
-              <Mail className="w-5 h-5 text-cyan-400" />
-              <span className="text-white font-medium">İletişim</span>
+            <button onClick={() => setContactOpen(true)} className="settings-row settings-row-link">
+              <div className="settings-row-icon"><Mail className="w-5 h-5" /></div>
+              <span className="settings-row-title flex-1 text-left">İletişim</span>
+              <ChevronRight className="w-4 h-4 settings-muted" />
             </button>
           </div>
-        </div>
+        </section>
 
         {/* Admin Panel */}
         {user?.email === "info@kelimele.site" && (
-          <div className="bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-400/30 rounded-2xl p-4 shadow-xl">
-            <div className="flex items-center gap-2 mb-4">
-              <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-                <ShieldCheck className="w-5 h-5 text-white" />
-              </div>
-              <h2 className="text-lg font-bold text-red-400">Admin Panel</h2>
-            </div>
-
+          <section className="settings-card settings-card-danger">
+            <h2 className="settings-card-title"><ShieldCheck className="w-5 h-5" />Admin Panel</h2>
             <Button
               onClick={async () => {
                 const result = await triggerGlobalStorageClear();
@@ -639,27 +578,18 @@ const SettingsPage = () => {
                   });
                 }
               }}
-              className="w-full bg-red-500 hover:bg-red-600 text-white"
+              className="settings-action settings-action-danger w-full"
             >
               <ShieldCheck className="w-4 h-4 mr-2" />
               Tüm Kullanıcı Ayarlarını Sıfırla
             </Button>
-          </div>
+          </section>
         )}
 
         {/* Çıkış Yap */}
-        <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 bg-indigo-500/30 rounded-lg flex items-center justify-center">
-              <LogOut className="w-5 h-5 text-indigo-300" />
-            </div>
-            <h2 className="text-lg font-bold text-white">Hesap</h2>
-          </div>
-
-          <p className="text-xs text-slate-400 mb-3">
-            Hesabından çıkış yaparak giriş ekranına dönebilirsin.
-          </p>
-
+        <section className="settings-card">
+          <h2 className="settings-card-title"><LogOut className="w-5 h-5" />Hesap</h2>
+          <p className="settings-row-text mb-3">Hesabından çıkış yaparak giriş ekranına dönebilirsin.</p>
           <Button
             onClick={() => {
               requestSignOut(async () => {
@@ -672,50 +602,38 @@ const SettingsPage = () => {
                 }
               });
             }}
-            className="w-full bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30"
+            className="settings-action w-full"
           >
             <LogOut className="w-4 h-4 mr-2" />
             Çıkış Yap
           </Button>
-        </div>
+        </section>
 
         {/* Delete Account */}
-        <div className="bg-gradient-to-r from-red-500/10 to-orange-500/10 border border-red-400/20 rounded-2xl p-4 shadow-xl">
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 bg-red-500/30 rounded-lg flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-red-400" />
-            </div>
-            <h2 className="text-lg font-bold text-red-400">Hesap Silme</h2>
-          </div>
-
-          <p className="text-xs text-slate-400 mb-3">
-            Hesabınızı sildiğinizde tüm verileriniz kalıcı olarak silinecektir.
-          </p>
-
-          <Button
-            onClick={() => setDeleteConfirmOpen(true)}
-            className="w-full bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-400/30"
-          >
+        <section className="settings-card settings-card-danger">
+          <h2 className="settings-card-title"><AlertTriangle className="w-5 h-5" />Hesap Silme</h2>
+          <p className="settings-row-text mb-3">Hesabınızı sildiğinizde tüm verileriniz kalıcı olarak silinecektir.</p>
+          <Button onClick={() => setDeleteConfirmOpen(true)} className="settings-action settings-action-danger w-full">
             <Trash2 className="w-4 h-4 mr-2" />
             Hesabımı Sil
           </Button>
-        </div>
+        </section>
 
         {/* Version */}
-        <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4 text-center">
-          <p className="text-sm text-slate-400">Kelimele v6.5.5</p>
-          <p className="text-xs text-slate-500 mt-1">© 2026 Ergan Game&App</p>
+        <div className="settings-version">
+          <p>Kelimele v6.5.5</p>
+          <p>© 2026 Ergan Game&App</p>
         </div>
 
         {/* Bottom Spacer */}
-        <div className="h-20" />
+        <div className="h-16" />
       </div>
 
       {/* Modal Dialog */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto bg-[#1e2d45] border-indigo-500/20 text-white">
+        <DialogContent className="settings-theme settings-dialog max-w-2xl max-h-[80vh] w-[calc(100%-1.5rem)] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold text-white">{modalContent.title}</DialogTitle>
+            <DialogTitle className="settings-dialog-title">{modalContent.title}</DialogTitle>
           </DialogHeader>
           <div
             className="prose prose-sm prose-invert max-w-none"
@@ -773,32 +691,23 @@ const SettingsPage = () => {
 
       {/* Bildirim Kapatma Uyarı Dialogu */}
       <AlertDialog open={notificationWarningOpen} onOpenChange={setNotificationWarningOpen}>
-        <AlertDialogContent
-          className="max-w-sm rounded-2xl border-0"
-          style={{
-            background: "linear-gradient(145deg, #0f1729 0%, #1a1a2e 50%, #16213e 100%)",
-            boxShadow: "0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.07)",
-          }}
-        >
+        <AlertDialogContent className="settings-theme settings-dialog max-w-sm w-[calc(100%-2rem)]">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white flex items-center gap-2">
-              <Bell className="w-5 h-5 text-indigo-400" />
+            <AlertDialogTitle className="settings-dialog-title flex items-center gap-2">
+              <Bell className="w-5 h-5" />
               Bildirimleri Kapatma
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-white/60 leading-relaxed">
+            <AlertDialogDescription className="settings-dialog-text leading-relaxed">
               <p>
                 Bildirimleri uygulama içinden kapatmak mümkün değildir. Telefonunuzun ayarlarından kapatabilirsiniz.
               </p>
-              <p className="text-xs text-white/40 mt-3">
+              <p className="text-xs mt-3">
                 Bildirimleri tekrar açmak için de aynı yolu izleyebilirsiniz.
               </p>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="mt-4">
-            <AlertDialogCancel
-              className="w-full h-10 border-white/10 text-white/70 hover:bg-white/5 hover:text-white"
-              style={{ background: "rgba(255,255,255,0.06)", marginTop: 0 }}
-            >
+            <AlertDialogCancel className="settings-action w-full h-10 mt-0">
               Tamam
             </AlertDialogCancel>
           </AlertDialogFooter>

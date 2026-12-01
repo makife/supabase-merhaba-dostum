@@ -4218,3 +4218,70 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
   .profile-title { font-size: 2.1rem; }
 }
 
+/* Ayarlar — kahverengi harfli zemin, açık kartlar; açılan pencereler koyu kahve. */
+.settings-page, .settings-theme {
+  --st-bg-top: 26 50% 36%;
+  --st-bg-middle: 29 54% 50%;
+  --st-bg-bottom: 24 52% 40%;
+  --st-bg-center: 35 66% 62%;
+  --st-ink: 24 56% 15%;
+  --st-muted: 26 24% 36%;
+  --st-surface: 38 84% 95%;
+  --st-surface-deep: 34 64% 85%;
+  --st-edge: 40 100% 98%;
+  --st-shadow: 22 60% 15%;
+  --st-title: 40 100% 94%;
+  --st-accent: 26 80% 46%;
+  --st-accent-deep: 21 82% 31%;
+  --st-good: 140 58% 36%;
+  --st-bad: 4 74% 50%;
+  --st-bad-deep: 2 76% 36%;
+  --st-track: 30 30% 70%;
+  --st-on-accent: 0 0% 100%;
+  --st-dialog-top: 26 48% 30%;
+  --st-dialog-bottom: 22 52% 20%;
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+}
+.settings-page { color: hsl(var(--st-ink)); }
+.settings-page .match-background {
+  --match-background-blue-top: var(--st-bg-top);
+  --match-background-blue-middle: var(--st-bg-middle);
+  --match-background-blue-bottom: var(--st-bg-bottom);
+  --match-background-blue-center: var(--st-bg-center);
+}
+:is(.settings-page, .settings-theme) button { font-family: inherit; }
+.settings-header { padding-top: env(safe-area-inset-top, 0px); }
+.settings-content { width: 100%; max-width: 640px; margin-inline: auto; }
+.settings-title {
+  margin: 0; text-align: center; font-size: 2.5rem; line-height: 1.2; font-weight: 700; letter-spacing: 0;
+  color: hsl(var(--st-title)); -webkit-text-stroke: 1px hsl(var(--st-ink)); paint-order: stroke fill;
+  text-shadow: 0 3px 0 hsl(var(--st-ink)), 0 5px 9px hsl(var(--st-shadow) / .35);
+}
+.settings-card { padding: 14px 12px; border-radius: 8px; border: 2px solid hsl(var(--st-edge) / .85); background: linear-gradient(180deg, hsl(var(--st-surface)), hsl(var(--st-surface-deep))); box-shadow: 0 4px 0 hsl(var(--st-shadow) / .55), 0 6px 10px hsl(var(--st-shadow) / .18); }
+.settings-card-danger { border-color: hsl(var(--st-bad) / .7); }
+.settings-card-title { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 1.05rem; font-weight: 700; color: hsl(var(--st-ink)); }
+.settings-card-title svg { color: hsl(var(--st-accent)); }
+.settings-card-danger .settings-card-title, .settings-card-danger .settings-card-title svg { color: hsl(var(--st-bad-deep)); }
+.settings-row { display: flex; width: 100%; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; background: hsl(var(--st-edge) / .65); }
+.settings-row-link { transition: transform .15s; }
+.settings-row-link:active { transform: scale(.97); }
+.settings-row-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 8px; color: hsl(var(--st-on-accent)); background: linear-gradient(180deg, hsl(var(--st-accent)), hsl(var(--st-accent-deep))); box-shadow: 0 2px 0 hsl(var(--st-shadow) / .55); }
+.settings-row-title { font-size: .88rem; font-weight: 700; color: hsl(var(--st-ink)); }
+.settings-row-text { font-size: .7rem; line-height: 1.4; color: hsl(var(--st-muted)); }
+.settings-muted { color: hsl(var(--st-muted)); }
+.settings-page .settings-switch[data-state=checked] { background: hsl(var(--st-good)); }
+.settings-page .settings-switch[data-state=unchecked] { background: hsl(var(--st-track)); }
+:is(.settings-page, .settings-theme) .settings-action,
+:is(.settings-page, .settings-theme) .settings-action:hover { border: 0; border-radius: 8px; font-weight: 700; color: hsl(var(--st-on-accent)); background: linear-gradient(180deg, hsl(var(--st-accent)), hsl(var(--st-accent-deep))); box-shadow: 0 3px 0 hsl(var(--st-shadow) / .7); }
+:is(.settings-page, .settings-theme) .settings-action-danger,
+:is(.settings-page, .settings-theme) .settings-action-danger:hover { background: linear-gradient(180deg, hsl(var(--st-bad)), hsl(var(--st-bad-deep))); }
+.settings-version { text-align: center; font-size: .72rem; font-weight: 700; line-height: 1.6; color: hsl(var(--st-title) / .85); }
+.settings-dialog { padding: 18px 16px; border: 3px solid hsl(var(--st-surface-deep)); border-radius: 12px; color: hsl(var(--st-title)); background: linear-gradient(180deg, hsl(var(--st-dialog-top)), hsl(var(--st-dialog-bottom))); box-shadow: 0 6px 0 hsl(var(--st-shadow) / .7), 0 18px 40px hsl(var(--st-shadow) / .5); }
+.settings-dialog-title { font-size: 1.25rem; font-weight: 700; color: hsl(var(--st-title)); }
+.settings-dialog-text { color: hsl(var(--st-title) / .75); }
+@media (max-height: 700px) {
+  .settings-title { font-size: 2.1rem; }
+}
+
+.settings-dialog .prose :is(h1, h2, h3, h4, p, li, span, strong, div) { color: hsl(var(--st-title)) !important; }
+.settings-dialog .prose :is(p, li) { color: hsl(var(--st-title) / .8) !important; }
