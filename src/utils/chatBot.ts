@@ -1,5 +1,6 @@
 // utils/chatBot.ts
 import { supabase } from '@/integrations/supabase/client';
+import { mentionsBotName } from "./chatBotMention";
 
 // Kapsamlı yasaklı kelime listesi - kategorize edilmiş
 export const BANNED_WORDS = [
@@ -343,6 +344,4 @@ export const BOT_USERNAMES = ['kelimeciBot', AI_BOT_NAME];
 export const isBotUsername = (username?: string | null): boolean =>
   !!username && BOT_USERNAMES.some((b) => b.toLowerCase() === username.toLowerCase());
 
-// Mesajda @kelimele etiketi var mı?
-export const mentionsAiBot = (message: string): boolean =>
-  new RegExp(`@${AI_BOT_NAME}\\b`, 'i').test(message);
+export const mentionsAiBot = (message: string): boolean => mentionsBotName(message, AI_BOT_NAME);

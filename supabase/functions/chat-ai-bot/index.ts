@@ -296,7 +296,7 @@ Deno.serve(async (req) => {
     if (!reply) {
       reply =
         mode === "greeting"
-          ? `Selam ${username}! Ben kelimele'nin yapay zeka asistanıyım. Sohbette bana @kelimele yazarak istediğini sorabilirsin. 🎯`
+          ? `Selam ${username}! Ben kelimele'nin yapay zeka asistanıyım. Sohbette mesajına kelimele yazarak bana istediğini sorabilirsin. 🎯`
           : `${username}, tam anlayamadım ama tekrar yazarsan yardımcı olayım.`;
     }
     reply = reply.replace(/[*_#`]/g, "").trim();
