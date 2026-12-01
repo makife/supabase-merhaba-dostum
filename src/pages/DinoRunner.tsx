@@ -13,6 +13,10 @@ import { useExitGameConfirm } from "@/hooks/useExitGameConfirm";
 import { toast } from "sonner";
 import { playJumpBeep, playGenericTone } from "@/utils/genericBeep";
 import { Capacitor } from "@capacitor/core";
+import { DIAMOND_BONUS, nextDiamondDelayMs, scoreWithDiamond } from "@/utils/runnerDiamond";
+
+const ROCK_IMAGES = ["/DinoRunners/rocks/rock-grey.webp", "/DinoRunners/rocks/rock-moss.webp", "/DinoRunners/rocks/rock-brown.webp"];
+const DIAMOND_SIZE = 30;
 const IS_IOS_NATIVE = Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
 
 
@@ -381,6 +385,7 @@ const DinoRunner = () => {
     dinoOpacity: 1,
     obstacles: [] as any[],
     letters: [] as any[],
+    diamonds: [] as any[],
     clouds: [] as any[],
     groundOffset: 0,
     portal: null as null | { x: number },
@@ -406,6 +411,10 @@ const DinoRunner = () => {
   const speedRef = useRef(4);
   const obstaclesRef = useRef([]);
   const lettersRef = useRef([]);
+  const diamondsRef = useRef<any[]>([]);
+  const nextDiamondTimeRef = useRef(0);
+  const diamondPopupTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const [diamondPopup, setDiamondPopup] = useState<number | null>(null);
   const cloudsRef = useRef([]);
   const scoreRef = useRef(0);
   const isMutedRef = useRef(false);
@@ -636,6 +645,8 @@ const DinoRunner = () => {
     lastObstacleKindRef.current = null;
     sameKindStreakRef.current = 0;
     lettersRef.current = [];
+    diamondsRef.current = [];
+    nextDiamondTimeRef.current = Date.now() + nextDiamondDelayMs();
     cloudsRef.current = [];
     setRenderState({
       dinoX: ENTRY_DINO_START_X,
@@ -644,6 +655,7 @@ const DinoRunner = () => {
       dinoOpacity: 0,
       obstacles: [],
       letters: [],
+      diamonds: [],
       clouds: [],
       groundOffset: 0,
       portal: null,
@@ -672,6 +684,8 @@ const DinoRunner = () => {
 
     obstaclesRef.current = [];
     lettersRef.current = [];
+    diamondsRef.current = [];
+    nextDiamondTimeRef.current = Date.now() + nextDiamondDelayMs();
     lastObstacleKindRef.current = null;
     sameKindStreakRef.current = 0;
     portalRef.current = null;
@@ -702,6 +716,7 @@ const DinoRunner = () => {
       dinoOpacity: 0,
       obstacles: [],
       letters: [],
+      diamonds: [],
       portal: null,
       entryPortal: entryPortalRef.current,
     }));
@@ -834,6 +849,7 @@ const DinoRunner = () => {
           width: OBSTACLE_WIDTH,
           height,
           type: "ceiling",
+          rock: 2,
         });
       } else {
         const height = 20 + Math.floor(Math.random() * 111); // 20-130
@@ -845,6 +861,7 @@ const DinoRunner = () => {
           width: OBSTACLE_WIDTH,
           height,
           type: type,
+          rock: Math.floor(Math.random() * ROCK_IMAGES.length),
         });
       }
       nextObstacleTimeRef.current = Date.now() + 1000 + Math.random() * 1500;
@@ -881,6 +898,8 @@ const DinoRunner = () => {
       const targetLevel = levelRef.current + 1;
       obstaclesRef.current = [];
       lettersRef.current = [];
+      diamondsRef.current = [];
+      nextDiamondTimeRef.current = Date.now() + 5000 + nextDiamondDelayMs();
       nextObstacleTimeRef.current = Date.now() + 5000;
       nextLetterTimeRef.current = Date.now() + 5000;
       // Arka plan, portal sağdan gelmeye başladığında oransal olarak yavaşlayacak.
@@ -1022,6 +1041,39 @@ const DinoRunner = () => {
     });
 
     const activeLetters = lettersRef.current.filter((l) => !l.collected);
+
+    // Pembe elmas: rastgele mesafelerde çıkar, toplanınca ekstra puan verir
+    for (let i = diamondsRef.current.length - 1; i >= 0; i--) {
+      const d = diamondsRef.current[i];
+      d.x -= speedRef.current * dt;
+      if (d.x <= -DIAMOND_SIZE) { diamondsRef.current.splice(i, 1); continue; }
+      const hitBox = { x: d.x - 12, y: d.y - 12, width: DIAMOND_SIZE + 24, height: DIAMOND_SIZE + 24 };
+      if (checkCollision(dinoRect, hitBox)) {
+        diamondsRef.current.splice(i, 1);
+        scoreRef.current = scoreWithDiamond(scoreRef.current);
+        playSound(1320, "sine", 0.15);
+        setDiamondPopup(d.id);
+        clearTimeout(diamondPopupTimerRef.current);
+        diamondPopupTimerRef.current = setTimeout(() => setDiamondPopup(null), 900);
+      }
+    }
+    if (!portalTriggeredRef.current && !portalRef.current && Date.now() > nextDiamondTimeRef.current) {
+      const blockers = [...obstaclesRef.current, ...lettersRef.current].filter((o: any) => o.x + o.width + 80 > GAME_WIDTH - DIAMOND_SIZE);
+      const msUntilNextObstacle = nextObstacleTimeRef.current - Date.now();
+      let y = -1;
+      if (!(msUntilNextObstacle >= 0 && msUntilNextObstacle < 350)) {
+        for (let attempt = 0; attempt < 20 && y < 0; attempt++) {
+          const candidate = 40 + Math.random() * 140;
+          if (!blockers.some((o: any) => candidate < o.y + o.height + 8 && candidate + DIAMOND_SIZE + 8 > o.y)) y = candidate;
+        }
+      }
+      if (y >= 0) {
+        diamondsRef.current.push({ id: Math.random(), x: GAME_WIDTH, y });
+        nextDiamondTimeRef.current = Date.now() + nextDiamondDelayMs();
+      } else {
+        nextDiamondTimeRef.current = Date.now() + 400;
+      }
+    }
     // letters updated via ref, will batch render below
 
     // Kelime Bitiş Kontrolü
@@ -1065,6 +1117,7 @@ const DinoRunner = () => {
       dinoOpacity,
       obstacles: obstaclesRef.current,
       letters: activeLetters,
+      diamonds: diamondsRef.current,
       clouds: [],
       groundOffset: groundOffsetRef.current,
       portal: portalRef.current ? { x: portalRef.current.x } : null,
@@ -1193,17 +1246,45 @@ const DinoRunner = () => {
             </div>
           ))}
 
-          {renderState.obstacles.map((o) => (
+          {renderState.diamonds.map((d) => (
             <div
-              key={o.id}
-              className={`obstacle obs-${o.type}`}
-              style={{
-                width: o.width,
-                height: o.height,
-                transform: `translate3d(${o.x}px, ${-(o.y + GROUND_HEIGHT)}px, 0)`,
-              }}
-            />
+              key={d.id}
+              className="runner-diamond"
+              style={{ width: DIAMOND_SIZE, height: DIAMOND_SIZE, transform: `translate3d(${d.x}px, ${-(d.y + GROUND_HEIGHT)}px, 0)` }}
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M9 4h14l7 8-14 17L2 12z" fill="#ff5fb2" stroke="#fff" strokeWidth="1.6" strokeLinejoin="round" />
+                <path d="M9 4l-7 8h28l-7-8z" fill="#ff9ad0" />
+                <path d="M11 12l5 17 5-17z" fill="#ff7cc2" />
+                <path d="M9 4l2 8 5-8zM23 4l-2 8-5-8z" fill="#ffc4e4" />
+              </svg>
+            </div>
           ))}
+
+          {diamondPopup !== null && <div key={diamondPopup} className="runner-diamond-popup">+{DIAMOND_BONUS}</div>}
+
+          {renderState.obstacles.map((o) => {
+            const visualWidth = Math.min(64, Math.max(36, o.height * 0.8));
+            return (
+              <div
+                key={o.id}
+                className="obstacle"
+                style={{
+                  width: o.width,
+                  height: o.height,
+                  transform: `translate3d(${o.x}px, ${-(o.y + GROUND_HEIGHT)}px, 0)`,
+                }}
+              >
+                <img
+                  src={ROCK_IMAGES[o.rock ?? 0]}
+                  alt=""
+                  draggable={false}
+                  className={o.type === "ceiling" ? "rock-img rock-img-ceiling" : "rock-img"}
+                  style={{ width: visualWidth, left: (o.width - visualWidth) / 2 }}
+                />
+              </div>
+            );
+          })}
 
           <div
             className="reactor"
@@ -1512,23 +1593,36 @@ const DinoRunner = () => {
             position: absolute;
             left: 0;
             bottom: 0;
-            border-radius: 4px;
-            border: 2px solid rgba(255, 255, 255, 0.9);
         }
-        .obs-short {
-            background: #5cb85c;
+        .rock-img {
+            position: absolute;
+            bottom: 0;
+            height: 100%;
+            max-width: none;
+            pointer-events: none;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45));
         }
-        .obs-tall {
-            background: #2e7d32;
+        .rock-img-ceiling { transform: scaleY(-1); filter: drop-shadow(0 -2px 2px rgba(0,0,0,0.45)); }
+        .runner-diamond {
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            z-index: 6;
         }
-        .obs-box {
-            background: #00d2d3;
-            border-radius: 6px;
+        .runner-diamond svg {
+            width: 100%; height: 100%;
+            filter: drop-shadow(0 0 5px rgba(255, 95, 178, 0.9));
+            animation: diamondBob 0.9s ease-in-out infinite alternate;
         }
-        .obs-ceiling {
-            background: linear-gradient(180deg, #ff4444 0%, #8b0000 100%);
-            border-radius: 0 0 6px 6px;
+        @keyframes diamondBob { from { transform: translateY(-2px) scale(0.94); } to { transform: translateY(2px) scale(1.06); } }
+        .runner-diamond-popup {
+            position: absolute; left: 70px; top: 38%; z-index: 41; pointer-events: none;
+            font-size: 26px; font-weight: 700; color: #ff8cc8;
+            -webkit-text-stroke: 1px #5a0b3a; paint-order: stroke fill;
+            text-shadow: 0 2px 0 #5a0b3a;
+            animation: diamondPop 0.9s ease-out forwards;
         }
+        @keyframes diamondPop { 0% { transform: translateY(10px) scale(0.6); opacity: 0; } 25% { transform: translateY(0) scale(1.15); opacity: 1; } 100% { transform: translateY(-34px) scale(1); opacity: 0; } }
 
         .letter-box {
             position: absolute;
@@ -1540,48 +1634,28 @@ const DinoRunner = () => {
             z-index: 5;
         }
         .letter-inner {
-            width: 32px;
-            height: 32px;
-            background: #FFD700;
-            border-radius: 50%;
-            color: #222;
+            --lt-top: 46 100% 68%; --lt-bottom: 38 96% 52%; --lt-edge: 28 86% 32%; --lt-ink: 226 60% 17%;
+            width: 34px;
+            height: 34px;
+            margin-bottom: 4px;
+            border-radius: 9px;
+            border: 2px solid hsl(0 0% 100% / .9);
+            background: linear-gradient(180deg, hsl(var(--lt-top)), hsl(var(--lt-bottom)));
+            box-shadow: inset 0 2px 0 hsl(0 0% 100% / .55), 0 4px 0 hsl(var(--lt-edge)), 0 6px 6px rgba(0,0,0,0.35);
+            color: hsl(var(--lt-ink));
             display: flex; align-items: center;
             justify-content: center;
-            font-weight: 900;
-            font-size: 18px; font-family: 'Arial Black', sans-serif;
+            font-weight: 700;
+            font-size: 19px; line-height: 1;
+            box-sizing: border-box;
         }
-        .letter-inner.neon-green {
-            background: #39FF14;
-            box-shadow: 0 0 8px rgba(57, 255, 20, 0.7);
-        }
-        .letter-inner.neon-pink {
-            background: #FF10F0;
-            box-shadow: 0 0 8px rgba(255, 16, 240, 0.7);
-        }
-        .letter-inner.neon-blue {
-            background: #00F0FF;
-            box-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
-        }
-        .letter-inner.letter-black {
-            background: #111;
-            color: #fff;
-            box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
-        }
-        .letter-inner.letter-purple {
-            background: #9D00FF;
-            color: #fff;
-            box-shadow: 0 0 8px rgba(157, 0, 255, 0.7);
-        }
-        .letter-inner.letter-red {
-            background: #FF2222;
-            color: #fff;
-            box-shadow: 0 0 8px rgba(255, 34, 34, 0.7);
-        }
-        .letter-inner.letter-blue {
-            background: #0066FF;
-            color: #fff;
-            box-shadow: 0 0 8px rgba(0, 102, 255, 0.7);
-        }
+        .letter-inner.neon-pink { --lt-top: 322 100% 74%; --lt-bottom: 316 90% 56%; --lt-edge: 318 80% 30%; --lt-ink: 0 0% 100%; }
+        .letter-inner.neon-green { --lt-top: 100 90% 68%; --lt-bottom: 112 76% 46%; --lt-edge: 120 70% 24%; }
+        .letter-inner.neon-blue { --lt-top: 186 100% 72%; --lt-bottom: 192 96% 48%; --lt-edge: 198 90% 26%; }
+        .letter-inner.letter-black { --lt-top: 224 30% 34%; --lt-bottom: 226 40% 16%; --lt-edge: 228 50% 6%; --lt-ink: 0 0% 100%; }
+        .letter-inner.letter-purple { --lt-top: 274 100% 72%; --lt-bottom: 276 90% 52%; --lt-edge: 278 84% 28%; --lt-ink: 0 0% 100%; }
+        .letter-inner.letter-red { --lt-top: 6 100% 68%; --lt-bottom: 0 86% 52%; --lt-edge: 356 80% 28%; --lt-ink: 0 0% 100%; }
+        .letter-inner.letter-blue { --lt-top: 212 100% 68%; --lt-bottom: 218 92% 50%; --lt-edge: 224 84% 28%; --lt-ink: 0 0% 100%; }
 
         .ground {
             position: absolute;

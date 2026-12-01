@@ -133,3 +133,4 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 ## Harf Koşusu görünümü
 - [x] Puzzle ile aynı lacivert harfli arka plan; pencere, yazılar ve düğmeler aynı temada; karakter seçimi tek sırada, kaydırma gerekmiyor.
+- [x] Oyun içi: 3 boyutlu modern harf kutuları, kaya engeller (tavandan sarkanlar ters kaya), rastgele mesafelerde ekstra puan veren pembe elmas.

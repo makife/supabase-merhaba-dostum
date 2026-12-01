@@ -42,3 +42,5 @@
 - Settings page uses page-scoped `--st-*` tokens and `settings-*` classes in src/index.css with `MatchBackground`; its info modals stay dark (`.settings-theme settings-dialog`) because their HTML content is authored for a dark surface.
 
 - Kelime Puzzle and Harf Koşusu (DinoRunner mounts under `.kpuzzle-page` and reads the same tokens from its inline stylesheet) use page-scoped `--pz-*` tokens and `kpuzzle-*` classes in src/index.css with `MatchBackground`; the shared ChallengeLeaderboard keeps its dark look, so the page mounts it inside the dark `kpuzzle-rank-panel` (the older unprefixed `puzzle-*` classes are legacy and must not be reused).
+
+- Harf Koşusu obstacles keep their original hitboxes and only draw a rock image (`public/DinoRunners/rocks`, ceiling ones flipped) centred on them; the pink-diamond bonus and spawn window live in `src/utils/runnerDiamond.ts` so they can be tuned without touching the game loop.
