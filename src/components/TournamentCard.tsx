@@ -75,9 +75,9 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
 
   return (
     <Card className={`tournament-open-card rounded-lg transition-all ${hasLeft || isPrivate ? 'opacity-70' : ''}`}>
-      <CardContent className="p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+      <CardContent className="p-3">
+        <div className="flex items-start gap-2">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <div className="tournament-card-avatar w-12 h-12 shrink-0 flex items-center justify-center overflow-hidden">
               {tournament.avatar_url ? (
                 <img src={tournament.avatar_url} alt="" className="w-12 h-12 object-contain" />
@@ -87,17 +87,17 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
             </div>
             
             <div className="min-w-0">
-              <h3 className="tournament-card-title text-sm leading-relaxed font-bold mb-1">{tournament.name}</h3>
+              <h3 className="tournament-card-title text-sm leading-snug font-bold mb-1">{tournament.name}</h3>
               
               <p className="tournament-card-meta text-[11px]">{isPrivate ? "Davetli oyuncular" : "Katılıma açık"}</p>
             </div>
           </div>
-        </div>
-        <div className="tournament-card-footer flex items-center justify-between gap-3 mt-3 pt-3">
-          <div className="tournament-card-meta flex items-center gap-1.5 text-xs tabular-nums">
-            <Clock className="w-3.5 h-3.5 shrink-0" />
-            <span>{isPrivate ? "Özel turnuva" : formatTime(timeRemaining)}</span>
+          <div className="tournament-card-time flex items-center gap-1 text-xs tabular-nums shrink-0">
+            {!isPrivate && <Clock className="w-3.5 h-3.5" />}
+            <span>{isPrivate ? "Özel" : formatTime(timeRemaining)}</span>
           </div>
+        </div>
+        <div className="tournament-card-footer flex justify-end mt-2">
           <Button 
             onClick={() => !isPrivate && onJoin(tournament.id)}
             disabled={isDisabled}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import Lottie from "lottie-react";
 import { homeBackPath } from "@/utils/challengeBackPath";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Users, Plus, RefreshCw } from "lucide-react";
+import { ArrowLeft, Users, RefreshCw } from "lucide-react";
 import MatchBackground from "@/components/MatchBackground";
 import { Button } from "@/components/ui/button";
 import { TournamentCard } from "@/components/TournamentCard";
@@ -106,19 +106,12 @@ const TournamentPage = () => {
 
       <div className="tournament-content flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-7 pb-8 relative z-10">
         <section className="tournament-create-section">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="tournament-cup shrink-0" aria-hidden="true">
-              {kupaAnim && <Lottie animationData={kupaAnim} loop autoplay />}
-            </div>
-            <div className="min-w-0">
-              <h2 className="tournament-heading text-lg">Kupaya ilk adım</h2>
-              <p className="tournament-subtitle text-xs mt-1.5 leading-relaxed">Kendi turnuvanı kur, rakiplerini davet et.</p>
-            </div>
-          </div>
           <Button variant="ghost" onClick={handleOpenCreate} disabled={loading}
-            className="tournament-create-action w-full h-auto min-h-12 whitespace-normal px-4 py-3 gap-2 text-sm font-bold">
-            <Plus className="w-5 h-5 shrink-0" strokeWidth={3} />
-            {loading ? "Oluşturuluyor..." : "Yeni Turnuva Oluştur"}
+            className="tournament-create-action w-full h-auto min-h-16 whitespace-normal px-3 py-2 gap-2 text-sm font-bold">
+            <span className="tournament-cup shrink-0" aria-hidden="true">
+              {kupaAnim && <Lottie animationData={kupaAnim} loop autoplay />}
+            </span>
+            <span className="tournament-create-label">{loading ? "Oluşturuluyor..." : "Yeni Turnuva Oluştur"}</span>
           </Button>
         </section>
 

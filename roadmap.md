@@ -80,3 +80,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Beğenilen Geri, yenile ve büyük Turnuvalar başlığını koru.
 - [x] İç içe oluşturma kartını kaldır; kupa, sade metin ve tek mavi oluşturma düğmesi kullan. Açık kartları uyumlu koyu mavi yüzey, metalik katıl düğmesi ve ayrılmış bilgilerle düzenle.
 - [x] 360, 393 ve 430px telefonlar ile geniş ekranda gerçek sayfa parçaları kontrol edildi; taşma veya görüntüleme hatası yok, oluşturma penceresi açılıyor. Hesap oturumu sağlanamadığı için canlı oluşturma/katılma denenmedi.
+
+## Kupa ve kompakt açık mavi turnuva kartları
+
+- [x] Açıklama yazılarını kaldır; artı yerine kupa animasyonunu oluşturma düğmesine taşı, yazıyı pembe gölgeli yap.
+- [x] Aktif kartları oluşturma düğmesinden açık mavi gölgeli yap; süreyi üste taşı ve yüksekliği azalt.
+- [x] 360, 393, 430px ve geniş ekranda gerçek sayfa parçaları kontrol edildi; kupa görünüyor, taşma/hata yok ve oluşturma penceresi açılıyor. Hesapla canlı turnuva işlemleri denenmedi.
