@@ -36,3 +36,5 @@
 - Home reuses `MatchBackground` with page-scoped day/night tokens and a crossfading night layer; keep backdrop changes independent of carousel state and geometry so switching themes never resets the selected island.
 
 - Leaderboard visuals use page-scoped `leaderboard-*` tokens and `MatchBackground`; fetch lifetime `profiles.total_score` alongside presence to calculate profile-consistent levels without changing period ranking sources.
+
+- Profile page and its badges dialog use page-scoped `--pf-*` tokens and `profile-*` classes in src/index.css with `MatchBackground`; portaled dialogs opt in through `.profile-theme` so the red theme never leaks into other screens.

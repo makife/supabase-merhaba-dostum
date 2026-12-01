@@ -118,3 +118,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Liderlik podyum basamakları
 - [x] İlk üç oyuncu 3 boyutlu altın/gümüş/bronz basamakların üstünde (2. solda, 1. ortada en yüksek, 3. sağda); isim, seviye ve puan basamağın ön yüzünde.
 - [x] 360, 393 ve 1280px'te üç sekmede örnek oyuncularla kontrol edildi; taşma yok. Gerçek hesapla denenmedi.
+
+## Profil ve rozetler görünümü
+- [x] Kırmızı harfli arka plan, metalik Geri, büyük başlık, açık kartlar ve uyumlu yazı tipi.
+- [x] Rozetler penceresi aynı temada (kazanılanlar altın, kilitliler açık kart + ilerleme).
+- [x] 360, 393 ve 1280px'te örnek verilerle kontrol edildi; taşma yok. Gerçek hesapla ve başka oyuncunun profilinde denenmedi.
+

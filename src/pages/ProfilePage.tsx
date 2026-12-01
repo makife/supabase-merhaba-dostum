@@ -21,6 +21,7 @@ import { getProfileLastSeen, parseProfileTimestamp, PROFILE_DATE_TIME_ZONE } fro
 import { AvatarOptionsDialog } from "@/components/AvatarOptionsDialog";
 import { VipBadge } from "@/components/VipBadge";
 import { BadgesDialog } from "@/components/BadgesDialog";
+import MatchBackground from "@/components/MatchBackground";
 import { LevelUpDialog } from "@/components/LevelUpDialog";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
 import { Capacitor } from "@capacitor/core";
@@ -984,65 +985,54 @@ const ProfilePage = () => {
   const isPremium = profileData.premiumUntil && new Date(profileData.premiumUntil) > new Date();
 
   return (
-    <div ref={swipeRef} {...swipeHandlers} className="min-h-screen bg-gradient-to-br from-[#0f1729] via-[#1a1a2e] to-[#16213e] overflow-hidden">
+    <div ref={swipeRef} {...swipeHandlers} className="profile-page fixed inset-0 flex flex-col overflow-hidden">
+      <MatchBackground />
       {/* HEADER */}
-      <div className="sticky top-0 z-50 bg-[#1e2d45] border-b border-indigo-500/20" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-        <div className="px-5 py-4 flex items-center gap-4">
-          <Button
-            onClick={() => {
-              playSound("buttonClick");
-              const fromPage = location.state?.from;
-              if (fromPage === "/chat") {
-                navigate("/chat");
-              } else if (fromPage === "/friends") {
-                navigate("/friends");
-              } else {
-                navigate("/");
-              }
-            }}
-            className="bg-[#1e2d45] border border-indigo-500/20 text-white"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Geri
-          </Button>
-
-          <div className="flex-1 flex items-center gap-2">
-  <img src="/icons/profil-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-  <div>
-    {isOwnProfile ? (
-      <img src="/icons/profil-text.svg" alt="Profil" className="h-7 object-contain" />
-    ) : (
-      <h1 className="text-lg font-bold text-white">{profileData.username}</h1>
-    )}
-    {(isUserOnline || profileInGame) && !isOwnProfile && (
-      <div className="flex items-center gap-1 mt-0.5">
-        <div className={`w-3 h-3 rounded-full ${profileInGame ? "bg-blue-500 shadow-[0_0_6px_rgba(96,165,250,0.9)]" : "bg-green-500"}`} />
-        <span className={`text-[10px] font-medium ${profileInGame ? "text-blue-400" : "text-green-400"}`}>
-          {profileInGame ? "Maçta" : "Çevrimiçi"}
-        </span>
-      </div>
-    )}
-  </div>
-</div>
+      <div className="profile-header flex-none relative z-30">
+        <div className="profile-content px-4 pt-3 pb-2">
+          <div className="flex items-center mb-2">
+            <Button
+              onClick={() => {
+                playSound("buttonClick");
+                const fromPage = location.state?.from;
+                if (fromPage === "/chat") {
+                  navigate("/chat");
+                } else if (fromPage === "/friends") {
+                  navigate("/friends");
+                } else {
+                  navigate("/");
+                }
+              }}
+              className="match-chip"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Geri
+            </Button>
+          </div>
+          <h1 className={`profile-title ${isOwnProfile ? "" : "profile-title-name"}`}>
+            {isOwnProfile ? "Profil" : profileData.username}
+          </h1>
+          {(isUserOnline || profileInGame) && !isOwnProfile && (
+            <div className={`profile-presence ${profileInGame ? "profile-presence-playing" : ""}`}>
+              <span className="profile-presence-dot" />
+              {profileInGame ? "Maçta" : "Çevrimiçi"}
+            </div>
+          )}
         </div>
       </div>
 
       {/* SCROLL AREA */}
-      <div className="overflow-y-auto pb-20" style={{ height: "calc(100vh - 73px)" }}>
+      <div className="profile-content flex-1 min-h-0 overflow-y-auto pb-20 relative z-10">
         {/* PROFILE HEADER CARD */}
-        <div className="px-5 pt-6 pb-4">
-          <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-3xl p-6 shadow-2xl relative overflow-hidden">
-            {/* Background Glow */}
-            <div className="absolute -right-10 -top-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl" />
-            <div className="absolute -left-10 -bottom-10 w-40 h-40 bg-purple-500/20 rounded-full blur-3xl" />
-
+        <div className="px-4 pt-2 pb-4">
+          <div className="profile-card p-5 relative overflow-hidden">
             {/* Resmi Değiştir (kartın sağ üstü) */}
             {isOwnProfile && (
               <Button
                 size="sm"
                 onClick={() => setShowAvatarOptions(true)}
                 disabled={uploading}
-                className="absolute top-2 right-1.5 z-30 h-6 px-2 rounded-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white text-[10px] font-bold shadow-lg border border-white/20"
+                className="profile-mini-action absolute top-2 right-2 z-30"
               >
                 <Edit className="w-3 h-3 mr-0.5" />
                 Resmi Değiştir
@@ -1065,7 +1055,7 @@ const ProfilePage = () => {
                       key={`avatar-${avatarKey}-${effectiveAvatarUrl}`}
                       className="rounded-full object-cover"
                     />
-                    <AvatarFallback className="bg-gradient-to-br from-indigo-600 to-purple-600 text-white text-3xl font-bold rounded-full">
+                    <AvatarFallback className="profile-avatar-fallback text-3xl font-bold rounded-full">
                       {profileData.username.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
@@ -1103,14 +1093,14 @@ const ProfilePage = () => {
                   <Input
                     value={editedUsername}
                     onChange={(e) => setEditedUsername(e.target.value)}
-                    className="h-9 bg-white/10 border-white/20 text-white placeholder:text-white/50 focus:bg-white/20"
+                    className="profile-input h-9"
                     placeholder="Kullanıcı adı"
                     maxLength={15}
                   />
                   <Button
                     size="sm"
                     onClick={handleSaveProfile}
-                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white"
+                    className="profile-action"
                   >
                     Kaydet
                   </Button>
@@ -1121,20 +1111,20 @@ const ProfilePage = () => {
                       setIsEditing(false);
                       setEditedUsername(profileData.username);
                     }}
-                    className="text-white/70 hover:text-white hover:bg-white/10"
+                    className="profile-ghost"
                   >
                     İptal
                   </Button>
                 </div>
               ) : (
                 <div className="flex items-center gap-2 mb-2">
-                  <h2 className="text-2xl font-bold text-white">{profileData.username}</h2>
+                  <h2 className="profile-name">{profileData.username}</h2>
                   {isOwnProfile && (
                     <Button
                       size="icon"
                       variant="ghost"
                       onClick={() => setIsEditing(true)}
-                      className="w-7 h-7 text-white/70 hover:text-white hover:bg-white/10 rounded-full"
+                      className="profile-ghost w-7 h-7 rounded-full"
                     >
                       <Edit className="w-4 h-4" />
                     </Button>
@@ -1144,12 +1134,12 @@ const ProfilePage = () => {
 
               {/* Level Badge */}
               <div className="flex items-center gap-2 mb-4">
-                <Badge className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white border-0 px-3 py-1 text-sm font-bold shadow-lg">
+                <Badge className="profile-level-badge">
                   <Zap className="w-4 h-4 mr-1" />
                   Seviye {profileData.level}
                 </Badge>
                 {isPremium && (
-                  <Badge className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white border-0 px-3 py-1 text-sm font-bold shadow-lg">
+                  <Badge className="profile-level-badge profile-level-badge-gold">
                     <Crown className="w-4 h-4 mr-1" />
                     Premium
                   </Badge>
@@ -1158,34 +1148,34 @@ const ProfilePage = () => {
 
               {/* Rank Progress - XP barının üstünde */}
               <div className="w-full space-y-2 mb-3">
-                <div className="flex justify-between text-xs text-yellow-400">
+                <div className="profile-bar-label">
                   <span className="font-bold">{getRankTier(profileData.rankPoints).name}</span>
-                  <span className="text-yellow-400/70">{profileData.rankPoints} RP</span>
+                  <span>{profileData.rankPoints} RP</span>
                 </div>
-                <div className="relative h-4 bg-white/10 rounded-full overflow-hidden">
+                <div className="profile-bar">
                   <div
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-yellow-400 to-amber-500 rounded-full transition-all duration-500 shadow-lg"
+                    className="profile-bar-fill profile-bar-fill-rank"
                     style={{ width: `${getRankProgress(profileData.rankPoints)}%` }}
                   >
-                    <div className="absolute inset-0 bg-white/30 animate-pulse" />
+                    <div className="profile-bar-shine animate-pulse" />
                   </div>
                 </div>
               </div>
 
               {/* Level Progress */}
               <div className="w-full space-y-2">
-                <div className="flex justify-between text-xs text-white/70">
+                <div className="profile-bar-label">
                   <span>
                     XP: {profileData.experience.toLocaleString()} / {profileData.nextLevelExp.toLocaleString()}
                   </span>
                   <span>{Math.round(progressPercent)}%</span>
                 </div>
-                <div className="relative h-4 bg-white/10 rounded-full overflow-hidden">
+                <div className="profile-bar">
                   <div
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-500 shadow-lg"
+                    className="profile-bar-fill"
                     style={{ width: `${progressPercent}%` }}
                   >
-                    <div className="absolute inset-0 bg-white/30 animate-pulse" />
+                    <div className="profile-bar-shine animate-pulse" />
                   </div>
                 </div>
               </div>
@@ -1200,25 +1190,25 @@ const ProfilePage = () => {
 
         {/* PREMIUM INFO */}
         {subscriptionInfo && (
-          <div className="px-5 mb-6">
-            <div className="bg-gradient-to-br from-amber-500/20 to-orange-600/20 border border-amber-500/30 rounded-2xl p-5">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-                  <Crown className="w-5 h-5 text-white" />
+          <div className="px-4 mb-4">
+            <div className="profile-card profile-card-gold p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="profile-icon-badge profile-icon-badge-gold">
+                  <Crown className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-white">Premium Abonelik</h3>
-                  <p className="text-xs text-white/70">{subscriptionInfo.subscriptionType}</p>
+                  <h3 className="text-sm font-bold profile-ink">Premium Abonelik</h3>
+                  <p className="text-xs profile-muted">{subscriptionInfo.subscriptionType}</p>
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="flex justify-between text-xs text-white/80">
+                <div className="profile-bar-label">
                   <span>Kalan Süre</span>
-                  <span className="font-bold text-white">{subscriptionInfo.timeLeft}</span>
+                  <span>{subscriptionInfo.timeLeft}</span>
                 </div>
-                <div className="relative h-2 bg-white/10 rounded-full overflow-hidden">
+                <div className="profile-bar profile-bar-thin">
                   <div
-                    className="absolute inset-y-0 left-0 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full"
+                    className="profile-bar-fill profile-bar-fill-rank"
                     style={{ width: `${Math.max(0, Math.min(100, ((30 - subscriptionInfo.diffDays) / 30) * 100))}%` }}
                   />
                 </div>
@@ -1228,49 +1218,26 @@ const ProfilePage = () => {
         )}
 
         {/* BOOST INFO */}
-        <div className="px-5 mb-6">
-          <div className={`rounded-2xl p-5 relative overflow-hidden border transition-all duration-300 ${
-            boostInfo
-              ? "bg-gradient-to-br from-purple-500/20 to-pink-600/20 border-purple-500/30"
-              : "bg-gradient-to-br from-gray-500/10 to-slate-600/10 border-white/10 opacity-70"
-          }`}>
-            {boostInfo && (
-              <div className="absolute -right-8 -top-8 w-32 h-32 bg-purple-500/20 rounded-full blur-2xl" />
-            )}
-            <div className="relative z-10 flex items-center gap-3">
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center shadow-lg ${
-                boostInfo
-                  ? "bg-gradient-to-br from-purple-400 to-pink-500"
-                  : "bg-gradient-to-br from-gray-500 to-slate-600"
-              }`}>
-                <Rocket className="w-5 h-5 text-white" />
+        <div className="px-4 mb-5">
+          <div className={`profile-card p-4 ${boostInfo ? "" : "profile-card-idle"}`}>
+            <div className="flex items-center gap-3">
+              <div className={`profile-icon-badge ${boostInfo ? "" : "profile-icon-badge-idle"}`}>
+                <Rocket className="w-5 h-5" />
               </div>
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className={`text-sm font-bold ${boostInfo ? "text-white" : "text-white/60"}`}>
-                    {boostInfo?.sourceLabel || "Puan Boostu"}
-                  </h3>
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    boostInfo
-                      ? "bg-purple-500/30 text-purple-300 border-purple-500/20"
-                      : "bg-gray-500/20 text-gray-400 border-gray-500/20"
-                  }`}>
-                    x2 Puan
-                  </span>
+                  <h3 className="text-sm font-bold profile-ink">{boostInfo?.sourceLabel || "Puan Boostu"}</h3>
+                  <span className="profile-pill">x2 Puan</span>
                 </div>
-                <p className="text-xs text-white/70 mt-0.5">
+                <p className="text-xs profile-muted mt-0.5">
                   {boostInfo ? (
-                    <>Kalan süre: <span className="text-white font-bold">{boostInfo.timeLeft}</span></>
+                    <>Kalan süre: <span className="profile-ink font-bold">{boostInfo.timeLeft}</span></>
                   ) : (
-                    <span className="text-white/40">Şu an aktif değil</span>
+                    "Şu an aktif değil"
                   )}
                 </p>
               </div>
-              <div className={`text-[10px] font-bold px-3 py-1 rounded-full border ${
-                boostInfo
-                  ? "bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
-                  : "bg-gray-500/20 text-gray-400 border-gray-500/20"
-              }`}>
+              <div className={`profile-pill ${boostInfo ? "profile-pill-good" : ""}`}>
                 {boostInfo ? "Aktif" : "Pasif"}
               </div>
             </div>
@@ -1286,67 +1253,61 @@ const ProfilePage = () => {
 
 
         {/* STATS GRID */}
-        <div className="px-5 mb-6">
+        <div className="px-4 mb-5">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-indigo-500 rounded-full" />
-            <h3 className="text-xs font-black text-white uppercase tracking-widest">İstatistikler</h3>
+            <h3 className="profile-section-title">İstatistikler</h3>
           </div>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-4 gap-2">
             <StatCard
               icon={Target}
               value={profileData.totalGames}
               label="Oyun"
-              colorClass="from-rose-500 to-pink-600"
             />
             <StatCard
               icon={Trophy}
               value={profileData.wins}
               label="Galibiyet"
-              colorClass="from-amber-500 to-orange-600"
             />
             <StatCard
               icon={Flame}
               value={profileData.currentStreak}
               label="Seri"
-              colorClass="from-orange-500 to-red-600"
             />
             <StatCard
               icon={TrendingUp}
               value={Math.round(profileData.averageScore)}
               label="Ort. Puan"
-              colorClass="from-cyan-500 to-blue-600"
             />
           </div>
         </div>
 
         {/* TOURNAMENT STATS */}
         {profileData.tournamentsPlayed > 0 && (
-          <div className="px-5 mb-6">
+          <div className="px-4 mb-5">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-1 h-4 bg-amber-500 rounded-full" />
-              <h3 className="text-xs font-black text-white uppercase tracking-widest">Turnuva</h3>
+              <h3 className="profile-section-title">Turnuva</h3>
             </div>
-            <div className="bg-gradient-to-br from-amber-500/20 to-yellow-600/20 border border-amber-500/30 rounded-2xl p-5">
-              <div className="grid grid-cols-4 gap-4 text-center">
+            <div className="profile-card p-4">
+              <div className="grid grid-cols-4 gap-2 text-center">
                 <div>
-                  <Users className="w-5 h-5 mx-auto mb-1 text-amber-400" />
-                  <p className="text-lg font-bold text-white">{profileData.tournamentsPlayed}</p>
-                  <p className="text-[10px] text-white/60 uppercase tracking-wide">Katılım</p>
+                  <Users className="w-5 h-5 mx-auto mb-1 profile-accent" />
+                  <p className="text-lg font-bold profile-ink">{profileData.tournamentsPlayed}</p>
+                  <p className="text-[10px] profile-muted">Katılım</p>
                 </div>
                 <div>
-                  <Award className="w-5 h-5 mx-auto mb-1 text-green-400" />
-                  <p className="text-lg font-bold text-white">{profileData.tournamentsWon}</p>
-                  <p className="text-[10px] text-white/60 uppercase tracking-wide">Kazanma</p>
+                  <Award className="w-5 h-5 mx-auto mb-1 profile-accent" />
+                  <p className="text-lg font-bold profile-ink">{profileData.tournamentsWon}</p>
+                  <p className="text-[10px] profile-muted">Kazanma</p>
                 </div>
                 <div>
-                  <Target className="w-5 h-5 mx-auto mb-1 text-red-400" />
-                  <p className="text-lg font-bold text-white">{profileData.tournamentsLost}</p>
-                  <p className="text-[10px] text-white/60 uppercase tracking-wide">Kaybetme</p>
+                  <Target className="w-5 h-5 mx-auto mb-1 profile-accent" />
+                  <p className="text-lg font-bold profile-ink">{profileData.tournamentsLost}</p>
+                  <p className="text-[10px] profile-muted">Kaybetme</p>
                 </div>
                 <div>
-                  <TrendingUp className="w-5 h-5 mx-auto mb-1 text-purple-400" />
-                  <p className="text-lg font-bold text-white">{profileData.tournamentWinRate}%</p>
-                  <p className="text-[10px] text-white/60 uppercase tracking-wide">Başarı</p>
+                  <TrendingUp className="w-5 h-5 mx-auto mb-1 profile-accent" />
+                  <p className="text-lg font-bold profile-ink">{profileData.tournamentWinRate}%</p>
+                  <p className="text-[10px] profile-muted">Başarı</p>
                 </div>
               </div>
             </div>
@@ -1355,10 +1316,9 @@ const ProfilePage = () => {
 
         {/* JOKERS (Only for own profile) */}
         {isOwnProfile && (jokers.degistir > 0 || jokers.fisilida > 0 || jokers.senYaz > 0) && (
-          <div className="px-5 mb-6">
+          <div className="px-4 mb-5">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-1 h-4 bg-purple-500 rounded-full" />
-              <h3 className="text-xs font-black text-white uppercase tracking-widest">Jokerler</h3>
+              <h3 className="profile-section-title">Jokerler</h3>
             </div>
             <div className="grid grid-cols-3 gap-3">
               <JokerCard icon={degistirIkon} value={jokers.degistir} label="Değiştir" />
@@ -1369,11 +1329,10 @@ const ProfilePage = () => {
         )}
 
         {/* BADGES */}
-        <div className="px-5 mb-6">
+        <div className="px-4 mb-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-1 h-4 bg-emerald-500 rounded-full" />
-              <h3 className="text-xs font-black text-white uppercase tracking-widest">Rozetler</h3>
+              <h3 className="profile-section-title">Rozetler</h3>
             </div>
             <Button
               variant="ghost"
@@ -1382,43 +1341,42 @@ const ProfilePage = () => {
                 playSound("buttonClick");
                 setShowBadgesDialog(true);
               }}
-              className="text-xs text-white/70 hover:text-white hover:bg-white/10"
+              className="profile-small-chip"
             >
               Tümünü Gör
             </Button>
           </div>
-          <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4">
+          <div className="profile-card p-3">
             {earnedBadges.length > 0 ? (
-              <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-2">
                 {earnedBadges.slice(0, 6).map((badge) => (
                   <div
                     key={badge.id}
-                    className="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-3 py-2"
+                    className="profile-inner-row"
                   >
                     <span className="text-2xl">{badge.icon}</span>
                     <div>
-                      <p className="text-xs font-bold text-white">{badge.name}</p>
-                      <p className="text-[10px] text-white/60">{badge.description}</p>
+                      <p className="text-xs font-bold profile-ink">{badge.name}</p>
+                      <p className="text-[10px] profile-muted">{badge.description}</p>
                     </div>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="text-center py-6">
-                <Award className="w-12 h-12 mx-auto mb-2 text-white/30" />
-                <p className="text-sm text-white/50">Henüz rozet kazanılmadı</p>
+                <Award className="w-12 h-12 mx-auto mb-2 profile-muted" />
+                <p className="text-sm profile-muted">Henüz rozet kazanılmadı</p>
               </div>
             )}
           </div>
         </div>
 
         {/* DETAILED STATS */}
-        <div className="px-5 mb-6">
+        <div className="px-4 mb-5">
           <div className="flex items-center gap-2 mb-4">
-            <div className="w-1 h-4 bg-cyan-500 rounded-full" />
-            <h3 className="text-xs font-black text-white uppercase tracking-widest">Detaylı İstatistikler</h3>
+            <h3 className="profile-section-title">Detaylı İstatistikler</h3>
           </div>
-          <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-5 space-y-4">
+          <div className="profile-card p-4 space-y-3">
             <DetailRow label="Toplam XP" value={profileData.totalScore.toLocaleString()} />
             <DetailRow
               label="En Uzun Kelime"
@@ -1437,9 +1395,9 @@ const ProfilePage = () => {
 
             {profileData.tournamentsPlayed > 0 && (
               <>
-                <div className="border-t border-indigo-500/20 pt-4 mt-4">
-                  <p className="text-sm font-bold text-white/70 mb-3 flex items-center gap-1.5">
-                    <Trophy className="w-4 h-4 text-amber-400" /> Turnuva Performansı
+                <div className="profile-divider pt-3 mt-3">
+                  <p className="text-sm font-bold profile-ink mb-1 flex items-center gap-1.5">
+                    <Trophy className="w-4 h-4 profile-accent" /> Turnuva Performansı
                   </p>
                 </div>
                 <DetailRow label="Kazanılan Turnuva" value={profileData.tournamentsWon.toString()} highlight="green" />
@@ -1453,8 +1411,8 @@ const ProfilePage = () => {
               </>
             )}
 
-            <div className="border-t border-indigo-500/20 pt-4 mt-4">
-              <p className="text-sm font-bold text-white/70 mb-3">🏆 Liderlik Şampiyonlukları</p>
+            <div className="profile-divider pt-3 mt-3">
+              <p className="text-sm font-bold profile-ink mb-1">🏆 Liderlik Şampiyonlukları</p>
             </div>
             <DetailRow
               label="Sezon Şampiyonluğu"
@@ -1476,9 +1434,9 @@ const ProfilePage = () => {
 
         {/* SON ÇEVRİM İÇİ */}
         <div className="text-center mt-4 mb-1">
-          <p className="text-xs text-white/50 font-medium">
+          <p className="profile-footnote">
             Son çevrim içi:{" "}
-            <span className="text-white/70">
+            <span>
               {isUserOnline
                 ? "Şu an çevrim içi"
                 : profileData.lastSeen
@@ -1498,9 +1456,9 @@ const ProfilePage = () => {
         {/* ÜYELİK TARİHİ */}
         {profileData.createdAt && (
           <div className="text-center mb-2">
-            <p className="text-xs text-white/50 font-medium">
+            <p className="profile-footnote">
               Üyelik tarihi:{" "}
-              <span className="text-white/70">
+              <span>
                 {new Date(profileData.createdAt).toLocaleDateString("tr-TR", {
                   day: "2-digit",
                   month: "long",
@@ -1530,20 +1488,19 @@ const ProfilePage = () => {
 
 // HELPER COMPONENTS
 
-const StatCard = ({ icon: Icon, value, label, colorClass }: any) => (
-  <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-3 flex flex-col items-center justify-center relative overflow-hidden shadow-xl">
-    <div className={`absolute inset-0 bg-gradient-to-br ${colorClass} opacity-10`} />
-    <Icon className="w-5 h-5 mb-1 text-white relative z-10" />
-    <span className="text-base font-bold text-white tracking-tight relative z-10">{value}</span>
-    <span className="text-[9px] text-white/60 font-medium uppercase tracking-wide relative z-10">{label}</span>
+const StatCard = ({ icon: Icon, value, label }: any) => (
+  <div className="profile-card profile-stat">
+    <Icon className="w-5 h-5 profile-accent" />
+    <strong>{value}</strong>
+    <span>{label}</span>
   </div>
 );
 
 const JokerCard = ({ icon, value, label }: any) => (
-  <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4 flex flex-col items-center justify-center shadow-xl">
-    <img src={icon} alt={label} className="w-8 h-8 mb-1 object-contain" />
-    <span className="text-lg font-bold text-white">{value}</span>
-    <span className="text-[10px] text-white/60 font-medium uppercase tracking-wide">{label}</span>
+  <div className="profile-card profile-stat">
+    <img src={icon} alt={label} className="w-8 h-8 object-contain" />
+    <strong>{value}</strong>
+    <span>{label}</span>
   </div>
 );
 
@@ -1555,23 +1512,12 @@ const DetailRow = ({
   label: string;
   value: string;
   highlight?: "green" | "red" | "yellow";
-}) => {
-  const colorClass =
-    highlight === "green"
-      ? "text-green-400"
-      : highlight === "red"
-        ? "text-red-400"
-        : highlight === "yellow"
-          ? "text-yellow-400"
-          : "text-white";
-
-  return (
-    <div className="flex justify-between items-center">
-      <span className="text-sm text-white/70">{label}:</span>
-      <span className={`text-sm font-bold ${colorClass}`}>{value}</span>
-    </div>
-  );
-};
+}) => (
+  <div className="profile-detail-row">
+    <span>{label}:</span>
+    <strong className={highlight ? `profile-detail-${highlight}` : ""}>{value}</strong>
+  </div>
+);
 
 // Friend Request + Message Section
 const FriendRequestSection = ({
@@ -1744,7 +1690,7 @@ const FriendRequestSection = ({
         variant="outline"
         size="sm"
         onClick={openChat}
-        className="flex-1 bg-white/10 hover:bg-white/20 border-white/20 text-white"
+        className="profile-action profile-action-light flex-1"
       >
         <MessageCircle className="w-4 h-4 mr-1" />
         Mesaj Yaz
@@ -1754,7 +1700,7 @@ const FriendRequestSection = ({
           variant="outline"
           size="sm"
           onClick={sendRequest}
-          className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 border-0 text-white"
+          className="profile-action flex-1"
         >
           <UserPlus className="w-4 h-4 mr-1" />
           Arkadaş Ekle
@@ -1765,7 +1711,7 @@ const FriendRequestSection = ({
           variant="outline"
           size="sm"
           disabled
-          className="flex-1 bg-white/10 border-white/20 text-white/50 opacity-70"
+          className="profile-action profile-action-light flex-1"
         >
           <Clock className="w-4 h-4 mr-1" />
           Davet Edildi
@@ -1776,7 +1722,7 @@ const FriendRequestSection = ({
           variant="outline"
           size="sm"
           onClick={acceptRequest}
-          className="flex-1 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 border-0 text-white"
+          className="profile-action flex-1"
         >
           <UserCheck className="w-4 h-4 mr-1" />
           Kabul Et
@@ -1787,7 +1733,7 @@ const FriendRequestSection = ({
           variant="outline"
           size="sm"
           disabled
-          className="flex-1 bg-white/10 border-white/20 text-white/50 opacity-70"
+          className="profile-action profile-action-light flex-1"
         >
           <UserCheck className="w-4 h-4 mr-1" />
           Arkadaş
