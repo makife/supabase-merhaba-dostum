@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import Lottie from "lottie-react";
 import { homeBackPath } from "@/utils/challengeBackPath";
 import { useNavigate } from "react-router-dom";
-import { Home, Users, Plus, RefreshCw } from "lucide-react";
+import { ArrowLeft, Users, Plus, RefreshCw } from "lucide-react";
+import MatchBackground from "@/components/MatchBackground";
 import { TournamentCard } from "@/components/TournamentCard";
 import CreateTournamentDialog from "@/components/CreateTournamentDialog";
 import { useTournamentContext } from "@/contexts/TournamentContext";
@@ -83,66 +84,55 @@ const TournamentPage = () => {
   }, [fetchTournaments, isListRefreshing, playSound]);
 
   return (
-    <div
-      className="fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-    >
-      {/* Arka plan ışık efekti */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none opacity-40" />
-
-      {/* Arka plan turnuva görseli */}
+    <div className="tournament-page fixed inset-0 flex flex-col text-slate-100 overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <img
-          src="/turnuvaBracket.webp"
-          alt=""
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[120%] max-w-2xl opacity-5"
-        />
+        <MatchBackground />
       </div>
 
       {/* ── HEADER ── */}
-      <div
-        className="flex-none z-10 px-5 pt-6 pb-4 border-b border-white/5 shadow-xl"
-        style={{ backgroundColor: "#1a1a2e" }}
-      >
+      <div className="tournament-header flex-none z-10 px-5 pb-4">
         <div className="flex items-center justify-between">
-          {/* Ana Sayfa butonu */}
+          {/* Geri butonu */}
           <button
+            type="button"
             onClick={() => { playSound("buttonClick"); navigate(homeBackPath()); }}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/8 ring-1 ring-white/10 active:scale-90 transition-transform hover:bg-white/12"
+            className="match-chip flex items-center justify-center"
           >
-            <Home className="w-4 h-4 text-white/70" />
-            <span className="text-xs font-semibold text-white/70">Ana Sayfa</span>
+            <ArrowLeft className="w-4 h-4 mr-1" strokeWidth={3} />
+            Geri
           </button>
 
           {/* Başlık */}
           <div className="flex items-center gap-2">
             <div className="w-1 h-5 bg-amber-400 rounded-full" />
-            <h1 className="text-sm font-black text-white uppercase tracking-widest">Turnuvalar</h1>
+            <h1 className="tournament-heading text-sm uppercase">Turnuvalar</h1>
           </div>
 
           {/* Yenile butonu */}
           <button
+            type="button"
             onClick={handleRefreshTournaments}
             disabled={isListRefreshing}
-            className="w-10 h-10 rounded-xl bg-white/8 ring-1 ring-white/10 flex items-center justify-center active:scale-90 transition-transform hover:bg-white/12 disabled:opacity-40"
+            className="match-chip match-chip-icon flex items-center justify-center disabled:opacity-40"
+            aria-label="Turnuvaları yenile"
           >
-            <RefreshCw className={`w-4 h-4 text-white/70 ${isListRefreshing ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isListRefreshing ? "animate-spin" : ""}`} />
           </button>
         </div>
 
         {/* Alt yazı */}
-        <p className="text-[11px] text-slate-400 text-center mt-3">8 oyunculu heyecan dolu turnuvalara katıl!</p>
+        <p className="tournament-subtitle text-[11px] text-center mt-3">8 oyunculu heyecan dolu turnuvalara katıl!</p>
       </div>
 
       {/* ── SCROLLABLE İÇERİK ── */}
       <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4 pb-8 relative z-10">
         {/* Turnuva Oluştur Kartı */}
-        <div className="bg-[#16213e]/80 ring-1 ring-white/10 rounded-3xl overflow-hidden shadow-xl">
+        <div className="tournament-panel rounded-3xl overflow-hidden">
           <div className="px-5 pt-5 pb-4 border-b border-white/5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className="w-1 h-5 bg-amber-400 rounded-full" />
-                <h2 className="text-sm font-black text-white uppercase tracking-widest">Yeni Turnuva</h2>
+                <h2 className="tournament-heading text-sm uppercase">Yeni Turnuva</h2>
               </div>
               {kupaAnim && (
                 <Lottie animationData={kupaAnim} loop autoplay style={{ width: 40, height: 40 }} />
@@ -174,11 +164,11 @@ const TournamentPage = () => {
         </div>
 
         {/* Aktif Turnuvalar */}
-        <div className="bg-[#16213e]/80 ring-1 ring-white/10 rounded-3xl overflow-hidden shadow-xl">
+        <div className="tournament-panel rounded-3xl overflow-hidden">
           <div className="px-5 pt-5 pb-4 border-b border-white/5">
             <div className="flex items-center gap-2">
               <div className="w-1 h-5 bg-indigo-400 rounded-full" />
-              <h2 className="text-sm font-black text-white uppercase tracking-widest">Aktif Turnuvalar</h2>
+              <h2 className="tournament-heading text-sm uppercase">Aktif Turnuvalar</h2>
             </div>
           </div>
 
@@ -216,11 +206,11 @@ const TournamentPage = () => {
         </div>
 
         {/* Turnuva Kuralları */}
-        <div className="bg-[#16213e]/80 ring-1 ring-white/10 rounded-3xl overflow-hidden shadow-xl">
+        <div className="tournament-panel rounded-3xl overflow-hidden">
           <div className="px-5 pt-5 pb-4 border-b border-white/5">
             <div className="flex items-center gap-2">
               <div className="w-1 h-5 bg-rose-400 rounded-full" />
-              <h2 className="text-sm font-black text-white uppercase tracking-widest">Turnuva Kuralları</h2>
+              <h2 className="tournament-heading text-sm uppercase">Turnuva Kuralları</h2>
             </div>
           </div>
           <div className="px-5 py-4 space-y-2.5">

@@ -3231,6 +3231,47 @@ button.match-action-green:focus {
   button.match-chip.match-chip-wide, button.match-chip.match-chip-wide:hover { height: 36px; }
 }
 
+/* ───────── Turnuvalar ───────── */
+.tournament-page {
+  --tournament-background-top: 20 88% 28%;
+  --tournament-background-middle: 26 96% 50%;
+  --tournament-background-bottom: 30 100% 52%;
+  --tournament-background-center: 43 100% 58%;
+  --tournament-panel: 222 48% 16%;
+  --tournament-panel-warm: 25 55% 20%;
+  --tournament-heading: 40 100% 92%;
+  --tournament-muted: 32 55% 82%;
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+}
+.tournament-page button { font-family: "Match Letters", "Comfortaa", sans-serif; }
+.tournament-page .match-background {
+  --match-background-blue-top: var(--tournament-background-top);
+  --match-background-blue-middle: var(--tournament-background-middle);
+  --match-background-blue-bottom: var(--tournament-background-bottom);
+  --match-background-blue-center: var(--tournament-background-center);
+}
+.tournament-header {
+  padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px));
+  border-bottom: 1px solid hsl(38 90% 65% / 0.2);
+  background: linear-gradient(180deg, hsl(222 55% 14% / 0.94), hsl(24 60% 18% / 0.88));
+  box-shadow: 0 8px 24px hsl(20 70% 10% / 0.28);
+}
+.tournament-heading {
+  color: hsl(var(--tournament-heading));
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-shadow: 0 2px 0 hsl(20 70% 18% / 0.8);
+}
+.tournament-subtitle,
+.tournament-page .text-slate-300,
+.tournament-page .text-slate-400,
+.tournament-page .text-slate-500 { color: hsl(var(--tournament-muted)); }
+.tournament-panel {
+  border: 1px solid hsl(38 90% 65% / 0.22);
+  background: linear-gradient(145deg, hsl(var(--tournament-panel) / 0.9), hsl(var(--tournament-panel-warm) / 0.86));
+  box-shadow: 0 12px 28px hsl(20 70% 10% / 0.28), inset 0 1px 0 hsl(0 0% 100% / 0.08);
+}
+
 /* ───────── Şans çarkı ───────── */
 .wheel-page,
 .wheel-page button:not(.match-chip) {

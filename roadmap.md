@@ -62,3 +62,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 - [x] Oyun Modları ve Düello & Challenge sayfalarında eski koyu arka planı kaldırıp maçın ortak mavi, soluk harfli arka planını kullan.
 - [x] Derleme hatasız; sayfalar giriş gerektirdiğinden bağımsız telefon önizlemesinde yalnızca giriş ekranına yönlendirme doğrulandı, canlı sayfa görünümü kontrol edilemedi.
+
+## Turnuva sayfası arayüzü
+
+- [x] Maç arka planını turuncu tonlarla uygula, yazı tipini ve kartları ambiyansa uyarla.
+- [x] Ana Sayfa düğmesini maçtaki metalik Geri düğmesiyle değiştir.
+- [x] 393×665 ölçüsünde gerçek stillerle taşma ve yazı tipi kontrol edildi; derleme hatasız. Oturum açılamadığı için canlı sayfa etkileşimi denenemedi.
