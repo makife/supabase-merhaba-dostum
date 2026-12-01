@@ -104,32 +104,37 @@ const TournamentPage = () => {
         <p className="tournament-subtitle text-xs text-center mt-2">8 oyunculu heyecan dolu turnuvalara katıl!</p>
       </header>
 
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-6 pb-8 relative z-10">
-        <section className="tournament-new-panel overflow-hidden rounded-lg p-4">
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <h2 className="tournament-heading text-lg">Yeni Turnuva</h2>
-            {kupaAnim && <Lottie animationData={kupaAnim} loop autoplay style={{ width: 40, height: 40 }} />}
+      <div className="tournament-content flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-7 pb-8 relative z-10">
+        <section className="tournament-create-section">
+          <div className="flex items-center gap-4 mb-4">
+            <div className="tournament-cup shrink-0" aria-hidden="true">
+              {kupaAnim && <Lottie animationData={kupaAnim} loop autoplay />}
+            </div>
+            <div className="min-w-0">
+              <h2 className="tournament-heading text-lg">Kupaya ilk adım</h2>
+              <p className="tournament-subtitle text-xs mt-1.5 leading-relaxed">Kendi turnuvanı kur, rakiplerini davet et.</p>
+            </div>
           </div>
           <Button variant="ghost" onClick={handleOpenCreate} disabled={loading}
-            className="tournament-create-action w-full h-auto whitespace-normal justify-start px-3 py-4 gap-3 text-left">
-            <div className="flex-1 min-w-0">
-              <p className="font-bold text-sm">{loading ? "Oluşturuluyor..." : "Yeni Turnuva Oluştur"}</p>
-              <p className="tournament-action-subtitle text-[11px] mt-1">Kendi turnuvanı oluştur ve davet et</p>
-            </div>
-            <Plus className="shrink-0" />
+            className="tournament-create-action w-full h-auto min-h-12 whitespace-normal px-4 py-3 gap-2 text-sm font-bold">
+            <Plus className="w-5 h-5 shrink-0" strokeWidth={3} />
+            {loading ? "Oluşturuluyor..." : "Yeni Turnuva Oluştur"}
           </Button>
         </section>
 
         <section aria-labelledby="active-tournaments-heading">
-          <h2 id="active-tournaments-heading" className="tournament-heading text-lg mb-3">Aktif Turnuvalar</h2>
+          <div className="tournament-list-heading flex items-center justify-between gap-3 mb-4">
+            <h2 id="active-tournaments-heading" className="tournament-heading text-base">Aktif Turnuvalar</h2>
+            <span className="tournament-list-count text-xs tabular-nums">{tournaments.length}</span>
+          </div>
           {loading && tournaments.length === 0 ? (
             <div className="flex flex-col items-center py-8 gap-3">
               <RefreshCw className="w-8 h-8 animate-spin" />
               <p className="tournament-subtitle text-xs">Yükleniyor</p>
             </div>
           ) : tournaments.length === 0 ? (
-            <div className="flex flex-col items-center py-10 gap-3">
-              <Users className="w-10 h-10" />
+            <div className="tournament-empty flex flex-col items-center py-8 gap-3">
+              <Users className="w-9 h-9" strokeWidth={1.5} />
               <div className="text-center">
                 <p className="font-bold text-sm mb-1">Aktif Turnuva Yok</p>
                 <p className="tournament-subtitle text-xs">İlk turnuvayı sen oluştur!</p>

@@ -76,7 +76,7 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
   return (
     <Card className={`tournament-open-card rounded-lg transition-all ${hasLeft || isPrivate ? 'opacity-70' : ''}`}>
       <CardContent className="p-4">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-start gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div className="tournament-card-avatar w-12 h-12 shrink-0 flex items-center justify-center overflow-hidden">
               {tournament.avatar_url ? (
@@ -87,22 +87,17 @@ export const TournamentCard: React.FC<TournamentCardProps> = ({
             </div>
             
             <div className="min-w-0">
-              <h3 className="tournament-card-title font-bold mb-1">{tournament.name}</h3>
+              <h3 className="tournament-card-title text-sm leading-relaxed font-bold mb-1">{tournament.name}</h3>
               
-              <div className="flex items-center gap-3 min-w-0 text-sm text-gray-300">
-                {!isPrivate && (
-                  <div className="flex items-center">
-                    <Clock className="w-4 h-4 mr-1" />
-                    <span>{formatTime(timeRemaining)}</span>
-                  </div>
-                )}
-                {isPrivate && (
-                  <span className="text-xs">Davetli oyuncular</span>
-                )}
-              </div>
+              <p className="tournament-card-meta text-[11px]">{isPrivate ? "Davetli oyuncular" : "Katılıma açık"}</p>
             </div>
           </div>
-          
+        </div>
+        <div className="tournament-card-footer flex items-center justify-between gap-3 mt-3 pt-3">
+          <div className="tournament-card-meta flex items-center gap-1.5 text-xs tabular-nums">
+            <Clock className="w-3.5 h-3.5 shrink-0" />
+            <span>{isPrivate ? "Özel turnuva" : formatTime(timeRemaining)}</span>
+          </div>
           <Button 
             onClick={() => !isPrivate && onJoin(tournament.id)}
             disabled={isDisabled}

@@ -22,3 +22,5 @@
 - Reaction emoji SVG viewboxes use a stable square visible-body crop per asset in `reactionEmojiViewBoxes`; sharing the crop between previews and overlays removes inconsistent source-canvas margins and prevents loose effects from shrinking faces without rescaling each frame.
 
 - Lucky wheel: the gold frame image (`public/sansCarkiSeffaf.png`, background removed, centred on the inner disc) stays static while an SVG disc of equal wedges generated from the reward list rotates inside it; the source artwork's wedge count and widths differ from the reward list, so prizes and odds never depend on the image. Styles live in the `wheel-*` classes in src/index.css.
+
+- Tournament list styling uses page-scoped semantic `tournament-*` tokens and a separate card footer for timing/actions; this keeps the shared card readable without changing tournament behavior or other pages.

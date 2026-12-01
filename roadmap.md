@@ -74,3 +74,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Kurallar kartını ve başlığın arka panelini kaldır; başlığı büyük mavi yap.
 - [x] Yeni Turnuva mavi, oluşturma düğmesi turuncu, açık turnuva kartları mor; aktif listeyi dış panelsiz göster.
 - [x] Gerçek sayfa parçalarıyla ayrı kontrol ekranında 360, 393 ve 430px telefonlar ile geniş ekran kontrol edildi; taşma/hata yok, oluşturma düğmesi pencereyi açıyor. Canlı hesapla turnuva oluşturma ve katılma denenmedi.
+
+## Turnuva renk ve kart uyumu
+
+- [x] Beğenilen Geri, yenile ve büyük Turnuvalar başlığını koru.
+- [x] İç içe oluşturma kartını kaldır; kupa, sade metin ve tek mavi oluşturma düğmesi kullan. Açık kartları uyumlu koyu mavi yüzey, metalik katıl düğmesi ve ayrılmış bilgilerle düzenle.
+- [x] 360, 393 ve 430px telefonlar ile geniş ekranda gerçek sayfa parçaları kontrol edildi; taşma veya görüntüleme hatası yok, oluşturma penceresi açılıyor. Hesap oturumu sağlanamadığı için canlı oluşturma/katılma denenmedi.
