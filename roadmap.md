@@ -108,3 +108,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Gündüz harfli mavi, gece harfli mor arka plan; okunaklı profil yazıları ve yumuşak geçiş.
 - [x] Karoselin sırası, görselleri, kaydırması ve hareketini değiştirme.
 - [x] Gerçek arka plan, mod seçimi ve karosel parçaları 360×640, 393×665 ve 1280×1800 ekranlarda kontrol edildi; mod geçişinde seçili ada ve harf deseni korunuyor, görüntüleme hatası yok. Hesap oturumu sağlanamadığı için tam ana sayfa hesapla denenmedi.
+
+## Liderlik sayfası görünümü
+- [x] Turkuaz harfli arka plan, uyumlu başlık/düğmeler ve açık kartlar; podyum ile sekme kaydırmasını koru.
+- [x] Tüm listelerde oyuncunun toplam profil puanından hesaplanan seviyesini göster.
+- [x] Seviye hesabı testleri geçti; 360, 393, 430 ve 1280px görünüm, liste kaydırması, yenileme ve üç sekmedeki seviyeler örnek oyuncularla doğrulandı; taşma veya görüntüleme hatası yok.
+- Gerçek hesapla liderlik verisi kontrolü oturum sağlanamadığı için yapılamadı.

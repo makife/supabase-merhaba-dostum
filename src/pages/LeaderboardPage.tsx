@@ -1,11 +1,10 @@
-import { useState, useEffect, useCallback, useRef, startTransition, type CSSProperties } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { prefetch, getCached, setCached, LB_KEYS } from "@/utils/pageDataCache";
 import { usePageSwipeNav } from "@/hooks/usePageSwipeNav";
 import Lottie from "lottie-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -27,8 +26,10 @@ import {
   TrendingUp,
   CalendarRange,
   TrendingDown,
-  Flame,
+  RefreshCw,
 } from "lucide-react";
+import MatchBackground from "@/components/MatchBackground";
+import { leaderboardLevel } from "@/utils/leaderboardLevel";
 import LeaderboardPrizeReveal from "@/components/LeaderboardPrizeReveal";
 
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
@@ -41,30 +42,6 @@ const formatCompactNumber = (value: number | null | undefined) => {
   if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, "")}M`;
   if (Math.abs(n) >= 100_000) return `${(n / 1_000).toFixed(0)}B`;
   return n.toLocaleString("tr-TR");
-};
-
-// Konturlu (siyah kontur + renkli dolgu) yazı stili - nickname/istatistik metinlerinde
-// native oyun hissi vermek için kullanılıyor. WebKit tabanlı Capacitor webview'de
-// (hem iOS hem Android Chromium) -webkit-text-stroke düzgün render ediliyor.
-const outlinedTextStyle = (color: string, strokeWidth = "0.6px", extra?: CSSProperties, strokeColor = "rgba(0,0,0,0.9)"): CSSProperties => ({
-  color,
-  WebkitTextStroke: `${strokeWidth} ${strokeColor}`,
-  paintOrder: "stroke fill",
-  ...extra,
-});
-
-// Rengi elemandan miras alıp sadece siyah kontur ekleyen versiyon (ör. sekme etiketleri:
-// aktif/pasif renk zaten Tailwind class'ıyla yönetiliyor, biz sadece kontur katıyoruz).
-const textStrokeOnly = (strokeWidth = "0.5px", strokeColor = "rgba(0,0,0,0.9)"): CSSProperties => ({
-  WebkitTextStroke: `${strokeWidth} ${strokeColor}`,
-  paintOrder: "stroke fill",
-});
-
-// Sekmeye göre sıra rozeti rengi (sezon: kırmızı, aylık: yeşil, haftalık: mavi)
-const RANK_BADGE_COLOR: Record<"season" | "monthly" | "weekly", string> = {
-  season: "#ef4444",
-  monthly: "#22c55e",
-  weekly: "#3b82f6",
 };
 
 interface LeaderboardEntry {
@@ -112,6 +89,8 @@ const LeaderboardPage = () => {
 
 
 
+  const [playerLevels, setPlayerLevels] = useState<Record<string, number | null>>({});
+  const [refreshing, setRefreshing] = useState(false);
   const [premiumUsers, setPremiumUsers] = useState<Set<string>>(new Set());
   const [inGameUsers, setInGameUsers] = useState<Set<string>>(new Set());
   const [liderLoadingAnim, setLiderLoadingAnim] = useState<any>(null);
@@ -140,14 +119,16 @@ const LeaderboardPage = () => {
 
       const { data } = await supabase
         .from("profiles")
-        .select("id, premium_until, in_game, last_seen")
+        .select("id, premium_until, in_game, last_seen, total_score")
         .in("id", userIds);
 
       if (data) {
         const premSet = new Set<string>();
         const gameSet = new Set<string>();
+        const levels: Record<string, number | null> = {};
 
         data.forEach((p: any) => {
+          levels[p.id] = leaderboardLevel(p.total_score);
           // Premium kullanıcıları ekle
           if (p.premium_until && new Date(p.premium_until) > now) premSet.add(p.id);
 
@@ -157,6 +138,7 @@ const LeaderboardPage = () => {
           if (p.in_game && lastSeenMs > staleThreshold) gameSet.add(p.id);
         });
 
+        setPlayerLevels(levels);
         setPremiumUsers(premSet);
         setInGameUsers(gameSet);
       }
@@ -353,50 +335,19 @@ const LeaderboardPage = () => {
     return () => document.removeEventListener("visibilitychange", onVisible);
   }, [handleLeaderboardResync]);
 
-  const getRankIcon = (rank: number, tab: LeaderboardTab) => {
-    switch (rank) {
-      case 1:
-        return <Crown className="w-6 h-6 text-amber-400 fill-amber-400 drop-shadow-lg" />;
-      case 2:
-        return <Medal className="w-6 h-6 text-slate-300 fill-slate-300 drop-shadow-lg" />;
-      case 3:
-        return <Medal className="w-6 h-6 text-orange-600 fill-orange-600 drop-shadow-lg" />;
-      default:
-        return (
-          <div
-            className="w-8 h-8 flex items-center justify-center rounded-xl border-2 border-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] active:scale-90 transition-transform duration-150"
-            style={{ backgroundColor: RANK_BADGE_COLOR[tab] }}
-          >
-            <span
-              className="text-base leading-none font-black"
-              style={outlinedTextStyle("#ffffff", "1.1px")}
-            >
-              {rank}
-            </span>
-          </div>
-        );
-    }
-  };
+  const getRankIcon = (rank: number, _tab: LeaderboardTab) => (
+    <div className="leaderboard-rank">{rank}</div>
+  );
 
   const getRankChangeIcon = (change?: number) => {
-    if (!change || change === 0) return null;
-    if (change > 0) {
-      return (
-        <div className="flex items-center gap-1 bg-green-500/20 text-green-400 px-2 py-0.5 rounded-full text-xs font-bold border border-green-500/30">
-          <TrendingUp className="w-3 h-3" />
-          <span>+{change}</span>
-        </div>
-      );
-    } else if (change < 0) {
-      return (
-        <div className="flex items-center gap-1 bg-red-500/20 text-red-400 px-2 py-0.5 rounded-full text-xs font-bold border border-red-500/30">
-          <TrendingDown className="w-3 h-3" />
-          <span>{change}</span>
-        </div>
-      );
-    }
-    return null;
+    if (!change) return null;
+    return <span className={`leaderboard-change ${change > 0 ? "leaderboard-change-up" : "leaderboard-change-down"}`}>
+      {change > 0 ? <TrendingUp /> : <TrendingDown />}{change > 0 ? `+${change}` : change}
+    </span>;
   };
+
+  const playerNameClass = (id: string) => `leaderboard-name ${inGameUsers.has(id) ? "leaderboard-name-playing" : isUserOnline(id) ? "leaderboard-name-online" : ""}`;
+  const renderLevel = (id: string) => <span className="leaderboard-level"><Star className="w-3 h-3" />Seviye {playerLevels[id] ?? "—"}</span>;
 
   type LeaderboardTab = "season" | "monthly" | "weekly";
 
@@ -476,9 +427,8 @@ const LeaderboardPage = () => {
     const lottieW = tab === "weekly" ? lottieH : Math.round(lottieH * FRAME_ASPECT);
     const tabFrames = frameData[tab];
     const animData = rank === 1 ? tabFrames.first : rank === 2 ? tabFrames.second : tabFrames.third;
-    const frameColor = rank === 1 ? "#d4af37" : rank === 2 ? "#c0c0c0" : "#cd7f32";
     return (
-      <div className="flex flex-col items-center gap-0">
+      <div className={`leaderboard-podium-item leaderboard-podium-${rank}`}>
         <div className="relative" style={{ width: lottieW, height: lottieH }}>
           {/* Lottie animation frame */}
           {animData && (
@@ -494,12 +444,12 @@ const LeaderboardPage = () => {
           <div className="absolute inset-0 flex items-center justify-center z-10">
             <div className="relative">
               <Avatar
-                className={`cursor-pointer hover:scale-110 transition-transform`}
+                className="leaderboard-avatar cursor-pointer active:scale-95 transition-transform"
                 style={{ width: avatarPx, height: avatarPx }}
                 onClick={(e) => openUserMenu(leader, e)}
               >
                 <AvatarImage src={leader.avatar_url || undefined} alt={leader.username} />
-                <AvatarFallback className="bg-slate-800 text-slate-400 text-xs">
+                <AvatarFallback className="leaderboard-avatar-fallback text-xs">
                   {leader.username.charAt(0).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
@@ -513,43 +463,15 @@ const LeaderboardPage = () => {
             </div>
           </div>
         </div>
-        <div
-          className="flex flex-col items-center rounded-lg border-2 px-2 py-1 mt-[-8px] bg-transparent"
-          style={{ borderColor: frameColor }}
-        >
-          <div className="text-center min-w-0 w-full flex flex-col items-center justify-center">
-            <h3
-              className="font-bold truncate text-base cursor-pointer hover:text-indigo-300 transition-colors w-full"
-              style={
-                inGameUsers.has(leader.user_id)
-                  ? outlinedTextStyle("#00E5FF", "0.6px", { textShadow: "0 0 6px rgba(0,229,255,0.9), 0 0 12px rgba(0,229,255,0.6)" }, "#facc15")
-                  : isUserOnline(leader.user_id)
-                    ? outlinedTextStyle("#39FF14", "0.6px", { textShadow: "0 0 6px rgba(57,255,20,0.9), 0 0 12px rgba(57,255,20,0.6)" }, "#facc15")
-                    : outlinedTextStyle("#ffffff", "0.6px", undefined, "#facc15")
-              }
-              onClick={(e) => openUserMenu(leader, e)}
-            >
-              {leader.username}
-              {isCurrentUser && <span className="text-[9px] text-indigo-400 font-bold ml-1">(Sen)</span>}
-            </h3>
-          </div>
-          <div className="flex items-center gap-2 text-[10px] text-slate-400 mt-0.5">
-            <span className="flex items-center gap-0.5">
-              <Target className="w-3 h-3" />
-              <span className="font-bold" style={outlinedTextStyle("#fbbf24", "0.4px")}>{leader.score.toLocaleString()}</span>
-            </span>
-            {leader.games_played > 0 && (
-              <span className="flex items-center gap-0.5">
-                <Users className="w-3 h-3" />
-                <span className="font-bold" style={outlinedTextStyle("#ffffff", "0.4px")}>{leader.games_played}</span>
-              </span>
-            )}
-            {leader.wins > 0 && (
-              <span className="flex items-center gap-0.5">
-                <Trophy className="w-3 h-3" />
-                <span className="font-bold" style={outlinedTextStyle("#ffffff", "0.4px")}>{leader.wins}</span>
-              </span>
-            )}
+        <div className="leaderboard-podium-caption">
+          <h3 className={playerNameClass(leader.user_id)} onClick={(e) => openUserMenu(leader, e)} title={leader.username}>
+            {leader.username}{isCurrentUser && <span className="leaderboard-you"> (Sen)</span>}
+          </h3>
+          {renderLevel(leader.user_id)}
+          <div className="leaderboard-podium-stats">
+            <span className="leaderboard-points"><Target />{formatCompactNumber(leader.score)}</span>
+            {leader.games_played > 0 && <span title="Oyun"><Users />{leader.games_played}</span>}
+            {leader.wins > 0 && <span title="Zafer"><Trophy />{leader.wins}</span>}
           </div>
         </div>
 
@@ -562,11 +484,11 @@ const LeaderboardPage = () => {
     if (leaders.length === 0) {
       return (
         <div className="text-center py-12">
-          <div className="w-20 h-20 bg-[#1e2d45] rounded-full flex items-center justify-center mx-auto mb-4">
-            <Trophy className="w-10 h-10 text-slate-500" />
+          <div className="leaderboard-empty-icon">
+            <Trophy className="w-10 h-10" />
           </div>
-          <p className="text-slate-400 font-medium">Henüz oyun oynayan yok</p>
-          <p className="text-sm text-slate-500 mt-1">İlk sen ol!</p>
+          <p className="leaderboard-muted font-bold">Henüz oyun oynayan yok</p>
+          <p className="leaderboard-muted text-sm mt-1">İlk sen ol!</p>
         </div>
       );
     }
@@ -603,85 +525,30 @@ const LeaderboardPage = () => {
           const isCurrentUser = leader.user_id === user?.id;
 
           return (
-            <div
-              key={leader.user_id}
-              className={`relative group rounded-2xl p-4 transition-all duration-300 border active:scale-[0.98] ${
-                isCurrentUser
-                  ? "bg-[#1e2d45] border-indigo-400/30 shadow-lg shadow-indigo-500/10"
-                  : "bg-[#1e2d45] border-indigo-500/20"
-              }`}
-            >
-              <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
-
-              <div className="flex items-center gap-4 relative z-10">
-                <div className="flex-shrink-0">{getRankIcon(leader.rank, tab)}</div>
-
-                <div className="relative flex-shrink-0">
-                  <div className="w-12 h-12 rounded-full p-[2px] bg-gradient-to-tr from-indigo-400 to-purple-500">
-                    <Avatar
-                      className={`w-full h-full cursor-pointer hover:scale-110 transition-transform ${
-                        activeTab === "all-time"
-                          ? "ring-2 ring-red-500 ring-offset-1 ring-offset-slate-900"
-                          : activeTab === "monthly"
-                            ? "ring-2 ring-green-500 ring-offset-1 ring-offset-slate-900"
-                            : "ring-2 ring-blue-500 ring-offset-1 ring-offset-slate-900"
-                      }`}
-                      onClick={(e) => openUserMenu(leader, e)}
-                    >
-                      <AvatarImage src={leader.avatar_url || undefined} alt={leader.username} />
-                      <AvatarFallback className="bg-slate-800 text-slate-400 text-xs">
-                        {leader.username.charAt(0).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </div>
-                  {premiumUsers.has(leader.user_id) && (
-                    <div className="absolute -top-1 -right-1 z-20">
-                      <VipBadge size="xs" />
-                    </div>
-                  )}
+            <div key={leader.user_id} className={`leaderboard-row ${isCurrentUser ? "leaderboard-row-own" : ""}`}>
+              {getRankIcon(leader.rank, tab)}
+              <div className="relative flex-shrink-0">
+                <Avatar className="leaderboard-avatar leaderboard-list-avatar cursor-pointer active:scale-95" onClick={(e) => openUserMenu(leader, e)}>
+                  <AvatarImage src={leader.avatar_url || undefined} alt={leader.username} />
+                  <AvatarFallback className="leaderboard-avatar-fallback">{leader.username.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                {premiumUsers.has(leader.user_id) && <div className="absolute -top-1 -right-1 z-20"><VipBadge size="xs" /></div>}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <h3 className={playerNameClass(leader.user_id)} title={leader.username} onClick={(e) => openUserMenu(leader, e)}>{leader.username}</h3>
+                  {isCurrentUser && <Badge className="leaderboard-you-badge">Sen</Badge>}
                 </div>
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3
-                      className="font-bold truncate text-base cursor-pointer hover:text-indigo-300 transition-colors"
-                      style={
-                        inGameUsers.has(leader.user_id)
-                          ? outlinedTextStyle("#00E5FF", "0.6px", { textShadow: "0 0 6px rgba(0,229,255,0.9), 0 0 12px rgba(0,229,255,0.6)" }, "#facc15")
-                          : isUserOnline(leader.user_id)
-                            ? outlinedTextStyle("#39FF14", "0.6px", { textShadow: "0 0 6px rgba(57,255,20,0.9), 0 0 12px rgba(57,255,20,0.6)" }, "#facc15")
-                            : outlinedTextStyle("#ffffff", "0.6px", undefined, "#facc15")
-                      }
-                      onClick={(e) => openUserMenu(leader, e)}
-                    >
-                      {leader.username}
-                    </h3>
-                    {isCurrentUser && (
-                      <Badge className="text-xs px-2 py-0 h-5 bg-indigo-500 text-white border-0">Sen</Badge>
-                    )}
-                  </div>
-
-                  <div className="flex items-center gap-3 text-sm text-slate-400">
-                    <span className="flex items-center gap-1">
-                      <Target className="w-4 h-4" />
-                      <span className="font-bold" style={outlinedTextStyle("#fbbf24", "0.4px", undefined, "#facc15")}>{leader.score.toLocaleString()}</span>
-                    </span>
-                    {leader.games_played > 0 && (
-                      <span className="flex items-center gap-1">
-                        <Users className="w-4 h-4" />
-                        <span className="font-bold" style={outlinedTextStyle("#ffffff", "0.4px", undefined, "#facc15")}>{leader.games_played}</span>
-                      </span>
-                    )}
-                    {leader.wins > 0 && (
-                      <span className="flex items-center gap-1">
-                        <Trophy className="w-4 h-4" />
-                        <span className="font-bold" style={outlinedTextStyle("#ffffff", "0.4px", undefined, "#facc15")}>{leader.wins}</span>
-                      </span>
-                    )}
-                  </div>
+                {renderLevel(leader.user_id)}
+                <div className="leaderboard-row-stats">
+                  <span title="Oyun"><Users />{leader.games_played}</span>
+                  <span title="Zafer"><Trophy />{leader.wins}</span>
                 </div>
-
-                {showChange && <div className="flex-shrink-0">{getRankChangeIcon(leader.change)}</div>}
+              </div>
+              <div className="leaderboard-row-score">
+                <strong>{formatCompactNumber(leader.score)}</strong>
+                <span className="leaderboard-muted">puan</span>
+                {showChange && getRankChangeIcon(leader.change)}
               </div>
             </div>
           );
@@ -704,12 +571,12 @@ const LeaderboardPage = () => {
   if (loading) {
     return (
       <div
-        className="fixed inset-0 flex items-center justify-center"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
+        className="leaderboard-page fixed inset-0 flex items-center justify-center"
       >
-        <div className="flex flex-col items-center gap-4">
+        <MatchBackground />
+        <div className="relative z-10 flex flex-col items-center gap-4">
           <Lottie animationData={liderArmaLoadingAnim} loop autoplay style={{ width: 160, height: 160 }} />
-          <p className="text-slate-400 font-medium">Yükleniyor...</p>
+          <p className="leaderboard-muted font-bold">Yükleniyor...</p>
         </div>
       </div>
     );
@@ -721,66 +588,31 @@ const LeaderboardPage = () => {
     <div
       ref={pageSwipeRef}
       {...pageSwipeHandlers}
-      className="fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
+      className="leaderboard-page fixed inset-0 flex flex-col overflow-hidden"
     >
-      {/* Light Effects */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-amber-500/20 via-transparent to-transparent pointer-events-none opacity-30" />
-
-      {/* Header */}
-      <div className="flex-none z-30 bg-[#1a1a2e] border-b border-white/5 shadow-2xl" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
-        <div className="px-5 py-4">
-          <div className="flex items-center justify-between mb-4">
-            <Button
-              onClick={() => { playSound("buttonClick"); navigate("/"); }}
-              className="bg-[#1e2d45] border border-indigo-500/20 text-white"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Geri
-            </Button>
-
-            <div className="flex items-center gap-2">
-  <img src="/icons/liderlik-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-  <img src="/icons/liderlik-text.svg" alt="Liderlik" className="h-7 object-contain" />
-</div>
-
-            <div className="w-20" />
+      <MatchBackground />
+      <div className="leaderboard-header flex-none relative z-30">
+        <div className="leaderboard-content px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between mb-3">
+            <Button onClick={() => { playSound("buttonClick"); navigate("/"); }} className="match-chip"><ArrowLeft className="w-4 h-4 mr-1.5" />Geri</Button>
+            <Button className="match-chip match-chip-icon" aria-label="Sıralamayı yenile" title="Sıralamayı yenile" disabled={refreshing} onClick={async () => {
+              playSound("buttonClick"); setRefreshing(true);
+              try { await handleLeaderboardResync(true); } finally { setRefreshing(false); }
+            }}><RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} /></Button>
           </div>
-
-          {/* User Stats Card */}
-          {currentStats && (
-            <div className="bg-[#1e2d45] border border-indigo-500/20 rounded-2xl p-4 shadow-xl">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <Star className="w-4 h-4 text-amber-500" />
-                  <span className="text-sm font-bold text-white">Senin Performansın</span>
-                </div>
-                <Badge className="bg-indigo-500/20 text-indigo-300 border-indigo-400/30 text-xs">
-                  {activeTab === "weekly" ? "Bu Hafta" : activeTab === "monthly" ? "Bu Ay" : "Sezon"}
-                </Badge>
-              </div>
-
-              <div className="grid grid-cols-4 gap-2">
-                <div className="bg-[#0f1829] rounded-xl p-2 text-center min-w-0">
-                  <div className="text-lg font-bold font-mono tracking-wide truncate" style={outlinedTextStyle("#f59e0b", "0.5px", undefined, "#ffffff")}>{currentStats.rank || "—"}</div>
-                  <div className="text-[10px] text-slate-400">Sıra</div>
-                </div>
-                <div className="bg-[#0f1829] rounded-xl p-2 text-center min-w-0">
-                  <div className="text-lg font-bold font-mono tracking-wide truncate" style={outlinedTextStyle("#818cf8", "0.5px", undefined, "#ffffff")}>{formatCompactNumber(currentStats.score)}</div>
-                  <div className="text-[10px] text-slate-400">Puan</div>
-                </div>
-                <div className="bg-[#0f1829] rounded-xl p-2 text-center min-w-0">
-                  <div className="text-lg font-bold font-mono tracking-wide truncate" style={outlinedTextStyle("#60a5fa", "0.5px", undefined, "#ffffff")}>{formatCompactNumber(currentStats.games_played)}</div>
-                  <div className="text-[10px] text-slate-400">Oyun</div>
-                </div>
-                <div className="bg-[#0f1829] rounded-xl p-2 text-center min-w-0">
-                  <div className="text-lg font-bold font-mono tracking-wide truncate" style={outlinedTextStyle("#4ade80", "0.5px", undefined, "#ffffff")}>{formatCompactNumber(currentStats.wins)}</div>
-                  <div className="text-[10px] text-slate-400">Zafer</div>
-                </div>
-              </div>
-
+          <h1 className="leaderboard-title">Liderlik</h1>
+          {currentStats && <section className="leaderboard-performance">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="flex items-center gap-1.5 text-xs font-bold"><Star className="w-3.5 h-3.5" />Senin Performansın</span>
+              <span className="leaderboard-period">{activeTab === "weekly" ? "Bu Hafta" : activeTab === "monthly" ? "Bu Ay" : "Sezon"}</span>
             </div>
-          )}
+            <div className="leaderboard-performance-stats">
+              <div><strong>{currentStats.rank || "—"}</strong><span>Sıra</span></div>
+              <div><strong>{formatCompactNumber(currentStats.score)}</strong><span>Puan</span></div>
+              <div><strong>{formatCompactNumber(currentStats.games_played)}</strong><span>Oyun</span></div>
+              <div><strong>{formatCompactNumber(currentStats.wins)}</strong><span>Zafer</span></div>
+            </div>
+          </section>}
 
           {/* Prize Banner (gizli — "ÖDÜL BURADA" kartına tıklanınca açılır) */}
           <div className="mt-3">
@@ -791,18 +623,12 @@ const LeaderboardPage = () => {
           {/* Tabs */}
           <div className="mt-3">
             <Tabs value={activeTab} onValueChange={(val) => { playSound("buttonClick"); setActiveTab(val); }} className="w-full">
-              <TabsList className="relative grid w-full grid-cols-3 bg-[#1e2d45] border border-indigo-500/20 rounded-xl p-1 h-auto">
+              <TabsList className="leaderboard-tabs relative grid w-full grid-cols-3 p-1 h-auto">
                 {/* Kayan aktif gösterge */}
                 <div
                   ref={pillRef}
                   aria-hidden
-                  className={`absolute top-1 bottom-1 left-1 rounded-lg pointer-events-none bg-gradient-to-r ${
-                    activeTab === "all-time"
-                      ? "from-red-500 to-orange-500"
-                      : activeTab === "monthly"
-                      ? "from-green-500 to-emerald-500"
-                      : "from-blue-500 to-cyan-500"
-                  }`}
+                  className="leaderboard-tab-pill absolute top-1 bottom-1 left-1 pointer-events-none"
                   style={{
                     width: "calc((100% - 0.5rem) / 3)",
                     transform: `translate3d(${TAB_ORDER.indexOf(activeTab) * 100}%,0,0)`,
@@ -812,24 +638,24 @@ const LeaderboardPage = () => {
                 />
                 <TabsTrigger
                   value="all-time"
-                  className="relative z-10 text-sm font-bold py-2 rounded-lg bg-transparent data-[state=active]:bg-transparent data-[state=active]:text-white text-slate-400 transition-colors"
+                  className="leaderboard-tab relative z-10 text-sm font-bold py-2"
                 >
                   <Trophy className="w-3.5 h-3.5 mr-1.5" />
-                  <span style={textStrokeOnly()}>Genel</span>
+                  <span>Genel</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="monthly"
-                  className="relative z-10 text-sm font-bold py-2 rounded-lg bg-transparent data-[state=active]:bg-transparent data-[state=active]:text-white text-slate-400 transition-colors"
+                  className="leaderboard-tab relative z-10 text-sm font-bold py-2"
                 >
                   <CalendarRange className="w-3.5 h-3.5 mr-1.5" />
-                  <span style={textStrokeOnly()}>Aylık</span>
+                  <span>Aylık</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="weekly"
-                  className="relative z-10 text-sm font-bold py-2 rounded-lg bg-transparent data-[state=active]:bg-transparent data-[state=active]:text-white text-slate-400 transition-colors"
+                  className="leaderboard-tab relative z-10 text-sm font-bold py-2"
                 >
                   <Calendar className="w-3.5 h-3.5 mr-1.5" />
-                  <span style={textStrokeOnly()}>Haftalık</span>
+                  <span>Haftalık</span>
                 </TabsTrigger>
               </TabsList>
             </Tabs>
@@ -840,7 +666,7 @@ const LeaderboardPage = () => {
 
       {/* Scrollable Content */}
       <div
-        className="flex-1 overflow-y-auto overflow-x-hidden px-5 py-4 relative z-10"
+        className="leaderboard-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-4 py-4 relative z-10"
         style={{ touchAction: "pan-y" }}
         onTouchStart={(e) => {
           swipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, axis: "none" };
@@ -943,18 +769,7 @@ const LeaderboardPage = () => {
 }}
 
       >
-        {/* Sekmeye göre renkli üst geçiş - lacivert arka planın üstüne bindiriliyor */}
-        <div
-          aria-hidden
-          className={`absolute inset-x-0 top-0 h-56 pointer-events-none z-0 bg-gradient-to-b transition-colors duration-500 ${
-            activeTab === "all-time"
-              ? "from-red-600/35 via-red-500/10 to-transparent"
-              : activeTab === "monthly"
-                ? "from-green-600/35 via-green-500/10 to-transparent"
-                : "from-blue-600/35 via-blue-500/10 to-transparent"
-          }`}
-        />
-        <div ref={dragLayerRef} className="relative z-10" style={{ willChange: "transform, opacity" }}>
+        <div ref={dragLayerRef} className="leaderboard-content relative z-10" style={{ willChange: "transform, opacity" }}>
           {activeTab === "all-time" && renderLeaderboard(allTimeLeaders, false, "season")}
           {activeTab === "weekly" && renderLeaderboard(weeklyLeaders, true, "weekly")}
           {activeTab === "monthly" && renderLeaderboard(monthlyLeaders, true, "monthly")}

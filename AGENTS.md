@@ -34,3 +34,5 @@
 - The Android activity declares `android:windowSoftInputMode="adjustResize"` in AndroidManifest.xml (the `android.windowSoftInputMode` key in capacitor.config.ts is not read by Capacitor); Capacitor already shrinks the WebView for the keyboard, so the window must not also pan.
 
 - Home reuses `MatchBackground` with page-scoped day/night tokens and a crossfading night layer; keep backdrop changes independent of carousel state and geometry so switching themes never resets the selected island.
+
+- Leaderboard visuals use page-scoped `leaderboard-*` tokens and `MatchBackground`; fetch lifetime `profiles.total_score` alongside presence to calculate profile-consistent levels without changing period ranking sources.
