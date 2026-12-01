@@ -3281,6 +3281,21 @@ body:has(.tournament-waiting-page) {
   --match-background-blue-bottom: var(--tournament-background-bottom);
   --match-background-blue-center: var(--tournament-background-center);
 }
+
+/* Özel oda kurma ve bekleme ekranları — sıcak sarı harfli zemin */
+.private-room-page {
+  --private-room-background-top: 42 96% 46%;
+  --private-room-background-middle: 48 100% 58%;
+  --private-room-background-bottom: 37 96% 48%;
+  --private-room-background-center: 53 100% 66%;
+}
+.private-room-page .match-background {
+  --match-background-blue-top: var(--private-room-background-top);
+  --match-background-blue-middle: var(--private-room-background-middle);
+  --match-background-blue-bottom: var(--private-room-background-bottom);
+  --match-background-blue-center: var(--private-room-background-center);
+  --match-background-letter: 32 82% 20%;
+}
 .tournament-header {
   padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px));
 }

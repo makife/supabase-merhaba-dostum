@@ -6,6 +6,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useUser } from "@/contexts/UserContext";
 import { toast as sonnerToast } from "sonner";
 import FriendInviteDialog from "@/components/FriendInviteDialog";
+import MatchBackground from "@/components/MatchBackground";
 import { PressableZone } from "@/components/ui/pressable-zone";
 import odaKurKart from "@/assets/odaKurKart.webp";
 import odayaKatilKart from "@/assets/odayaKatilKart.webp";
@@ -406,7 +407,9 @@ const PrivateRoomCards = ({
 
 
   return (
-    <div className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-md flex items-center justify-center p-3 animate-in fade-in duration-200">
+    <div className="private-room-page fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-3 animate-in fade-in duration-200">
+      <MatchBackground />
+      <div className="relative z-10 flex w-full items-center justify-center">
       {/* Kart genişliğine bağlı (container) yazı ölçekleme: her telefonda konum sabit */}
       <style>{`
         .pr-card { container-type: inline-size; }
@@ -635,6 +638,7 @@ const PrivateRoomCards = ({
 
         </div>
       )}
+      </div>
     </div>
   );
 };
