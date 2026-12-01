@@ -386,12 +386,6 @@ const LeaderboardPage = () => {
   // haftalık çerçeve kare (90px) ama kanatlar muhtemelen kutunun dışına taşıyor. Bu yüzden ikisini
   // ayrı sabit olarak tutup gözle ince ayar yapıyoruz - Lottie'nin gerçek çizim sınırlarını
   // koddan bilemediğimiz için kesin matematiksel eşitlik kurulamıyor.
-  const SEASON_MONTHLY_SM_GAP_PX = 18;
-  const WEEKLY_SM_GAP_PX = 45; // önceki 80 çok geniş, 18 çok dardı - ara değerle başlıyoruz
-  const getPodiumGapPx = (tab: LeaderboardTab): number => {
-    return tab === "weekly" ? WEEKLY_SM_GAP_PX : SEASON_MONTHLY_SM_GAP_PX;
-  };
-
   const [frameData, setFrameData] = useState<Record<LeaderboardTab, { first: any; second: any; third: any }>>({
     season: { first: null, second: null, third: null },
     monthly: { first: null, second: null, third: null },
@@ -429,7 +423,8 @@ const LeaderboardPage = () => {
     const animData = rank === 1 ? tabFrames.first : rank === 2 ? tabFrames.second : tabFrames.third;
     return (
       <div className={`leaderboard-podium-item leaderboard-podium-${rank}`}>
-        <div className="relative" style={{ width: lottieW, height: lottieH }}>
+        <div className={`leaderboard-podium-figure ${tab === "season" ? "" : `leaderboard-podium-figure-${tab}`}`} style={{ height: lottieH }}>
+        <div className="leaderboard-podium-frame" style={{ width: lottieW, height: lottieH }}>
           {/* Lottie animation frame */}
           {animData && (
             <Lottie
@@ -463,7 +458,9 @@ const LeaderboardPage = () => {
             </div>
           </div>
         </div>
-        <div className="leaderboard-podium-caption">
+        </div>
+        <div className="leaderboard-podium-block">
+          <span className="leaderboard-podium-number" aria-label={`${rank}. sıra`}>{rank}</span>
           <h3 className={playerNameClass(leader.user_id)} onClick={(e) => openUserMenu(leader, e)} title={leader.username}>
             {leader.username}{isCurrentUser && <span className="leaderboard-you"> (Sen)</span>}
           </h3>
@@ -501,22 +498,12 @@ const LeaderboardPage = () => {
 
     return (
       <div className="space-y-3">
-        {/* Podium - Top 3 */}
+        {/* Podium - Top 3: 2. solda, 1. ortada en yüksek, 3. sağda */}
         {top3.length > 0 && (
-          <div className="mb-4">
-            {/* 1st place centered */}
-            {first && (
-              <div className="flex justify-center mb-1">
-                {renderPodiumItem(first, 1, "lg", tab)}
-              </div>
-            )}
-            {/* 2nd & 3rd side by side */}
-            {(second || third) && (
-              <div className="flex justify-center" style={{ gap: getPodiumGapPx(tab) }}>
-                {second && renderPodiumItem(second, 2, "sm", tab)}
-                {third && renderPodiumItem(third, 3, "sm", tab)}
-              </div>
-            )}
+          <div className="leaderboard-podium">
+            {second && renderPodiumItem(second, 2, "sm", tab)}
+            {first && renderPodiumItem(first, 1, "lg", tab)}
+            {third && renderPodiumItem(third, 3, "sm", tab)}
           </div>
         )}
 

@@ -114,3 +114,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Tüm listelerde oyuncunun toplam profil puanından hesaplanan seviyesini göster.
 - [x] Seviye hesabı testleri geçti; 360, 393, 430 ve 1280px görünüm, liste kaydırması, yenileme ve üç sekmedeki seviyeler örnek oyuncularla doğrulandı; taşma veya görüntüleme hatası yok.
 - Gerçek hesapla liderlik verisi kontrolü oturum sağlanamadığı için yapılamadı.
+
+## Liderlik podyum basamakları
+- [x] İlk üç oyuncu 3 boyutlu altın/gümüş/bronz basamakların üstünde (2. solda, 1. ortada en yüksek, 3. sağda); isim, seviye ve puan basamağın ön yüzünde.
+- [x] 360, 393 ve 1280px'te üç sekmede örnek oyuncularla kontrol edildi; taşma yok. Gerçek hesapla denenmedi.
