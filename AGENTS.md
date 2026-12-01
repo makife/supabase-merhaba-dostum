@@ -32,3 +32,5 @@
 - Chat screens (global, private list, private chat, blocked) mount under `.chat-page` with `MatchBackground` and take their look from the `chat-*` classes in src/index.css; this keeps every chat view in one green theme without per-component colour utilities.
 
 - The Android activity declares `android:windowSoftInputMode="adjustResize"` in AndroidManifest.xml (the `android.windowSoftInputMode` key in capacitor.config.ts is not read by Capacitor); Capacitor already shrinks the WebView for the keyboard, so the window must not also pan.
+
+- Home reuses `MatchBackground` with page-scoped day/night tokens and a crossfading night layer; keep backdrop changes independent of carousel state and geometry so switching themes never resets the selected island.

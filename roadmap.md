@@ -103,3 +103,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Sohbet sayfası görünümü
 - [x] Yeşil harfli arka plan, yeni yazı tipi ve açık kartlar (genel sohbet, özel sohbet listesi, özel sohbet, engellenenler)
 - [x] Android'de klavye açılırken ekranın yukarı kayması için pencere ayarı (cihazda denenmedi)
+
+## Ana sayfa gündüz ve gece arka planı
+- [x] Gündüz harfli mavi, gece harfli mor arka plan; okunaklı profil yazıları ve yumuşak geçiş.
+- [x] Karoselin sırası, görselleri, kaydırması ve hareketini değiştirme.
+- [x] Gerçek arka plan, mod seçimi ve karosel parçaları 360×640, 393×665 ve 1280×1800 ekranlarda kontrol edildi; mod geçişinde seçili ada ve harf deseni korunuyor, görüntüleme hatası yok. Hesap oturumu sağlanamadığı için tam ana sayfa hesapla denenmedi.

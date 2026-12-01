@@ -2738,6 +2738,75 @@ html.is-android-native .android-prize-hit-zone {
 .match-background-1 { --match-background-blue-center: 193 100% 49%; }
 .match-background-2 { --match-background-blue-top: 213 95% 32%; --match-background-blue-center: 188 100% 48%; }
 
+/* Home owns its palette only; the island carousel geometry and assets stay untouched. */
+.home-page {
+  --home-day-top: 214 90% 46%;
+  --home-day-middle: 202 95% 65%;
+  --home-day-bottom: 196 90% 75%;
+  --home-day-center: 190 90% 67%;
+  --home-night-top: 270 64% 15%;
+  --home-night-middle: 269 61% 27%;
+  --home-night-bottom: 277 52% 35%;
+  --home-night-center: 282 55% 38%;
+  --home-ink: 223 65% 15%;
+  --home-muted: 223 48% 26%;
+  --home-score: 345 78% 31%;
+  --home-control: 205 75% 94%;
+  --home-control-edge: 213 45% 54%;
+  --home-shadow: 222 60% 14%;
+  --background: 204 83% 94%;
+  --foreground: var(--home-ink);
+  --primary: 215 85% 35%;
+  --muted-foreground: 216 50% 32%;
+  color: hsl(var(--home-ink));
+  background: hsl(var(--app-shell));
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+}
+.home-page-night {
+  --home-ink: 210 65% 96%;
+  --home-muted: 260 45% 83%;
+  --home-score: 43 95% 73%;
+  --home-control: 266 34% 28%;
+  --home-control-edge: 264 43% 63%;
+  --background: 268 44% 19%;
+  --primary: 44 94% 69%;
+  --muted-foreground: 260 45% 80%;
+}
+.home-page > .match-background {
+  --match-background-blue-top: var(--home-day-top);
+  --match-background-blue-middle: var(--home-day-middle);
+  --match-background-blue-bottom: var(--home-day-bottom);
+  --match-background-blue-center: var(--home-day-center);
+}
+.home-page > .match-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent, hsl(var(--home-night-center) / 0.5) 50%, transparent),
+    linear-gradient(180deg, hsl(var(--home-night-top)), hsl(var(--home-night-middle)) 25%, hsl(var(--home-night-bottom)));
+  opacity: 0;
+  transition: opacity 650ms ease;
+}
+.home-page-night > .match-background::after { opacity: 1; }
+.home-profile-name { color: hsl(var(--home-ink)); }
+.home-profile-muted { color: hsl(var(--home-muted)); }
+.home-profile-score { color: hsl(var(--home-score)); }
+.home-profile-name,
+.home-profile-muted,
+.home-profile-score { transition: color 650ms ease; }
+.home-mode-toggle {
+  background: hsl(var(--home-control));
+  border: 1px solid hsl(var(--home-control-edge));
+  box-shadow: 0 2px 4px hsl(var(--home-shadow) / 0.25);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-page > .match-background::after,
+  .home-profile-name,
+  .home-profile-muted,
+  .home-profile-score { transition: none; }
+}
+
 .match-background-letters {
   position: absolute;
   inset: 0;

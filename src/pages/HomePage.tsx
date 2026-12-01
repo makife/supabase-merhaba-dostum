@@ -16,14 +16,13 @@ import { useMatchmaking } from "@/contexts/NewMatchmakingContext";
 import { AvatarViewDialog } from "@/components/AvatarViewDialog";
 import GameModeSelector from "@/components/GameModeSelector";
 import { RadioPicker } from "@/components/RadioPicker";
-import HomeClouds from "@/components/home/HomeClouds";
+import MatchBackground from "@/components/MatchBackground";
 import oynandiIcon from "@/assets/oynandi.svg";
 import { setGameHubPath } from "@/utils/challengeBackPath";
 import HomeMapPoint from "@/components/home/HomeMapPoint";
 import levelBarImg from "@/assets/levelBar.webp";
 import murekkepAnim from "@/assets/murekkep.json";
 import HomeIslandCarousel from "@/components/home/HomeIslandCarousel";
-import HomeStars from "@/components/home/HomeStars";
 import { useNightMode, setNightOverride } from "@/hooks/useNightMode";
 import { useUserRole } from "@/hooks/useUserRole";
 
@@ -918,40 +917,15 @@ const HomePage = () => {
       <div
         ref={swipeRef}
         {...swipeHandlers}
-        className="home-viewport fixed inset-0 flex flex-col text-slate-100 font-sans selection:bg-indigo-500/30 overflow-hidden"
-        style={{
-          backgroundColor: "hsl(var(--app-shell))",
-          backgroundImage: isNight
-            ? "url('/alttaban/kompleyesilarkaplangece.jpg')"
-            : "url('/alttaban/kompleyesilarkaplan.jpg')",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          backgroundRepeat: "no-repeat",
-        }}
+        className={`home-viewport home-page ${isNight ? "home-page-night" : "home-page-day"} fixed inset-0 flex flex-col overflow-hidden`}
       >
+        <MatchBackground />
         <style>{`
           @keyframes homeIslandFloat {
             0%, 100% { transform: translate3d(0, -8px, 0); }
             50%      { transform: translate3d(0, 10px, 0); }
           }
         `}</style>
-
-        {/* Light Effects */}
-        <div
-          className={`absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] ${levelBgColors.gradient} via-transparent to-transparent pointer-events-none opacity-30`}
-        />
-
-        {/* Gece: parlayıp sönen yıldızlar */}
-        {isNight && (
-          <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-            <HomeStars />
-          </div>
-        )}
-
-        {/* Bulutlar - arka katman */}
-        <div className="absolute inset-0 z-0 pointer-events-none">
-          <HomeClouds layer="back" />
-        </div>
 
         {/* --------------------------------------------------------
         ÜST ALAN — harita katmanının üzerinde yüzer (sabit header yok)
@@ -1007,12 +981,12 @@ const HomePage = () => {
               </div>
 
               <div className="min-w-0">
-                <h2 className="text-base font-bold leading-tight text-white drop-shadow-md truncate">
+                <h2 className="home-profile-name text-base font-bold leading-tight truncate">
                   {profile?.username || "Misafir"}
                 </h2>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs font-bold text-white">Seviye {level}</span>
-                  <span className={`text-[9px] font-mono ${vipType ? "text-white/80" : "text-slate-400"}`}>
+                  <span className="home-profile-name text-xs font-bold">Seviye {level}</span>
+                  <span className="home-profile-muted text-[9px] font-mono">
                     {levelData.experience}/{levelData.nextLevelExp}
                   </span>
                 </div>
@@ -1036,8 +1010,8 @@ const HomePage = () => {
 
                 </div>
                 <div className="flex items-center gap-1.5 mt-1.5">
-                  <span className={`text-[9px] uppercase tracking-[0.1em] ${vipType ? "text-white/80" : "text-slate-400"}`}>Puan</span>
-                  <span className={`text-xs font-mono font-bold ${vipType ? "text-white" : "text-red-500"}`}>
+                  <span className="home-profile-muted text-[9px] uppercase">Puan</span>
+                  <span className="home-profile-score text-xs font-mono font-bold">
                     {(profile?.total_score || 0).toLocaleString()}
                   </span>
                 </div>
@@ -1101,7 +1075,7 @@ const HomePage = () => {
                     setNightOverride(isNight ? "day" : "night");
                   }}
 
-                  className="w-7 h-7 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 flex items-center justify-center text-[12px] shadow-md active:scale-95 transition-transform"
+                  className="home-mode-toggle w-7 h-7 rounded-full flex items-center justify-center text-[12px] active:scale-95 transition-transform"
                   aria-label="Gece modu testi"
                 >
                   {isNight ? "🌙" : "☀️"}
@@ -1274,11 +1248,6 @@ const HomePage = () => {
             />
           </div>
 
-        </div>
-
-        {/* Bulutlar - ön katman */}
-        <div className="absolute inset-0 z-[35] pointer-events-none">
-          <HomeClouds layer="front" />
         </div>
 
         {/* ALT MENÜ BAR — harita katmanının üzerinde yüzer */}
