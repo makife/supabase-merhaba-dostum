@@ -4049,7 +4049,8 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .leaderboard-page .leaderboard-tab { color: hsl(var(--lb-edge) / .8); background: transparent; box-shadow: none; border-radius: 5px; }
 .leaderboard-page .leaderboard-tab[data-state=active] { color: hsl(var(--lb-ink)); background: transparent; box-shadow: none; }
 .leaderboard-row { display: flex; align-items: center; gap: 10px; padding: 11px 10px; border-radius: 8px; border: 2px solid hsl(var(--lb-edge) / .8); background: linear-gradient(180deg, hsl(var(--lb-surface)), hsl(var(--lb-surface-deep))); box-shadow: 0 4px 0 hsl(var(--lb-shadow) / .55), 0 6px 10px hsl(var(--lb-shadow) / .15); }
-.leaderboard-row-own { border-color: hsl(var(--lb-gold)); }
+.leaderboard-row-own { border-color: hsl(var(--lb-gold-deep)); background: linear-gradient(180deg, hsl(var(--lb-gold-top)), hsl(var(--lb-gold))); box-shadow: 0 4px 0 hsl(var(--lb-gold-deep)), 0 6px 12px hsl(var(--lb-shadow) / .3); }
+.leaderboard-row-own .leaderboard-level, .leaderboard-row-own .leaderboard-row-stats, .leaderboard-row-own .leaderboard-muted { color: hsl(var(--lb-ink) / .8); }
 .leaderboard-rank { display: flex; flex-shrink: 0; justify-content: center; align-items: center; width: 28px; height: 32px; font-size: .9rem; font-weight: 700; color: hsl(var(--lb-ink)); }
 .leaderboard-avatar { background: hsl(var(--lb-edge)); }
 .leaderboard-list-avatar { width: 42px; height: 42px; border: 2px solid hsl(var(--lb-shadow) / .35); }
