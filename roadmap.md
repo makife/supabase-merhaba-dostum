@@ -130,3 +130,6 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 ## Kelime Puzzle görünümü
 - [x] Lacivert harfli arka plan, metalik Geri, büyük başlık, açık kartlar, sade açıklamalar, 3 boyutlu harf kutuları; roket ve diğer emoji ikonları kaldırıldı.
+
+## Harf Koşusu görünümü
+- [x] Puzzle ile aynı lacivert harfli arka plan; pencere, yazılar ve düğmeler aynı temada; karakter seçimi tek sırada, kaydırma gerekmiyor.

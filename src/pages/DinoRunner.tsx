@@ -3,7 +3,8 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { playChallengeWinSound } from "@/utils/challengeWinSound";
-import { ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft, Trophy, X } from "lucide-react";
+import MatchBackground from "@/components/MatchBackground";
 import Lottie from "lottie-react";
 import { useDailyChallenge } from "@/hooks/useDailyChallenge";
 import { useGameMute } from "@/hooks/useGameMute";
@@ -1092,13 +1093,14 @@ const DinoRunner = () => {
   const shownScore = gameState === "gameOver" ? score : liveScore;
 
   return (
-    <div className="page-wrapper">
+    <div className="kpuzzle-page page-wrapper">
+      <MatchBackground />
       <div className="game-container">
         {/* ÜST BAR */}
         <div className="top-bar">
-          <button onClick={() => { playButtonSound("buttonClick"); navigate(); }} className="icon-btn">
-            <ArrowLeft size={24} />
-            <span className="btn-text">GERİ</span>
+          <button onClick={() => { playButtonSound("buttonClick"); navigate(); }} className="match-chip runner-back" aria-label="Geri">
+            <ArrowLeft size={18} />
+            <span className="btn-text">Geri</span>
           </button>
 
           <div className="score-board">
@@ -1117,9 +1119,9 @@ const DinoRunner = () => {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <GameMuteButton gameId="reaktor" size={40} />
-            <button onClick={() => { playButtonSound("buttonClick"); setShowLeaderboard(true); }} className="icon-btn" title="Sıralamalar">
-              <Trophy size={24} />
+            <GameMuteButton gameId="reaktor" size={40} className="match-chip match-chip-icon" />
+            <button onClick={() => { playButtonSound("buttonClick"); setShowLeaderboard(true); }} className="match-chip match-chip-icon runner-icon-chip" aria-label="Sıralama">
+              <Trophy size={20} />
             </button>
           </div>
         </div>
@@ -1255,7 +1257,7 @@ const DinoRunner = () => {
             )}
           </div>
 
-          {(gameState === "waiting" || gameState === "gameOver") && (
+          {(gameState === "waiting" || gameState === "gameOver") && !showCharacterPicker && (
             <div className="overlay">
               <div className="card">
                 {gameState === "waiting" && reaktorAnim && (
@@ -1263,35 +1265,28 @@ const DinoRunner = () => {
                     <Lottie animationData={reaktorAnim} loop autoplay style={{ width: "100%", height: "100%" }} />
                   </div>
                 )}
-                <h2>{gameState === "waiting" ? "HARF KOŞUSU" : "SİSTEM ÇÖKTÜ!"}</h2>
+                <h2>{gameState === "waiting" ? "Harf Koşusu" : "Oyun Bitti"}</h2>
                 {gameState === "gameOver" ? (
                   <div>
                     <p>Mesafe Puanı: {Math.floor(scoreRef.current / 5)}</p>
                     {completedWords.length > 0 && (
                       <p>Kelime Bonusu: +{wordBonusRef.current}</p>
                     )}
-                    <p style={{fontSize: '20px', fontWeight: 'bold', color: '#FFD700', marginTop: '8px'}}>Toplam: {score}</p>
+                    <p className="kpuzzle-score">Toplam: {score}</p>
                     {todayScore !== null && (
-                      <p style={{fontSize: '12px', color: '#aaa', marginTop: '4px'}}>Bugünkü en iyi: {todayScore}</p>
+                      <p className="kpuzzle-card-text">Bugünkü en iyi: {todayScore}</p>
                     )}
                   </div>
                 ) : hasPlayedToday ? (
                   <div>
-                    <p style={{color: '#aaa', marginBottom: '8px'}}>Bugünkü challenge tamamlandı! ✅</p>
-                    <p style={{fontSize: '20px', fontWeight: 'bold', color: '#FFD700'}}>Puanın: {todayScore}</p>
-                    <p style={{fontSize: '12px', color: '#888', marginTop: '8px'}}>Yarın tekrar dene 🎯</p>
-                    <div style={{marginTop: '10px', background: 'rgba(255,165,0,0.15)', border: '1px solid rgba(255,165,0,0.3)', borderRadius: '8px', padding: '8px 12px'}}>
-                      <p style={{fontSize: '12px', color: '#FFD700', fontWeight: 'bold'}}>🏆 1. Lik Ödülü</p>
-                      <p style={{fontSize: '14px', color: '#fff', marginTop: '4px'}}>📄 3 Oyun Sayfası</p>
-                    </div>
+                    <p>Bugün oynadın, yarın yine gel.</p>
+                    <p className="kpuzzle-score">Puanın: {todayScore}</p>
+                    <div className="kpuzzle-prize"><span>1.lik ödülü</span><strong>3 Oyun Sayfası</strong></div>
                   </div>
                 ) : (
                   <div>
                     <p>Harfleri topla, engellerden kaç!</p>
-                    <div style={{marginTop: '10px', background: 'rgba(255,165,0,0.15)', border: '1px solid rgba(255,165,0,0.3)', borderRadius: '8px', padding: '8px 12px'}}>
-                      <p style={{fontSize: '12px', color: '#FFD700', fontWeight: 'bold'}}>🏆 1. Lik Ödülü</p>
-                      <p style={{fontSize: '14px', color: '#fff', marginTop: '4px'}}>📄 3 Oyun Sayfası</p>
-                    </div>
+                    <div className="kpuzzle-prize"><span>1.lik ödülü</span><strong>3 Oyun Sayfası</strong></div>
                   </div>
                 )}
                 {!hasPlayedToday && (
@@ -1308,8 +1303,8 @@ const DinoRunner = () => {
                     }}
                   >
                     {gameState === "waiting"
-                      ? (selectedCharacter ? "BAŞLA" : "GİRİŞ")
-                      : "TEKRAR DENE"}
+                      ? (selectedCharacter ? "Başla" : "Giriş")
+                      : "Tekrar Dene"}
                   </button>
                 )}
               </div>
@@ -1319,8 +1314,7 @@ const DinoRunner = () => {
           {showCharacterPicker && (
             <div className="overlay" onClick={(e) => e.stopPropagation()}>
               <div className="card character-picker-card">
-                <h2 style={{ marginBottom: 6 }}>KARAKTER SEÇ</h2>
-                <p style={{ fontSize: 12, color: "#aaa", marginBottom: 8 }}>Bir karakter seç ve BAŞLA'ya bas</p>
+                <h2>Karakter Seç</h2>
                 <div className="character-grid">
                   {(Object.keys(CHARACTERS) as CharacterId[]).map((id) => {
                     const isSel = selectedCharacter === id;
@@ -1331,18 +1325,7 @@ const DinoRunner = () => {
                           e.stopPropagation();
                           setSelectedCharacter(id);
                         }}
-                        style={{
-                          background: isSel ? "rgba(0,234,255,0.15)" : "rgba(255,255,255,0.05)",
-                          border: isSel ? "2px solid #00eaff" : "2px solid rgba(255,255,255,0.1)",
-                          borderRadius: 12,
-                          padding: 8,
-                          cursor: "pointer",
-                          display: "flex",
-                          flexDirection: "column",
-                          alignItems: "center",
-                          gap: 6,
-                          color: "#fff",
-                        }}
+                        className={`runner-char ${isSel ? "runner-char-selected" : ""}`}
                       >
                         <img
                           src={CHARACTERS[id].previewSrc}
@@ -1350,16 +1333,15 @@ const DinoRunner = () => {
                           draggable={false}
                           loading="eager"
                           decoding="async"
-                          style={{ width: 58, height: 58, objectFit: "contain" }}
+                          className="runner-char-img"
                         />
-                        <span style={{ fontSize: 13, fontWeight: "bold" }}>{CHARACTERS[id].label}</span>
+                        <span>{CHARACTERS[id].label}</span>
                       </button>
                     );
                   })}
                 </div>
                 <button
                   className="start-btn"
-                  style={{ marginTop: 8, opacity: selectedCharacter ? 1 : 0.5 }}
                   disabled={!selectedCharacter}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1371,7 +1353,7 @@ const DinoRunner = () => {
                     }
                   }}
                 >
-                  BAŞLA
+                  Başla
                 </button>
               </div>
             </div>
@@ -1380,11 +1362,8 @@ const DinoRunner = () => {
           {gameState === "levelStart" && (
             <div className="overlay">
               <div className="card">
-                <h2>{pendingLevelRef.current}. LEVEL AÇILDI!</h2>
-                <p>Portaldan geçtin, yeni bölge seni bekliyor.</p>
-                <div style={{marginTop: '10px', background: 'rgba(0,234,255,0.12)', border: '1px solid rgba(0,234,255,0.35)', borderRadius: '8px', padding: '8px 12px'}}>
-                  <p style={{fontSize: '12px', color: '#00eaff', fontWeight: 'bold'}}>Mevcut Puanın: {Math.floor(scoreRef.current) + wordBonusRef.current}</p>
-                </div>
+                <h2>{pendingLevelRef.current}. Seviye</h2>
+                <div className="kpuzzle-prize"><span>Puanın</span><strong>{Math.floor(scoreRef.current) + wordBonusRef.current}</strong></div>
                 <button
                   className="start-btn"
                   onClick={(e) => {
@@ -1392,7 +1371,7 @@ const DinoRunner = () => {
                     startLevel(pendingLevelRef.current);
                   }}
                 >
-                  BAŞLA
+                  Başla
                 </button>
               </div>
             </div>
@@ -1402,35 +1381,33 @@ const DinoRunner = () => {
         {/* MOBİL KONTROLLER */}
         <div className="mobile-controls">
           <button className="control-btn" data-no-sfx onPointerDown={(e) => handleJump(e)}>
-            ZIPLA ↰
+            Zıpla
           </button>
           <button className="control-btn" data-no-sfx onPointerDown={(e) => handleJump(e)}>
-            ZIPLA ↱
+            Zıpla
           </button>
         </div>
       </div>
 
       {/* LEADERBOARD MODAL */}
       {showLeaderboard && (
-        <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.85)',zIndex:100,display:'flex',alignItems:'center',justifyContent:'center',padding:'20px'}} onClick={() => setShowLeaderboard(false)}>
-          <div style={{background:'#1a1a2e',borderRadius:'20px',padding:'24px',maxWidth:'400px',width:'100%',maxHeight:'80vh',overflow:'auto',border:'1px solid rgba(255,255,255,0.1)'}} onClick={e => e.stopPropagation()}>
-            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'16px'}}>
-              <h3 style={{color:'white',fontSize:'18px',fontWeight:'bold'}}>🏆 Günlük Sıralama</h3>
-              <button onClick={() => { playButtonSound("buttonClick"); setShowLeaderboard(false); }} style={{background:'rgba(255,255,255,0.1)',border:'none',color:'white',borderRadius:'8px',padding:'6px 12px',cursor:'pointer'}}>✕</button>
+        <div className="runner-rank-overlay" onClick={() => setShowLeaderboard(false)}>
+          <div className="runner-rank-panel" onClick={e => e.stopPropagation()}>
+            <div className="runner-rank-head">
+              <h3>Günlük Sıralama</h3>
+              <button onClick={() => { playButtonSound("buttonClick"); setShowLeaderboard(false); }} className="match-chip match-chip-icon runner-icon-chip" aria-label="Kapat"><X size={18} /></button>
             </div>
             {leaderboard.length === 0 ? (
-              <p style={{color:'#888',textAlign:'center',padding:'20px'}}>Henüz kimse oynamamış</p>
+              <p className="runner-rank-empty">Henüz kimse oynamamış</p>
             ) : (
               leaderboard.map((entry, i) => (
-                <div key={entry.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'10px',borderRadius:'12px',background: i === 0 ? 'rgba(255,215,0,0.1)' : 'rgba(255,255,255,0.05)',marginBottom:'8px',border: i === 0 ? '1px solid rgba(255,215,0,0.3)' : '1px solid transparent'}}>
-                  <span style={{width:'24px',textAlign:'center',fontWeight:'bold',color: i === 0 ? '#FFD700' : i === 1 ? '#C0C0C0' : i === 2 ? '#CD7F32' : '#888',fontSize:'14px'}}>{i + 1}</span>
-                  <div style={{width:'32px',height:'32px',borderRadius:'50%',background:'rgba(255,255,255,0.1)',display:'flex',alignItems:'center',justifyContent:'center',overflow:'hidden'}}>
-                    {entry.avatar_url ? <img src={entry.avatar_url} style={{width:'100%',height:'100%',objectFit:'cover'}} /> : <span style={{fontSize:'14px'}}>👤</span>}
+                <div key={entry.id} className={`runner-rank-row ${i === 0 ? "runner-rank-row-first" : ""}`}>
+                  <span className="runner-rank-pos">{i + 1}</span>
+                  <div className="runner-rank-avatar">
+                    {entry.avatar_url ? <img src={entry.avatar_url} alt="" /> : <span>{(entry.username || "?")[0]}</span>}
                   </div>
-                  <div style={{flex:1}}>
-                    <span style={{color:'white',fontSize:'13px',fontWeight:'600'}}>{entry.username}</span>
-                  </div>
-                  <span style={{color:'#FFD700',fontWeight:'bold',fontSize:'14px'}}>{entry.score}</span>
+                  <span className="runner-rank-name">{entry.username}</span>
+                  <span className="runner-rank-score">{entry.score}</span>
                 </div>
               ))
             )}
@@ -1441,22 +1418,24 @@ const DinoRunner = () => {
       <style>{`
         /* Sayfa Geneli */
         .page-wrapper {
+            position: relative;
             min-height: 100vh;
             width: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #141E30 0%, #243B55 100%);
-            padding: 20px;
+            overflow: hidden;
+            padding: 12px;
             box-sizing: border-box;
         }
 
         .game-container {
             width: 100%;
             max-width: 600px;
-            font-family: 'Segoe UI', sans-serif; user-select: none;
-            position: relative;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            user-select: none;
+            position: relative; z-index: 10;
+            border: 2px solid hsl(var(--pz-title) / .35);
+            box-shadow: 0 5px 0 hsl(var(--pz-shadow) / .7), 0 12px 24px hsl(var(--pz-shadow) / .45);
             border-radius: 12px;
             overflow: hidden;
         }
@@ -1464,72 +1443,58 @@ const DinoRunner = () => {
         .top-bar {
             display: flex;
             justify-content: space-between; align-items: center;
-            padding: 12px 20px;
-            color: #fff;
-            background: rgba(0, 0, 0, 0.6);
-            backdrop-filter: blur(8px);
-            border-bottom: 1px solid rgba(255,255,255,0.1);
+            gap: 8px;
+            padding: 10px;
+            color: hsl(var(--pz-title));
+            background: linear-gradient(180deg, hsl(var(--pz-bg-middle)), hsl(var(--pz-tray)));
+            border-bottom: 2px solid hsl(var(--pz-shadow));
             position: relative; z-index: 20;
         }
         
-        .icon-btn {
-            background: rgba(255,255,255,0.1);
-            border: 1px solid rgba(255,255,255,0.2); 
-            color: white; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            padding: 8px; border-radius: 8px; gap: 6px;
-            transition: all 0.2s; min-width: 44px;
-        }
-        .icon-btn:hover { background: rgba(255,255,255,0.2); }
-        .icon-btn:active { transform: scale(0.95); }
-        .btn-text { font-weight: bold; font-size: 14px; display: none; }
+        .runner-back { display: inline-flex; align-items: center; gap: 6px; }
+        .runner-icon-chip { display: inline-flex; align-items: center; justify-content: center; }
+        @media(max-width: 399px) { button.match-chip.runner-back { width: 40px; padding: 0; justify-content: center; } }
+        .btn-text { display: none; }
         @media(min-width: 400px) { .btn-text { display: inline; } }
 
-        .score-board { display: flex; gap: 15px; }
+        .score-board { display: flex; gap: 12px; }
         .score-item { display: flex; flex-direction: column; align-items: center; }
-        .score-item .label { font-size: 9px; color: #aaa; font-weight: bold; letter-spacing: 1px; }
-        .score-item .value { font-size: 16px; font-weight: bold; font-family: monospace; color: #FFD700; }
+        .score-item .label { font-size: 9px; color: hsl(var(--pz-title) / .75); font-weight: 700; }
+        .score-item .value { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; color: hsl(var(--pz-accent)); }
 
         .game-stage {
             position: relative;
             width: 100%; height: 350px;
             background: transparent;
             overflow: hidden; cursor: pointer;
-            border: 2px solid rgba(255,255,255,0.1);
-            border-top: none;
-            border-bottom: none;
+            border: none;
         }
 
         .mobile-controls {
             display: flex;
-            background: #111;
-            padding: 15px;
-            gap: 15px;
-            border-top: 1px solid rgba(255,255,255,0.1);
+            background: linear-gradient(180deg, hsl(var(--pz-tray)), hsl(var(--pz-shadow)));
+            padding: 12px 12px 16px;
+            gap: 12px;
+            border-top: 2px solid hsl(var(--pz-shadow));
         }
         
         .control-btn {
             flex: 1;
-            background: linear-gradient(180deg, #333 0%, #111 100%);
-            color: #fff;
-            border: 1px solid #444;
-            padding: 20px;
-            border-radius: 10px;
+            color: hsl(var(--pz-ink));
+            border: 2px solid hsl(var(--pz-accent-edge));
+            background: linear-gradient(180deg, hsl(var(--pz-accent)), hsl(var(--pz-accent-deep)));
+            padding: 16px;
+            border-radius: 8px;
             font-size: 18px;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            font-weight: 700;
             cursor: pointer;
-            box-shadow: 0 4px 0 #000;
-            transition: all 0.1s;
+            box-shadow: 0 4px 0 hsl(var(--pz-accent-edge));
+            transition: transform 0.1s, box-shadow 0.1s;
             touch-action: manipulation;
         }
-        
         .control-btn:active {
             transform: translateY(4px);
-            box-shadow: 0 0 0 #000;
-            background: linear-gradient(180deg, #222 0%, #000 100%);
-            border-color: #666;
+            box-shadow: 0 0 0 hsl(var(--pz-accent-edge));
         }
 
         .reactor {
@@ -1733,47 +1698,67 @@ const DinoRunner = () => {
 
         .overlay {
             position: absolute;
-            inset: 0; background: rgba(0,0,0,0.8);
-            display: flex; align-items: center; justify-content: center; z-index: 50; backdrop-filter: blur(5px);
+            inset: 0; background: hsl(var(--pz-shadow) / .72);
+            display: flex; align-items: center; justify-content: center; z-index: 50;
         }
         .card {
-            background: #222;
-            color: #fff; padding: 30px; border-radius: 20px;
-            text-align: center; border: 1px solid #444; box-shadow: 0 0 50px rgba(0,0,0,0.6);
-            max-width: calc(100% - 32px);
-            max-height: calc(100% - 32px);
-            overflow: auto;
-            box-sizing: border-box;
-        }
-        .character-picker-card {
-            width: min(420px, calc(100% - 18px));
-            max-height: calc(100% - 18px);
-            padding: 14px;
+            width: min(320px, calc(100% - 24px));
+            padding: 16px 14px; border-radius: 8px;
+            text-align: center; color: hsl(var(--pz-ink));
+            border: 2px solid hsl(var(--pz-edge) / .85);
+            background: linear-gradient(180deg, hsl(var(--pz-surface)), hsl(var(--pz-surface-deep)));
+            box-shadow: 0 4px 0 hsl(var(--pz-shadow) / .6), 0 8px 16px hsl(var(--pz-shadow) / .35);
+            max-height: calc(100% - 16px);
             overflow: hidden;
             box-sizing: border-box;
         }
-        .character-picker-card h2 {
-            font-size: 20px;
-            line-height: 1.1;
-        }
+        .card h2 { font-size: 1.35rem; line-height: 1.2; font-weight: 700; color: hsl(var(--pz-ink)); margin-bottom: 4px; }
+        .card p { font-size: .85rem; font-weight: 700; line-height: 1.4; color: hsl(var(--pz-muted)); }
+        .card p.kpuzzle-score { font-size: 1.15rem; color: hsl(var(--pz-accent-edge)); }
+        .character-picker-card { width: min(420px, calc(100% - 16px)); padding: 12px 10px; }
         .character-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             gap: 6px;
+            margin-top: 8px;
         }
+        .runner-char {
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            min-width: 0; padding: 8px 2px 6px; border-radius: 8px; cursor: pointer;
+            font-size: 12px; font-weight: 700; color: hsl(var(--pz-ink));
+            border: 2px solid hsl(var(--pz-surface-deep));
+            background: hsl(var(--pz-edge));
+            box-shadow: 0 3px 0 hsl(var(--pz-muted) / .45);
+        }
+        .runner-char-selected {
+            border-color: hsl(var(--pz-accent-deep));
+            background: hsl(var(--pz-accent) / .35);
+            box-shadow: 0 3px 0 hsl(var(--pz-accent-edge));
+        }
+        .runner-char-img { width: 100%; max-width: 64px; height: 64px; object-fit: contain; }
         .start-btn {
-            background: linear-gradient(45deg, #FFD700, #FF8C00);
-            border: none; padding: 12px 30px; color: #000; font-weight: 900;
-            font-size: 18px; border-radius: 30px; margin-top: 15px; cursor: pointer;
-            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4); transition: transform 0.1s;
+            width: 100%; min-height: 46px; margin-top: 12px; padding: 0 20px;
+            border-radius: 8px; font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            color: hsl(var(--pz-ink)); border: 2px solid hsl(var(--pz-accent-edge));
+            background: linear-gradient(180deg, hsl(var(--pz-accent)), hsl(var(--pz-accent-deep)));
+            box-shadow: 0 4px 0 hsl(var(--pz-accent-edge));
+            transition: transform 0.1s, box-shadow 0.1s;
         }
-        .character-picker-card .start-btn {
-            width: 100%;
-            min-height: 40px;
-            padding: 9px 20px;
-            font-size: 16px;
-        }
-        .start-btn:active { transform: scale(0.95); }
+        .start-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 hsl(var(--pz-accent-edge)); }
+        .start-btn:disabled { opacity: .5; }
+
+        .runner-rank-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 20px; background: hsl(var(--pz-shadow) / .8); }
+        .runner-rank-panel { width: 100%; max-width: 400px; max-height: 80vh; overflow: auto; padding: 14px 12px; border-radius: 12px; border: 2px solid hsl(var(--pz-edge) / .85); background: linear-gradient(180deg, hsl(var(--pz-surface)), hsl(var(--pz-surface-deep))); box-shadow: 0 5px 0 hsl(var(--pz-shadow) / .7); }
+        .runner-rank-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .runner-rank-head h3 { font-size: 1.2rem; font-weight: 700; color: hsl(var(--pz-ink)); }
+        .runner-rank-empty { padding: 20px; text-align: center; font-size: .85rem; font-weight: 700; color: hsl(var(--pz-muted)); }
+        .runner-rank-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-bottom: 6px; border-radius: 8px; background: hsl(var(--pz-edge) / .8); border: 2px solid transparent; }
+        .runner-rank-row-first { border-color: hsl(var(--pz-accent-deep)); background: hsl(var(--pz-accent) / .3); }
+        .runner-rank-pos { width: 22px; text-align: center; font-size: .9rem; font-weight: 700; color: hsl(var(--pz-muted)); }
+        .runner-rank-avatar { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 32px; height: 32px; overflow: hidden; border-radius: 9999px; font-size: .85rem; font-weight: 700; color: hsl(var(--pz-title)); background: hsl(var(--pz-bg-middle)); }
+        .runner-rank-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .runner-rank-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 700; color: hsl(var(--pz-ink)); }
+        .runner-rank-score { font-size: .95rem; font-weight: 700; color: hsl(var(--pz-accent-edge)); }
       `}</style>
       {ExitConfirmDialog}
     </div>
