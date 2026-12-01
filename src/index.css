@@ -3284,8 +3284,7 @@ body:has(.tournament-waiting-page) {
 .tournament-header {
   padding-top: max(24px, calc(env(safe-area-inset-top, 0px) + 12px));
 }
-.tournament-title,
-.tournament-create-label {
+.tournament-title {
   font-family: "Match Letters", "Comfortaa", sans-serif;
   font-weight: 700;
   line-height: 1.2;
@@ -3308,7 +3307,7 @@ body:has(.tournament-waiting-page) {
 .tournament-subtitle { color: hsl(var(--tournament-muted)); }
 .tournament-content { width: 100%; max-width: 640px; margin-inline: auto; }
 .tournament-create-section { padding-block: 4px 24px; border-bottom: 1px solid hsl(var(--tournament-edge) / 0.35); }
-.tournament-cup { display: block; width: 44px; height: 44px; }
+.tournament-cup { display: block; width: 62px; height: 62px; }
 .tournament-cup > div { width: 100%; height: 100%; }
 .tournament-list-heading { min-height: 28px; }
 .tournament-list-count {
@@ -3326,11 +3325,14 @@ button.tournament-create-action, button.tournament-create-action:hover {
   box-shadow: inset 0 1px 0 hsl(var(--tournament-title-top) / 0.6), 0 3px 0 hsl(var(--tournament-title-outline)), 0 6px 12px hsl(var(--tournament-shadow) / 0.2);
 }
 .tournament-create-label {
-  font-size: 1rem;
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: center;
   text-shadow: none;
-  line-height: 1.5;
-  -webkit-text-stroke-width: 0.6px;
-  filter: drop-shadow(0 2px 0 hsl(var(--tournament-title-outline)));
+  color: hsl(var(--tournament-title-outline));
 }
 .tournament-page .tournament-open-card {
   color: hsl(var(--tournament-card-text));
@@ -3406,6 +3408,148 @@ button.tournament-mode[aria-pressed="true"], button.tournament-avatar-choice[ari
   box-shadow: inset 0 1px 0 hsl(var(--tournament-surface-edge) / 0.7), 0 2px 0 hsl(var(--tournament-title-outline));
 }
 .tournament-avatar-check { color: hsl(var(--tournament-action-text)); }
+
+/* Turnuva bekleme ve eşleşme tablosu sayfaları */
+.tournament-layer { position: relative; z-index: 10; }
+.tournament-subpage-title {
+  font-size: 1.6rem;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 6px 6px;
+}
+.tournament-loading-text {
+  color: hsl(var(--tournament-heading));
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  font-weight: 700;
+  text-shadow: 0 2px 0 hsl(var(--tournament-shadow) / 0.6);
+}
+.tournament-spinner {
+  border: 3px solid hsl(var(--tournament-heading) / 0.3);
+  border-top-color: hsl(var(--tournament-title-top));
+  border-radius: 9999px;
+}
+button.match-chip.tournament-leave-chip,
+button.match-chip.tournament-leave-chip:hover {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-color: hsl(var(--tournament-notice-error));
+  background: linear-gradient(180deg, hsl(var(--tournament-notice-error)), hsl(var(--tournament-private)));
+}
+button.match-chip.tournament-back-chip { display: inline-flex; align-items: center; gap: 6px; }
+button.match-chip:disabled { opacity: 0.5; }
+.tournament-page .tournament-surface-card {
+  color: hsl(var(--tournament-card-text));
+  border: 1px solid hsl(var(--tournament-surface-edge) / 0.6);
+  border-radius: 12px;
+  background: linear-gradient(145deg, hsl(var(--tournament-surface)), hsl(var(--tournament-surface-deep)));
+  box-shadow: inset 0 1px 0 hsl(var(--tournament-surface-edge) / 0.8), 0 3px 0 hsl(var(--tournament-card-shadow)), 0 6px 12px hsl(var(--tournament-shadow) / 0.25);
+}
+.tournament-surface-card.tournament-surface-dimmed { opacity: 0.72; }
+.tournament-surface-head { border-bottom: 1px solid hsl(var(--tournament-card-shadow) / 0.18); }
+.tournament-surface-title {
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  font-weight: 700;
+  color: hsl(var(--tournament-card-text));
+  text-shadow: 0 1px 0 hsl(var(--tournament-surface-edge) / 0.65);
+}
+.tournament-surface-muted { color: hsl(var(--tournament-card-muted)); }
+.tournament-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: hsl(var(--tournament-dialog-text));
+  background: hsl(var(--tournament-card-shadow));
+}
+.tournament-icon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: hsl(var(--tournament-dialog-text));
+  background: hsl(var(--tournament-card-shadow));
+}
+.tournament-timer {
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  font-weight: 700;
+  font-size: 2.6rem;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--tournament-title-outline));
+}
+.tournament-status-warn { color: hsl(var(--tournament-private)); }
+.tournament-status-good { color: hsl(var(--tournament-join)); }
+.tournament-status-info { color: hsl(var(--tournament-card-muted)); }
+.tournament-row {
+  color: hsl(var(--tournament-card-text));
+  border-radius: 10px;
+  border: 1px solid hsl(var(--tournament-surface-edge) / 0.9);
+  background: hsl(var(--tournament-surface-edge) / 0.6);
+}
+.tournament-row-strong {
+  border-color: hsl(var(--tournament-join) / 0.6);
+  background: hsl(var(--tournament-join) / 0.2);
+}
+.tournament-row-empty {
+  border-style: dashed;
+  border-color: hsl(var(--tournament-card-shadow) / 0.35);
+  background: transparent;
+  color: hsl(var(--tournament-card-muted));
+}
+.tournament-row-avatar {
+  color: hsl(var(--tournament-dialog-text));
+  background: hsl(var(--tournament-card-shadow) / 0.75);
+  border: 1px solid hsl(var(--tournament-surface-edge));
+}
+.tournament-row-slot { border: 1px dashed hsl(var(--tournament-card-shadow) / 0.45); border-radius: 9999px; }
+.tournament-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 9999px; background: hsl(var(--tournament-card-muted) / 0.55); }
+.tournament-dot-done { background: hsl(var(--tournament-join)); }
+.tournament-dot-live { background: hsl(var(--tournament-background-middle)); }
+.tournament-match {
+  border-radius: 10px;
+  border: 1px solid hsl(var(--tournament-card-shadow) / 0.22);
+  background: hsl(var(--tournament-card-shadow) / 0.12);
+}
+.tournament-match-vs { color: hsl(var(--tournament-card-muted) / 0.7); font-weight: 700; }
+.tournament-score { font-weight: 700; color: hsl(var(--tournament-card-muted)); }
+.tournament-score-win { color: hsl(var(--tournament-join)); }
+.tournament-score-live { color: hsl(var(--tournament-title-outline)); }
+.tournament-banner {
+  color: hsl(var(--tournament-dialog-text));
+  border-radius: 12px;
+  border: 1px solid hsl(var(--tournament-surface-edge) / 0.7);
+  background: linear-gradient(155deg, hsl(var(--tournament-dialog-top)), hsl(var(--tournament-dialog-bottom)));
+  box-shadow: inset 0 1px 0 hsl(var(--tournament-surface-edge) / 0.3), 0 3px 0 hsl(var(--tournament-title-outline)), 0 8px 18px hsl(var(--tournament-shadow) / 0.3);
+}
+.tournament-banner-title { font-family: "Match Letters", "Comfortaa", sans-serif; font-weight: 700; }
+.tournament-banner-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: hsl(var(--tournament-edge));
+  background: hsl(var(--tournament-dialog-bottom));
+  border: 1px solid hsl(var(--tournament-edge) / 0.5);
+}
+.tournament-banner-dot { width: 6px; height: 6px; border-radius: 9999px; background: hsl(var(--tournament-edge)); }
+.tournament-banner-spinner { border: 3px solid hsl(var(--tournament-dialog-text) / 0.2); border-top-color: hsl(var(--tournament-title-top)); border-radius: 9999px; }
+.tournament-banner-count { color: hsl(var(--tournament-notice-error)); font-weight: 700; }
+button.tournament-action, button.tournament-action:hover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+button.tournament-action:disabled { opacity: 0.55; }
 body:has(.tournament-waiting-page) [data-radix-toast-viewport] > li,
 body:has(.tournament-waiting-page) [data-sonner-toast] {
   background: linear-gradient(145deg, hsl(var(--tournament-surface)), hsl(var(--tournament-surface-deep))) !important;

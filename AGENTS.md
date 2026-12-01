@@ -26,3 +26,5 @@
 - Tournament list styling uses page-scoped semantic `tournament-*` tokens, top-aligned timing and a compact action footer; this keeps the shared card readable without changing tournament behavior or other pages.
 
 - Tournament creation portals reuse the locally scoped tournament theme; waiting-page toast styling is gated by the mounted page marker so both toast renderers match without changing global notifications.
+
+- Tournament waiting and bracket screens (loading, champion and eliminated states included) mount under `.tournament-page` with `MatchBackground` and take their look from the shared `tournament-surface-*`, `tournament-row*`, `tournament-banner*` classes in src/index.css; this keeps every tournament screen in one theme without per-page colour utilities.

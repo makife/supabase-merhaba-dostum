@@ -19,6 +19,7 @@ import Lottie, { LottieRefCurrentProps } from "lottie-react";
 import { playPitchedBeep, preloadPitchedBeep } from "@/services/pitchedBeepService";
 import { isSoundEffectsEnabled } from "@/utils/soundSettings";
 import ExitConfirmCardDialog from "@/components/ExitConfirmCardDialog";
+import MatchBackground from "@/components/MatchBackground";
 
 const BRACKET_BEEP_URL = "/onsaniyegerisayim.mp3";
 preloadPitchedBeep(BRACKET_BEEP_URL).catch(() => {});
@@ -38,20 +39,14 @@ const ROUND_INFO = {
   1: {
     name: "Çeyrek Final",
     short: "ÇF",
-    dot: "bg-indigo-400",
-    ring: "ring-indigo-400/30",
-    bg: "bg-indigo-500/10",
     icon: Swords,
   },
   2: {
     name: "Yarı Final",
     short: "YF",
-    dot: "bg-amber-400",
-    ring: "ring-amber-400/30",
-    bg: "bg-amber-500/10",
     icon: Flame,
   },
-  3: { name: "Final", short: "F", dot: "bg-rose-400", ring: "ring-rose-400/30", bg: "bg-rose-500/10", icon: Crown },
+  3: { name: "Final", short: "F", icon: Crown },
 } as const;
 
 // ── Bileşen: Oyuncu satırı ────────────────────────────────────────────────────
@@ -69,23 +64,22 @@ const PlayerRow = ({
   isInProgress: boolean;
 }) => (
   <div
-    className={`rounded-xl px-3 py-2 flex items-center justify-between transition-all
-    ${isWinner ? "bg-emerald-500/15 ring-1 ring-emerald-400/30" : "bg-white/5 ring-1 ring-white/8"}`}
+    className={`tournament-row px-3 py-2 flex items-center justify-between transition-all ${isWinner ? "tournament-row-strong" : ""}`}
   >
     <div className="flex items-center gap-2 min-w-0 flex-1">
       <Avatar className="w-7 h-7 flex-shrink-0">
         <AvatarImage src={player.avatar_url || undefined} />
-        <AvatarFallback className="bg-indigo-500/30 text-white text-xs font-bold">
+        <AvatarFallback className="tournament-row-avatar text-xs font-bold">
           {player.name.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>
-      <span className="text-white/90 text-xs font-medium truncate">{player.name}</span>
+      <span className="text-sm font-bold truncate">{player.name}</span>
     </div>
     {(isCompleted || isInProgress) && (
       <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
-        {isWinner && <Trophy className="w-3.5 h-3.5 text-amber-400" />}
+        {isWinner && <Trophy className="tournament-score-win w-3.5 h-3.5" />}
         <span
-          className={`text-sm font-black ${isWinner ? "text-emerald-300" : isInProgress ? "text-amber-300" : "text-white/60"}`}
+          className={`tournament-score text-sm tabular-nums ${isWinner ? "tournament-score-win" : isInProgress ? "tournament-score-live" : ""}`}
         >
           {score}
         </span>
@@ -120,7 +114,7 @@ const MatchTimer = ({ endsAt }: { endsAt: string | null }) => {
   const isLow = remaining <= 15 && remaining > 0;
 
   return (
-    <div className={`flex items-center gap-1 ${isLow ? "text-red-400 animate-pulse" : "text-sky-300"}`}>
+    <div className={`flex items-center gap-1 ${isLow ? "tournament-status-warn animate-pulse" : "tournament-score-live"}`}>
       <Clock className="w-3 h-3" />
       <span className="text-[10px] font-bold tabular-nums">
         {mins}:{secs.toString().padStart(2, "0")}
@@ -150,18 +144,18 @@ const MatchCard = ({ match, round }: { match: any; round: 1 | 2 | 3 }) => {
   const isInProgress = match.status === "in_progress";
   const winner = match.winner_id;
 
-  const statusDot = isCompleted ? "bg-emerald-400" : isInProgress ? "bg-amber-400" : "bg-slate-500";
+  const statusDot = isCompleted ? "tournament-dot-done" : isInProgress ? "tournament-dot-live" : "";
   const statusText = isCompleted ? "Bitti" : isInProgress ? "Oynanıyor" : "Bekliyor";
 
   return (
-    <div className={`rounded-2xl p-3 ring-1 ${info.ring} ${info.bg} space-y-1.5`}>
+    <div className="tournament-match p-3 space-y-1.5">
       {/* Maç başlığı */}
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[10px] font-bold text-white/50 uppercase tracking-wider">Maç {match.match_number}</span>
+        <span className="tournament-surface-muted text-[11px] font-bold">Maç {match.match_number}</span>
         <div className="flex items-center gap-1.5">
           {isInProgress && <MatchTimer endsAt={match.ends_at} />}
-          <span className={`w-1.5 h-1.5 rounded-full ${statusDot}`} />
-          <span className="text-[10px] text-white/50">{statusText}</span>
+          <span className={`tournament-dot ${statusDot}`} />
+          <span className="tournament-surface-muted text-[11px] font-bold">{statusText}</span>
         </div>
       </div>
 
@@ -172,7 +166,7 @@ const MatchCard = ({ match, round }: { match: any; round: 1 | 2 | 3 }) => {
         isCompleted={isCompleted}
         isInProgress={isInProgress}
       />
-      <div className="text-center text-white/20 text-[10px] font-black tracking-widest">VS</div>
+      <div className="tournament-match-vs text-center text-[10px]">VS</div>
       <PlayerRow
         player={player2}
         score={match.player2_score || 0}
@@ -1084,28 +1078,28 @@ const TournamentBracketPage = () => {
 
   if (!currentTournament || initialLoading) {
     return (
-      <div
-        className="fixed inset-0 flex flex-col items-center justify-center"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
-        <div className="w-24 h-24 mb-4">
+      <div className="tournament-page fixed inset-0 flex flex-col items-center justify-center overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <MatchBackground />
+        </div>
+        <div className="tournament-layer w-24 h-24 mb-4">
           {cupLottie ? (
             <Lottie animationData={cupLottie} loop autoplay />
           ) : (
-            <div className="w-12 h-12 rounded-full border-2 border-white/20 border-t-amber-400 animate-spin mx-auto mt-6" />
+            <div className="tournament-spinner w-12 h-12 animate-spin mx-auto mt-6" />
           )}
         </div>
-        <p className="text-white/60 text-sm font-medium uppercase tracking-widest">Turnuva yükleniyor</p>
+        <p className="tournament-layer tournament-loading-text text-sm">Turnuva yükleniyor</p>
       </div>
     );
   }
 
   if (showChampion) {
     return (
-      <div
-        className="fixed inset-0 z-[100] flex flex-col items-center overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
+      <div className="tournament-page fixed inset-0 z-[100] flex flex-col items-center overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <MatchBackground />
+        </div>
         {/* Üst katman: random kazanma görseli */}
         <div className="relative w-full flex-1 flex items-center justify-center">
           {championLottie && (
@@ -1129,7 +1123,7 @@ const TournamentBracketPage = () => {
         <div className="relative z-30 flex flex-col items-center justify-end w-full pb-8 -translate-y-[70px]">
           {wonReward && (
             <div className="text-center">
-              <h2 className="text-white text-2xl font-bold mb-4">Ödülünüz</h2>
+              <h2 className="tournament-title tournament-subpage-title mb-4">Ödülünüz</h2>
               <img
                 src={REWARD_IMAGES[wonReward.key as keyof typeof REWARD_IMAGES] ?? REWARD_IMAGES.ink}
                 className="w-[86vw] max-w-[360px] h-auto mx-auto rounded-2xl drop-shadow-2xl mt-4 select-none"
@@ -1157,19 +1151,19 @@ const TournamentBracketPage = () => {
     const resolvedEliminatedRound = eliminatedRound ?? detectedEarlyLostRound ?? null;
 
     return (
-      <div
-        className="fixed inset-0 flex flex-col items-center justify-center gap-6"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
-        <div className="w-full max-w-md px-6 min-h-[260px] flex items-center justify-center">
+      <div className="tournament-page fixed inset-0 flex flex-col items-center justify-center gap-6 overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <MatchBackground />
+        </div>
+        <div className="tournament-layer w-full max-w-md px-6 min-h-[260px] flex items-center justify-center">
           {eliminatedLottie ? (
             <Lottie animationData={eliminatedLottie} loop autoplay className="w-full h-full" />
           ) : !eliminatedLottieLoadDone ? (
-            <div className="w-12 h-12 rounded-full border-2 border-white/20 border-t-amber-400 animate-spin" />
+            <div className="tournament-spinner w-12 h-12 animate-spin" />
           ) : null}
         </div>
 
-        <div className="w-full max-w-md px-6 flex items-center justify-center">
+        <div className="tournament-layer w-full max-w-md px-6 flex items-center justify-center">
           <img
             src="/elendinGif.gif"
             alt="Elendin"
@@ -1178,16 +1172,14 @@ const TournamentBracketPage = () => {
           />
         </div>
 
-        <div
+        <button
+          type="button"
           onClick={() => navigate("/tournament")}
-          className="flex items-center gap-3 cursor-pointer rounded-2xl px-4 py-3 bg-white/8 ring-1 ring-white/10 hover:bg-white/12 active:scale-95 transition-all"
+          className="tournament-layer tournament-create-action tournament-action px-6 active:scale-95 transition-transform"
         >
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 flex-shrink-0" />
-          <span className="text-sm font-semibold text-white/95">Turnuvalara Dön</span>
-          <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-amber-500/20 text-amber-300">
-            <Trophy className="w-4 h-4" />
-          </div>
-        </div>
+          <Trophy className="w-4 h-4" />
+          Turnuvalara Dön
+        </button>
       </div>
     );
   }
@@ -1196,12 +1188,10 @@ const TournamentBracketPage = () => {
 
   // ── Ana bracket ekranı ───────────────────────────────────────────────────
   return (
-    <div
-      className="fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-    >
-      {/* Arka plan ışık efekti */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none opacity-40" />
+    <div className="tournament-page fixed inset-0 flex flex-col overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <MatchBackground />
+      </div>
 
       {/* ── Ekran ortası 3-2-1 Lottie ── */}
       {hasActiveCountdown && countdown <= 3 && bracket321Lottie && (
@@ -1221,42 +1211,18 @@ const TournamentBracketPage = () => {
 
 
       {/* ── HEADER ── */}
-      <div
-        className="flex-none z-10 px-5 pt-6 pb-4 border-b border-white/5 shadow-xl"
-        style={{ backgroundColor: "#1a1a2e" }}
-      >
-        <div className="flex items-center justify-between">
-          {/* Geri butonu */}
-          <button
-            type="button"
-            disabled={isLeaving}
-            onClick={() => openExitDialog("back")}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold text-white/80 bg-white/8 ring-1 ring-white/15 active:scale-90 transition-transform hover:bg-white/12 disabled:opacity-40"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Geri
+      <header className="tournament-header flex-none relative z-10 px-5 pb-2">
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" disabled={isLeaving} onClick={() => openExitDialog("back")} className="match-chip tournament-back-chip">
+            <ArrowLeft className="w-4 h-4" strokeWidth={3} /> Geri
           </button>
-
-          {/* Başlık */}
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-5 bg-amber-400 rounded-full" />
-            <h1 className="text-sm font-black text-white uppercase tracking-widest truncate max-w-[140px]">
-              {currentTournament.name}
-            </h1>
-          </div>
-
-          {/* Ayrıl butonu */}
-          <button
-            type="button"
-            disabled={isLeaving}
-            onClick={() => openExitDialog("leave")}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-red-300 bg-red-500/10 ring-1 ring-red-500/20 active:scale-90 transition-transform hover:bg-red-500/15 disabled:opacity-40"
-          >
-            <LogOut className="w-3.5 h-3.5" />
+          <button type="button" disabled={isLeaving} onClick={() => openExitDialog("leave")} className="match-chip tournament-leave-chip">
+            <LogOut className="w-4 h-4" strokeWidth={3} />
             {isLeaving ? "Çıkıyor..." : "Ayrıl"}
           </button>
         </div>
-      </div>
+        <h1 className="tournament-title tournament-subpage-title text-center mt-3">{currentTournament.name}</h1>
+      </header>
 
       {/* Lottie'li çıkış onay diyaloğu */}
       <ExitConfirmCardDialog
@@ -1269,16 +1235,16 @@ const TournamentBracketPage = () => {
 
       {/* ── Sticky geri sayım ve banner'lar ── */}
       {(isWaitingForCountdown || isWaitingForRoundCreation || hasActiveCountdown) && (
-        <div className="flex-none z-20 px-5 pt-3 pb-0">
+        <div className="tournament-content flex-none relative z-20 px-5 pt-2 pb-0">
           {/* ── "Birazdan maç başlayacak" banner'ı ── */}
           {isWaitingForCountdown && (
-            <div className="bg-[#16213e]/95 ring-1 ring-amber-400/20 rounded-3xl px-5 py-4 flex flex-col items-center gap-3 shadow-xl backdrop-blur-sm">
-              <div className="w-10 h-10 rounded-2xl bg-amber-500/15 ring-1 ring-amber-400/30 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-amber-400" />
+            <div className="tournament-banner px-5 py-4 flex flex-col items-center gap-3">
+              <div className="tournament-banner-icon w-10 h-10">
+                <Clock className="w-5 h-5" />
               </div>
               <div className="text-center">
-                <p className="text-sm font-black text-white uppercase tracking-widest mb-1">Birazdan Maç Başlayacak</p>
-                <p className="text-xs text-slate-400">
+                <p className="tournament-banner-title text-base mb-1">Birazdan Maç Başlayacak</p>
+                <p className="tournament-dialog-muted text-xs">
                   {currentRound === 1 ? "Çeyrek Final" : currentRound === 2 ? "Yarı Final" : "Final"} hazırlanıyor,
                   lütfen bekleyin…
                 </p>
@@ -1287,7 +1253,7 @@ const TournamentBracketPage = () => {
                 {[0, 1, 2].map((i) => (
                   <div
                     key={i}
-                    className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce"
+                    className="tournament-banner-dot animate-bounce"
                     style={{ animationDelay: `${i * 150}ms` }}
                   />
                 ))}
@@ -1297,20 +1263,20 @@ const TournamentBracketPage = () => {
 
           {/* ── Tur geçiş loading ── */}
           {isWaitingForRoundCreation && (
-            <div className="bg-[#16213e]/95 ring-1 ring-indigo-400/20 rounded-3xl px-5 py-4 flex flex-col items-center gap-3 shadow-xl backdrop-blur-sm">
-              <div className="w-10 h-10 rounded-full border-2 border-white/10 border-t-indigo-400 animate-spin" />
+            <div className="tournament-banner px-5 py-4 flex flex-col items-center gap-3">
+              <div className="tournament-banner-spinner w-10 h-10 animate-spin" />
               <div className="text-center">
-                <p className="text-sm font-black text-white uppercase tracking-widest mb-1">
+                <p className="tournament-banner-title text-base mb-1">
                   {currentRound === 2 ? "Yarı Final" : currentRound === 3 ? "Final" : "Tur"} Oluşturuluyor
                 </p>
-                <p className="text-xs text-slate-400">Eşleşmeler hazırlanıyor…</p>
+                <p className="tournament-dialog-muted text-xs">Eşleşmeler hazırlanıyor…</p>
               </div>
             </div>
           )}
 
           {/* ── Aktif geri sayım ── */}
           {hasActiveCountdown && (
-            <div className="bg-[#16213e]/95 ring-1 ring-rose-400/30 rounded-3xl px-5 py-1.5 flex items-center gap-4 shadow-xl backdrop-blur-sm">
+            <div className="tournament-banner px-5 py-1.5 flex items-center gap-4">
               <div className="w-24 h-12 flex-shrink-0 flex items-center justify-center relative" style={{ overflow: "visible" }}>
                 {bracket10Lottie ? (
                   <div style={{ width: 160, height: 160, position: "absolute", left: "50%", top: "50%", transform: "translate(-50%, -50%)", pointerEvents: "none" }}>
@@ -1324,17 +1290,17 @@ const TournamentBracketPage = () => {
                     />
                   </div>
                 ) : (
-                  <div className="w-14 h-14 rounded-2xl bg-red-500/20 ring-2 ring-red-500/40 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-black text-red-400 leading-none">{countdown}</span>
-                    <span className="text-[9px] text-red-400/70 uppercase tracking-wider">sn</span>
+                  <div className="tournament-banner-icon tournament-banner-count w-12 h-12 flex-col">
+                    <span className="text-2xl leading-none">{countdown}</span>
+                    <span className="text-[9px]">sn</span>
                   </div>
                 )}
               </div>
               <div className="pl-4">
-                <p className="text-sm font-black text-white uppercase tracking-widest">
+                <p className="tournament-banner-title text-base">
                   {currentRound === 1 ? "Çeyrek Final" : currentRound === 2 ? "Yarı Final" : "Final"} Başlıyor
                 </p>
-                <p className="text-xs text-slate-400 mt-0.5">Hazır ol!</p>
+                <p className="tournament-dialog-muted text-xs mt-0.5">Hazır ol!</p>
               </div>
             </div>
           )}
@@ -1343,7 +1309,7 @@ const TournamentBracketPage = () => {
       )}
 
       {/* ── SCROLLABLE İÇERİK ── */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4 pb-8 relative z-10">
+      <div className="tournament-content flex-1 min-h-0 overflow-y-auto px-5 py-3 space-y-4 pb-8 relative z-10">
         {/* ── Bracket ── */}
         {[1, 2, 3].map((round) => {
           const info = ROUND_INFO[round as 1 | 2 | 3];
@@ -1353,30 +1319,26 @@ const TournamentBracketPage = () => {
           return (
             <div
               key={round}
-              className={`bg-[#16213e]/80 ring-1 rounded-3xl overflow-hidden shadow-xl transition-all
-                ${isCurrentRound ? "ring-white/15" : "ring-white/5 opacity-70"}`}
+              className={`tournament-surface-card overflow-hidden transition-all ${isCurrentRound ? "" : "tournament-surface-dimmed"}`}
             >
               {/* Tur başlığı */}
-              <div className="px-5 pt-5 pb-4 border-b border-white/5 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className={`w-1 h-5 ${info.dot} rounded-full`} />
-                  <h3 className="text-sm font-black text-white uppercase tracking-widest">{info.name}</h3>
-                </div>
-                <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${info.bg} ring-1 ${info.ring}`}>
-                  <Icon className="w-4 h-4 text-white/70" />
+              <div className="tournament-surface-head px-4 py-3 flex items-center justify-between">
+                <h3 className="tournament-surface-title text-base">{info.name}</h3>
+                <div className="tournament-icon-badge w-8 h-8">
+                  <Icon className="w-4 h-4" />
                 </div>
               </div>
 
               {/* Maçlar */}
-              <div className="px-4 py-4 space-y-3">
+              <div className="px-3 py-3 space-y-3">
                 {matchesByRound[round]?.length ? (
                   matchesByRound[round].map((match) => (
                     <MatchCard key={match.id} match={match} round={round as 1 | 2 | 3} />
                   ))
                 ) : (
-                  <div className="flex items-center gap-2 py-3 opacity-40">
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500 flex-shrink-0" />
-                    <p className="text-xs text-slate-400">Maçlar henüz oluşturulmadı</p>
+                  <div className="flex items-center gap-2 py-2">
+                    <span className="tournament-dot" />
+                    <p className="tournament-surface-muted text-xs">Maçlar henüz oluşturulmadı</p>
                   </div>
                 )}
               </div>

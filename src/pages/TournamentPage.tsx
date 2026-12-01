@@ -107,7 +107,7 @@ const TournamentPage = () => {
       <div className="tournament-content flex-1 min-h-0 overflow-y-auto px-5 py-4 space-y-7 pb-8 relative z-10">
         <section className="tournament-create-section">
           <Button variant="ghost" onClick={handleOpenCreate} disabled={loading}
-            className="tournament-create-action w-full h-auto min-h-16 whitespace-normal px-3 py-2 gap-2 text-sm font-bold">
+            className="tournament-create-action grid grid-cols-[62px_1fr_62px] items-center w-full h-auto min-h-16 whitespace-normal px-3 py-2 gap-2 text-sm font-bold">
             <span className="tournament-cup shrink-0" aria-hidden="true">
               {kupaAnim && <Lottie animationData={kupaAnim} loop autoplay />}
             </span>

@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useState, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import Lottie from "lottie-react";
-import { Bot, ArrowLeft, Trophy, UserPlus, Play } from "lucide-react";
+import { Bot, ArrowLeft, Trophy, UserPlus, Play, LogOut } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { TournamentCountdown } from "@/components/TournamentCountdown";
 import { useTournament } from "@/hooks/useTournament";
@@ -10,6 +10,7 @@ import { usePageResync } from "@/hooks/useGlobalResync";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import TournamentInviteDialog from "@/components/TournamentInviteDialog";
 import { useSounds } from "@/hooks/useSounds";
+import MatchBackground from "@/components/MatchBackground";
 
 const TournamentWaitingPage = () => {
   const { tournamentId } = useParams();
@@ -81,16 +82,16 @@ const TournamentWaitingPage = () => {
   // Loading ekranı
   if (loading || !currentTournament) {
     return (
-      <div
-        className="tournament-waiting-page fixed inset-0 flex flex-col items-center justify-center"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
+      <div className="tournament-page tournament-waiting-page fixed inset-0 flex flex-col items-center justify-center overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <MatchBackground />
+      </div>
         {yukleniyorAnim ? (
-          <Lottie animationData={yukleniyorAnim} loop autoplay style={{ width: 80, height: 80 }} />
+          <Lottie animationData={yukleniyorAnim} loop autoplay className="tournament-layer" style={{ width: 80, height: 80 }} />
         ) : (
-          <div className="w-12 h-12 rounded-full border-2 border-white/20 border-t-amber-400 animate-spin mb-4" />
+          <div className="tournament-layer tournament-spinner w-12 h-12 animate-spin mb-4" />
         )}
-        <p className="text-white/60 text-sm font-medium uppercase tracking-widest">Turnuva yükleniyor</p>
+        <p className="tournament-layer tournament-loading-text text-sm">Turnuva yükleniyor</p>
       </div>
     );
   }
@@ -112,81 +113,48 @@ const TournamentWaitingPage = () => {
   };
 
   return (
-    <div
-      className="tournament-waiting-page fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-    >
-      {/* Arka plan ışık efekti */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-amber-500/10 via-transparent to-transparent pointer-events-none opacity-40" />
-
-      {/* ── HEADER ── */}
-      <div
-        className="flex-none z-10 px-5 pt-6 pb-4 border-b border-white/5 shadow-xl"
-        style={{ backgroundColor: "#1a1a2e" }}
-      >
-        <div className="flex items-center justify-between">
-          {/* Geri butonu */}
-          <button
-            onClick={handleLeave}
-            className="w-10 h-10 rounded-xl bg-white/8 ring-1 ring-white/10 flex items-center justify-center active:scale-90 transition-transform"
-          >
-            <ArrowLeft className="w-5 h-5 text-white/70" />
-          </button>
-
-          {/* Başlık */}
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-5 bg-amber-400 rounded-full" />
-            <h1 className="text-sm font-black text-white uppercase tracking-widest truncate max-w-[180px]">
-              {currentTournament.name}
-            </h1>
-          </div>
-
-          {/* Ayrıl butonu */}
-          <button
-            onClick={handleLeave}
-            className="px-3 py-2 rounded-xl text-xs font-bold text-red-300 bg-red-500/10 ring-1 ring-red-500/20 active:scale-90 transition-transform hover:bg-red-500/15"
-          >
-            Ayrıl
-          </button>
-        </div>
+    <div className="tournament-page tournament-waiting-page fixed inset-0 flex flex-col overflow-hidden">
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <MatchBackground />
       </div>
 
-      {/* ── SCROLLABLE İÇERİK ── */}
-      <div className="flex-1 overflow-hidden px-5 pt-2 pb-8 space-y-3 relative z-10 flex flex-col">
+      {/* ── HEADER ── */}
+      <header className="tournament-header flex-none relative z-10 px-5 pb-2">
+        <div className="flex items-center justify-between gap-3">
+          <button onClick={handleLeave} className="match-chip tournament-back-chip">
+            <ArrowLeft className="w-4 h-4" strokeWidth={3} /> Geri
+          </button>
+          <button onClick={handleLeave} className="match-chip tournament-leave-chip">
+            <LogOut className="w-4 h-4" strokeWidth={3} /> Ayrıl
+          </button>
+        </div>
+        <h1 className="tournament-title tournament-subpage-title text-center mt-3">{currentTournament.name}</h1>
+      </header>
+
+      {/* ── İÇERİK ── */}
+      <div className="tournament-content flex-1 min-h-0 overflow-hidden px-5 pt-2 pb-6 space-y-3 relative z-10 flex flex-col">
         {/* Turnuva Avatarı */}
         {tournamentAvatar && (
-          <div className="relative h-10 flex items-center overflow-hidden rounded-2xl ring-1 ring-white/10">
-            <div className="absolute inset-0 bg-white/5" />
-            <div className="relative flex items-center justify-evenly w-full">
-              {Array.from({ length: 7 }).map((_, i) => (
-                <img
-                  key={i}
-                  src={tournamentAvatar}
-                  alt=""
-                  className="w-8 h-8 object-contain flex-shrink-0"
-                />
-              ))}
-            </div>
+          <div className="tournament-banner h-12 flex-shrink-0 flex items-center justify-evenly overflow-hidden px-2">
+            {Array.from({ length: 7 }).map((_, i) => (
+              <img key={i} src={tournamentAvatar} alt="" className="w-8 h-8 object-contain flex-shrink-0" />
+            ))}
           </div>
         )}
 
-
         {/* Countdown / Özel Kontrol */}
         {countdownPending ? (
-          <div className="bg-[#16213e]/80 ring-1 ring-white/10 rounded-3xl p-5 shadow-xl text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 ring-1 ring-indigo-500/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400" />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-300">Özel Turnuva</span>
-            </div>
-            <h2 className="text-lg font-bold text-white">Arkadaşlarını davet et</h2>
-            <p className="text-xs text-slate-400">
+          <div className="tournament-surface-card flex-shrink-0 p-5 text-center space-y-2">
+            <span className="tournament-pill">Özel Turnuva</span>
+            <h2 className="tournament-surface-title text-lg">Arkadaşlarını davet et</h2>
+            <p className="tournament-surface-muted text-xs">
               {isCreator
                 ? "Hazır olduğunda manuel olarak başlatabilirsin. Boş slotlar botlarla doldurulur."
                 : "Kurucunun turnuvayı başlatması bekleniyor."}
             </p>
           </div>
         ) : (
-          <div className="bg-[#16213e]/80 ring-1 ring-white/10 rounded-3xl p-3 shadow-xl">
+          <div className="flex-shrink-0">
             <TournamentCountdown
               timeLeft={timeLeft}
               realPlayerCount={realPlayerCount}
@@ -198,10 +166,10 @@ const TournamentWaitingPage = () => {
 
         {/* Özel turnuva aksiyon butonları (sadece kurucu) */}
         {isPrivate && isCreator && (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-3 flex-shrink-0">
             <button
               onClick={() => { playSound("buttonClick"); setInviteOpen(true); }}
-              className="h-12 rounded-2xl bg-cyan-500/15 ring-1 ring-cyan-500/30 hover:bg-cyan-500/20 active:scale-95 transition-all text-sm font-bold text-cyan-200 flex items-center justify-center gap-2"
+              className="tournament-join tournament-action rounded-lg active:scale-95 transition-transform"
             >
               <UserPlus className="w-4 h-4" />
               Davet Et
@@ -209,7 +177,7 @@ const TournamentWaitingPage = () => {
             <button
               onClick={handleStartPrivate}
               disabled={!countdownPending || starting}
-              className="h-12 rounded-2xl bg-amber-500/15 ring-1 ring-amber-500/30 hover:bg-amber-500/20 active:scale-95 transition-all text-sm font-bold text-amber-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="tournament-create-action tournament-action active:scale-95 transition-transform"
             >
               <Play className="w-4 h-4" />
               {!countdownPending ? "Başlatılıyor..." : "Başlat"}
@@ -218,63 +186,48 @@ const TournamentWaitingPage = () => {
         )}
 
         {/* Katılımcılar */}
-        <div className="bg-[#16213e]/80 ring-1 ring-white/10 rounded-3xl overflow-hidden shadow-xl flex-1 min-h-0 flex flex-col">
-          {/* Başlık */}
-          <div className="px-5 pt-5 pb-4 border-b border-white/5 flex items-center justify-between flex-shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-1 h-5 bg-indigo-400 rounded-full" />
-              <h3 className="text-sm font-black text-white uppercase tracking-widest">Katılımcılar</h3>
-            </div>
+        <div className="tournament-surface-card overflow-hidden flex-1 min-h-0 flex flex-col">
+          <div className="tournament-surface-head px-4 py-3 flex items-center justify-between flex-shrink-0">
+            <h3 className="tournament-surface-title text-base">Katılımcılar</h3>
+            <span className="tournament-pill tabular-nums">{displayParticipants.length}/8</span>
           </div>
 
-          {/* Liste */}
-          <div className="px-4 py-3 space-y-2 flex-1 overflow-y-auto">
+          <div className="px-3 py-3 space-y-2 flex-1 overflow-y-auto">
             {displayParticipants.map((participant) => (
               <div
                 key={participant.id}
-                className={`flex items-center gap-3 px-3.5 py-3 rounded-2xl ring-1 ring-white/25 ${participant.is_bot ? "bg-white/6" : "bg-emerald-500/10"}`}
+                className={`tournament-row flex items-center gap-3 px-3 py-2 ${participant.is_bot ? "" : "tournament-row-strong"}`}
               >
-                <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${participant.is_bot ? "bg-slate-500" : "bg-emerald-400"}`} />
                 {participant.is_bot ? (
-                  <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-500/20 ring-1 ring-white/20 flex items-center justify-center flex-shrink-0">
+                  <div className="tournament-row-avatar w-10 h-10 rounded-full overflow-hidden flex items-center justify-center flex-shrink-0">
                     {participant.profiles?.avatar_url ? (
                       <img src={participant.profiles.avatar_url} alt="" className="w-full h-full object-cover" />
                     ) : (
-                      <Bot className="w-4 h-4 text-slate-400" />
+                      <Bot className="w-4 h-4" />
                     )}
                   </div>
                 ) : (
                   <Avatar className="w-10 h-10 flex-shrink-0" showFrame={true}>
                     <AvatarImage src={participant.profiles?.avatar_url || undefined} />
-                    <AvatarFallback className="bg-emerald-500/20 text-emerald-300 text-sm font-bold">
+                    <AvatarFallback className="tournament-row-avatar text-sm font-bold">
                       {participant.profiles?.username?.charAt(0)?.toUpperCase() || "?"}
                     </AvatarFallback>
                   </Avatar>
                 )}
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className={`text-base truncate ${participant.is_bot ? "font-semibold text-slate-300" : "font-bold text-white"}`}>
-                      {participant.profiles?.username || (participant.is_bot ? "Bot" : "Oyuncu")}
-                    </span>
-                  </div>
-                </div>
+                <span className="flex-1 min-w-0 text-base font-bold truncate">
+                  {participant.profiles?.username || (participant.is_bot ? "Bot" : "Oyuncu")}
+                </span>
               </div>
             ))}
 
             {/* Boş slotlar */}
             {Array.from({ length: emptySlots }, (_, i) => (
-              <div
-                key={`empty-${i}`}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/3 ring-1 ring-white/5 opacity-40"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-slate-600 flex-shrink-0" />
-                <div className="w-9 h-9 rounded-full bg-slate-700/30 border border-dashed border-slate-600 flex-shrink-0" />
-                <span className="text-sm text-slate-500">Boş Slot</span>
+              <div key={`empty-${i}`} className="tournament-row tournament-row-empty flex items-center gap-3 px-3 py-2">
+                <div className="tournament-row-slot w-9 h-9 flex-shrink-0" />
+                <span className="text-sm">Boş Slot</span>
               </div>
             ))}
           </div>
-
-          <div className="h-3" />
         </div>
       </div>
 
@@ -286,29 +239,20 @@ const TournamentWaitingPage = () => {
         open={currentTournament?.status === "cancelled" && currentTournament?.id === tournamentId}
         onOpenChange={() => navigate("/tournament")}
       >
-        <DialogContent
-          className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-0 p-0 shadow-2xl bg-[#16213e] ring-1 ring-white/10"
-        >
-          <div className="px-5 pt-6 pb-4 border-b border-white/5">
-            <div className="flex items-center gap-2 mb-1">
-              <div className="w-1 h-5 bg-red-400 rounded-full" />
-              <h2 className="text-sm font-black text-white uppercase tracking-widest">Turnuva İptal Edildi</h2>
-            </div>
-            <p className="text-[11px] text-slate-400 ml-3">Turnuva yeterli oyuncu olmadığı için iptal edildi.</p>
+        <DialogContent className="tournament-theme tournament-dialog w-[calc(100%-2rem)] max-w-sm rounded-lg p-0 gap-0 overflow-hidden">
+          <div className="tournament-dialog-header px-5 pt-6 pb-4">
+            <h2 className="tournament-title tournament-dialog-title pr-5">Turnuva İptal Edildi</h2>
+            <p className="tournament-dialog-muted text-xs mt-2">Turnuva yeterli oyuncu olmadığı için iptal edildi.</p>
           </div>
-          <div className="px-4 py-4">
-            <div
+          <div className="px-5 py-5">
+            <button
               onClick={() => navigate("/tournament")}
-              className="flex items-center gap-3 cursor-pointer rounded-2xl px-3 py-3 bg-white/8 ring-1 ring-white/10 hover:bg-white/12 active:scale-95 transition-all"
+              className="tournament-create-action tournament-action w-full active:scale-95 transition-transform"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 flex-shrink-0" />
-              <span className="flex-1 text-sm font-semibold text-white/95">Turnuvalara Dön</span>
-              <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-indigo-500/20 text-indigo-300">
-                <Trophy className="w-4 h-4" />
-              </div>
-            </div>
+              <Trophy className="w-4 h-4" />
+              Turnuvalara Dön
+            </button>
           </div>
-          <div className="h-2" />
         </DialogContent>
       </Dialog>
 

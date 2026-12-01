@@ -93,3 +93,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Oluşturma penceresini aynı ambiyansta yeniden tasarla; avatar, isim ve mod seçimlerini koru.
 - [x] Bekleme sayfasındaki iki bildirim türünü sayfaya özel mavi tema ile düzenle.
 - [x] Gerçek sayfa parçalarıyla 360, 393, 430px ve geniş ekranda taşma/hata kontrolü; avatar 42 seçimi, özel mod, isim girişi ve iki bildirim görünümü doğrulandı. Canlı hesapla turnuva işlemleri denenmedi.
+
+## Turnuva bekleme ve eşleşme tablosu görünümü
+- [x] Oluşturma kartı: büyük kupa, gölgesiz lacivert ortalı yazı
+- [x] Özel/genel turnuva bekleme sayfaları turnuva temasında
+- [x] Eşleşme tablosu (yükleme, elenme, şampiyon dahil) turnuva temasında
+- Canlı turnuva akışı oturum açılamadığı için denenmedi; görünüm 393×665 ve 360×640'ta gerçek stillerle kontrol edildi
