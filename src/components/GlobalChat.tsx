@@ -1094,19 +1094,21 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
   const renderGlobalChat = () => (
     <>
       {/* Messages */}
-      <ScrollArea className="flex-1 p-4 bg-[#2D3436]">
-        <div className="space-y-3">
+      <ScrollArea className="flex-1 px-3.5 pb-2">
+        <div className="chat-list pb-3">
           {messages
             .filter((message) => !message.user_id || !isUserBlocked(message.user_id))
             .map((message) => (
               <div
                 key={message.id}
-                className={`flex flex-col space-y-1 p-3 rounded-lg border relative ${
+                className={`chat-card chat-message ${
                   message.user_id &&
                   !isBotUsername(message.username) &&
                   userPremiumMap[message.user_id]
-                    ? "bg-primary/10 border-primary/20"
-                    : "bg-white/5 border-white/10"
+                    ? "chat-message-vip"
+                    : message.user_id === user?.id
+                      ? "chat-message-own"
+                      : ""
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -1135,12 +1137,12 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                       />
                     </div>
                     <span
-                      className={`text-sm font-medium cursor-pointer ${
+                      className={`chat-name ${
                         isBotUsername(message.username)
-                          ? "text-blue-400 font-bold"
+                          ? "chat-name-bot"
                           : message.user_id === user?.id
-                            ? "text-green-400"
-                            : "text-gray-200"
+                            ? "chat-name-own"
+                            : ""
                       }`}
                       onClick={(e) => {
                         if (!message.user_id || isBotUsername(message.username)) return;
@@ -1160,7 +1162,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                       <div className={`w-3 h-3 rounded-full ${userInGameMap[message.user_id] ? "bg-blue-500 shadow-[0_0_6px_rgba(96,165,250,0.9)]" : "bg-green-500"}`} />
                     ) : null}
 
-                    <span className="text-xs text-gray-400">{formatTime(message.created_at)}</span>
+                    <span className="chat-time">{formatTime(message.created_at)}</span>
 
                     {message.user_id &&
                       message.user_id !== user?.id &&
@@ -1179,7 +1181,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                           className="h-6 w-6 p-0"
                           title="Özel mesaj gönder"
                         >
-                          <Mail className="w-3 h-3 text-chat-600" />
+                          <Mail className="w-3.5 h-3.5 text-emerald-700" />
                         </Button>
                       )}
                   </div>
@@ -1191,21 +1193,19 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                         className="p-1 rounded"
                         title="Mesajı bildir"
                       >
-                        <Flag className="w-3 h-3 text-orange-500" />
+                        <Flag className="w-3.5 h-3.5 text-orange-600" />
                       </button>
                     )}
                     {message.user_id === user?.id && (
                       <button onClick={() => deleteMessage(message.id)} className="p-1 rounded" title="Mesajı sil">
-                        <Trash2 className="w-3 h-3 text-red-500" />
+                        <Trash2 className="w-3.5 h-3.5 text-red-600" />
                       </button>
                     )}
                   </div>
                 </div>
 
                 <div
-                  className={`text-gray-200 break-words ${
-                    isBotUsername(message.username) ? "font-medium text-blue-300" : ""
-                  }`}
+                  className={`chat-text ${isBotUsername(message.username) ? "chat-text-bot" : ""}`}
                 >
                   {message.message}
                 </div>
@@ -1217,10 +1217,8 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                         <button
                           key={emoji}
                           onClick={() => toggleReaction(message.id, emoji)}
-                          className={`flex items-center space-x-1 px-2 py-0.5 rounded-full text-xs ${
-                            reactions.some((r) => r.user_id === user?.id)
-                              ? "bg-green-500/20 text-green-300 border border-green-500/30"
-                              : "bg-white/10 border border-transparent text-gray-300"
+                          className={`chat-reaction ${
+                            reactions.some((r) => r.user_id === user?.id) ? "chat-reaction-active" : ""
                           }`}
                         >
                           <span>{emoji}</span>
@@ -1229,7 +1227,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                       ))}
 
                     {showEmojiPicker === message.id ? (
-                      <div className="flex items-center gap-1 bg-[#2D3436] border border-white/20 rounded-full pl-2 pr-1 py-0.5">
+                      <div className="chat-reaction-picker">
                         {["🙂", "🙏", "👍", "👎", "❤️", "😂", "😮", "😢", "🤔", "🔥"].map((emoji) => (
                           <button
                             key={emoji}
@@ -1244,7 +1242,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                         ))}
                         <button
                           onClick={() => setShowEmojiPicker(null)}
-                          className="ml-1 w-7 h-7 flex items-center justify-center rounded-full bg-white/10 text-white text-sm font-bold active:scale-90 transition-transform"
+                          className="chat-reaction-close"
                           aria-label="Kapat"
                         >
                           ✕
@@ -1253,7 +1251,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                     ) : (
                       <button
                         onClick={() => setShowEmojiPicker(message.id)}
-                        className="text-gray-400 px-1.5 py-0.5 rounded-full text-xs"
+                        className="chat-reaction"
                         title="Tepki ekle"
                       >
                         😀+
@@ -1272,14 +1270,14 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
 
           {/* Typing indicator — animasyon kaldırıldı */}
           {typingUsers.size > 0 && (
-            <div className="flex items-center space-x-2 text-green-400 text-sm italic p-2 bg-white/5 rounded-lg">
+            <div className="chat-note">
               <span>•••</span>
               <span>{Array.from(typingUsers).slice(0, 2).join(", ")} yazıyor...</span>
             </div>
           )}
 
           {isAiTyping && (
-            <div className="flex items-center gap-2 px-2 py-1 text-[12px] text-blue-300">
+            <div className="chat-note">
               <Lottie animationData={aiRobotAnim} loop autoplay style={{ width: 28, height: 28 }} />
               <span>{AI_BOT_NAME} yazıyor...</span>
             </div>
@@ -1289,8 +1287,8 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
       </ScrollArea>
 
       {/* Message Input */}
-      <div className="p-4 bg-[#2D3436] border-t border-white/10">
-        <div className="flex space-x-2">
+      <div className="chat-composer">
+        <div className="chat-composer-row">
           <Input
             value={newMessage}
             onChange={handleInputChange}
@@ -1303,18 +1301,18 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
             spellCheck={true}
             inputMode="text"
             enterKeyHint="send"
-            className={`flex-1 bg-white/10 border-white/20 text-white ${isCoolingDown ? "placeholder:text-red-400/70" : "placeholder:text-gray-400"}`}
+            className={`chat-input ${isCoolingDown ? "chat-input-wait" : ""}`}
           />
           <Button
             onClick={() => { playSound("buttonClick"); sendMessage(); }}
             disabled={!newMessage.trim() || isLoading || isCoolingDown}
-            size="sm"
-            className="px-4 bg-green-600 text-white"
+            className="chat-send"
+            aria-label="Gönder"
           >
             <Send className="w-4 h-4" />
           </Button>
         </div>
-        <div className="text-xs text-gray-400 mt-1 text-right">{newMessage.length}/200</div>
+        <div className="chat-counter">{newMessage.length}/200</div>
       </div>
     </>
   );

@@ -28,3 +28,7 @@
 - Tournament creation portals reuse the locally scoped tournament theme; waiting-page toast styling is gated by the mounted page marker so both toast renderers match without changing global notifications.
 
 - Tournament waiting and bracket screens (loading, champion and eliminated states included) mount under `.tournament-page` with `MatchBackground` and take their look from the shared `tournament-surface-*`, `tournament-row*`, `tournament-banner*` classes in src/index.css; this keeps every tournament screen in one theme without per-page colour utilities.
+
+- Chat screens (global, private list, private chat, blocked) mount under `.chat-page` with `MatchBackground` and take their look from the `chat-*` classes in src/index.css; this keeps every chat view in one green theme without per-component colour utilities.
+
+- The Android activity declares `android:windowSoftInputMode="adjustResize"` in AndroidManifest.xml (the `android.windowSoftInputMode` key in capacitor.config.ts is not read by Capacitor); Capacitor already shrinks the WebView for the keyboard, so the window must not also pan.

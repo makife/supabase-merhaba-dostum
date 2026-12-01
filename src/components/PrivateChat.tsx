@@ -384,38 +384,24 @@ export function PrivateChat({ chatId, otherUser, onBack }: PrivateChatProps) {
   };
 
   return (
-    <div className="w-full h-full flex flex-col bg-gradient-to-b from-[#2D3436] to-[#3d4548]">
-      {/* Header - Back button ve kullanıcı bilgisi */}
-      <div className="flex items-center space-x-3 p-4 border-b border-white/10 bg-[#2D3436]">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => {
-            console.log("🔙 Back butonuna basıldı - Sohbet kapatılıyor:", chatId);
-            removeActivePrivateChat(chatId); // Manuel olarak da kaldır
-            onBack();
-          }}
-          className="flex-shrink-0 text-white hover:bg-white/10"
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </Button>
-
-        {/* Avatar - UserAvatar yerine direkt Avatar kullanıyoruz */}
-        <Avatar className="w-8 h-8">
+    <div className="w-full h-full flex flex-col">
+      {/* Karşı kullanıcı kartı */}
+      <div className="chat-card chat-peer">
+        <Avatar className="w-9 h-9">
           <AvatarImage src={otherUser.avatar_url} alt={otherUser.username} />
-          <AvatarFallback className="bg-green-500/20 text-green-400 text-xs">
+          <AvatarFallback className="bg-emerald-100 text-emerald-800 text-xs font-bold">
             {otherUser.username?.charAt(0)?.toUpperCase() || "U"}
           </AvatarFallback>
         </Avatar>
 
         <div className="flex-1 min-w-0">
-          <h3 className="font-semibold text-sm truncate text-white">{otherUser.username}</h3>
-          <p className="text-xs text-gray-400">Özel sohbet</p>
+          <h3 className="chat-user-name">{otherUser.username}</h3>
+          <p className="chat-user-meta">Özel sohbet</p>
         </div>
       </div>
 
-      <ScrollArea className="flex-1 p-4 overflow-hidden">
-        <div className="space-y-4">
+      <ScrollArea className="flex-1 px-3.5 pb-2 overflow-hidden">
+        <div className="chat-list pb-3">
           {messages.map((message) => (
             <div
               key={message.id}
@@ -425,27 +411,21 @@ export function PrivateChat({ chatId, otherUser, onBack }: PrivateChatProps) {
                 {message.sender_id !== user?.id && (
                   <button
                     onClick={() => handleReportMessage(message.id, message.sender_id)}
-                    className="opacity-70 group-hover:opacity-100 transition-opacity p-1 hover:bg-orange-100 rounded mb-1 flex-shrink-0"
+                    className="chat-icon-action bg-white/80 mb-1 flex-shrink-0"
                     title="Mesajı bildir"
                   >
-                    <Flag className="w-3 h-3 text-orange-500" />
+                    <Flag className="w-3.5 h-3.5 text-orange-600" />
                   </button>
                 )}
 
                 <div
-                  className={`p-3 rounded-lg min-w-0 overflow-hidden ${
-                    message.sender_id === user?.id
-                      ? "bg-gradient-to-r from-green-500 to-green-600 text-white"
-                      : "bg-white/10 text-gray-200"
-                  }`}
+                  className={`chat-card chat-bubble ${message.sender_id === user?.id ? "chat-bubble-own" : ""}`}
                 >
-                  <div className="break-all overflow-hidden text-sm whitespace-pre-wrap">
+                  <div className="chat-bubble-text">
                     {linkifyText(message.message)}
                   </div>
                   <div
-                    className={`text-xs mt-1 flex items-center justify-end gap-1 ${
-                      message.sender_id === user?.id ? "text-white/70" : "text-gray-400"
-                    }`}
+                    className="chat-bubble-meta"
                   >
                     <span>{formatTime(message.created_at)}</span>
                     {message.sender_id === user?.id &&
@@ -463,10 +443,8 @@ export function PrivateChat({ chatId, otherUser, onBack }: PrivateChatProps) {
         </div>
       </ScrollArea>
 
-      <Separator className="bg-white/10" />
-
-      <div className="p-4 bg-[#2D3436] border-t border-white/10">
-        <div className="flex space-x-2">
+      <div className="chat-composer">
+        <div className="chat-composer-row">
           <Input
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
@@ -479,18 +457,18 @@ export function PrivateChat({ chatId, otherUser, onBack }: PrivateChatProps) {
             spellCheck={true}
             inputMode="text"
             enterKeyHint="send"
-            className={`flex-1 bg-white/10 border-white/20 text-white focus:border-green-400/50 focus:ring-green-400/30 ${isCoolingDown ? "placeholder:text-red-400/70" : "placeholder:text-gray-400"}`}
+            className={`chat-input ${isCoolingDown ? "chat-input-wait" : ""}`}
           />
           <Button
             onClick={() => { playSound("buttonClick"); sendMessage(); }}
             disabled={!newMessage.trim() || isLoading || isCoolingDown}
-            size="sm"
-            className="px-3 flex-shrink-0 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white"
+            className="chat-send"
+            aria-label="Gönder"
           >
             <Send className="w-4 h-4" />
           </Button>
         </div>
-        <div className="text-xs text-gray-400 mt-1 text-right">{newMessage.length}/500</div>
+        <div className="chat-counter">{newMessage.length}/500</div>
       </div>
 
       {/* Report Dialog */}

@@ -99,3 +99,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Özel/genel turnuva bekleme sayfaları turnuva temasında
 - [x] Eşleşme tablosu (yükleme, elenme, şampiyon dahil) turnuva temasında
 - Canlı turnuva akışı oturum açılamadığı için denenmedi; görünüm 393×665 ve 360×640'ta gerçek stillerle kontrol edildi
+
+## Sohbet sayfası görünümü
+- [x] Yeşil harfli arka plan, yeni yazı tipi ve açık kartlar (genel sohbet, özel sohbet listesi, özel sohbet, engellenenler)
+- [x] Android'de klavye açılırken ekranın yukarı kayması için pencere ayarı (cihazda denenmedi)

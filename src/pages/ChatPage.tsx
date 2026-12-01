@@ -10,12 +10,12 @@ import { ArrowLeft, Users, MessageCircle, Hash, Home, Dot, Mail, UserX, UserChec
 import { ChatMiniMenu } from "@/components/ChatMiniMenu";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { GlobalChat } from "@/components/GlobalChat";
+import MatchBackground from "@/components/MatchBackground";
 import { PrivateChat } from "@/components/PrivateChat";
 import { UserAvatar } from "@/components/UserAvatar";
 import { useChatNotifications } from "@/hooks/useChatNotifications";
 import { useUserBlocking } from "@/hooks/useUserBlocking";
 import { usePageResync } from "@/hooks/useGlobalResync";
-import { useFontReady } from "@/hooks/useFontReady";
 import { IN_GAME_STATUS_POLL_MS, getInGameActivityThreshold } from "@/utils/playerActivityStatus";
 import { toast } from "sonner";
 import { isUserPremium } from "@/components/VipBadge";
@@ -48,7 +48,6 @@ interface BanInfo {
 
 export default function ChatPage() {
   const navigate = useNavigate();
-  const bungeeReady = useFontReady("700 1.25rem Bungee");
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { profile, onlineUsers, isUserOnline, isSystemConnected } = useUser();
@@ -382,257 +381,198 @@ export default function ChatPage() {
 
   // Ortak header bileşeni - Mini floating menü ile güncellenmiş versiyon
   const renderHeader = (title: string, subtitle: string, showBackButton: boolean = false) => (
-    <div className="bg-gradient-to-r from-[#2D3436] via-[#3d4548] to-[#636E72] text-white p-6 border-b border-white/10 h-[120px]">
-      <div className="flex flex-col h-full justify-end">
-        {/* Alt kısım - Başlık ve Butonlar aynı hizada */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            {showBackButton && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  playSound("buttonClick");
-                  if (viewMode === "private-chat") {
-                    handleViewChange("users");
-                  } else {
-                    handleViewChange("global");
-                  }
-                }}
-                className="px-2 py-2 rounded-lg bg-gradient-to-r from-orange-500 to-orange-600 text-white border-2 border-orange-300 font-semibold"
-              >
-                <ArrowLeft className="w-5 h-5" />
-              </Button>
-            )}
-
-            <div className="flex flex-col">
-              <div className="flex items-center gap-2">
-                {title === "KELİMELE SOHBET" && (
-                  <img src="/icons/sohbet-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-                )}
-                {title === "Özel Sohbet" && (
-                  <img src="/icons/ozelsohbet-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-                )}
-                {title === "Yasaklı" && (
-                  <img src="/icons/engellediklerim-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-                )}
-                <h1
-                  className="text-xl font-bold font-bungee tracking-wider uppercase bg-gradient-to-r from-yellow-300 via-white to-yellow-300 bg-clip-text text-transparent drop-shadow-lg"
-                  style={{ visibility: bungeeReady ? "visible" : "hidden" }}
-                >
-                  {title}
-                </h1>
-              </div>
-            </div>
-          </div>
-
-          {/* Mini Floating Menu - Sadece global view'da göster */}
-          {viewMode === "global" && (
-            <ChatMiniMenu
-              onViewChange={handleViewChange}
-              onGoHome={handleBackToMenu}
-              currentView={viewMode}
-              onOpenChange={setIsMiniMenuOpen}
-              privateUnreadCount={unreadCount}
-            />
-
-          )}
-
-          {/* Diğer view'larda sadece Ana Sayfa butonu */}
-          {viewMode !== "global" && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                playSound("buttonClick");
-                handleBackToMenu();
-              }}
-              className="px-2 py-2 rounded-lg bg-gradient-to-r from-purple-500 to-purple-600 text-white border-2 border-purple-300 font-semibold sm:px-3"
-            >
-              <Home className="w-4 h-4 sm:w-5 sm:h-5 sm:mr-1" />
-              <span className="text-xs hidden sm:inline">Ana Sayfa</span>
-            </Button>
-          )}
+    <div className="chat-header">
+      <div className="chat-header-main">
+        {showBackButton && (
+          <Button
+            variant="ghost"
+            onClick={() => {
+              playSound("buttonClick");
+              if (viewMode === "private-chat") {
+                handleViewChange("users");
+              } else {
+                handleViewChange("global");
+              }
+            }}
+            className="match-chip match-chip-icon"
+            aria-label="Geri"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+        )}
+        {title === "Sohbet" && <img src="/icons/sohbet-gorsel.svg" alt="" className="chat-header-icon" />}
+        {title === "Özel Sohbet" && <img src="/icons/ozelsohbet-gorsel.svg" alt="" className="chat-header-icon" />}
+        {title === "Yasaklı" && <img src="/icons/engellediklerim-gorsel.svg" alt="" className="chat-header-icon" />}
+        <div className="min-w-0">
+          <h1 className="chat-title">{title}</h1>
+          {subtitle && <p className="chat-subtitle">{subtitle}</p>}
         </div>
       </div>
+
+      {/* Mini Floating Menu - Sadece global view'da göster */}
+      {viewMode === "global" && (
+        <ChatMiniMenu
+          onViewChange={handleViewChange}
+          onGoHome={handleBackToMenu}
+          currentView={viewMode}
+          onOpenChange={setIsMiniMenuOpen}
+          privateUnreadCount={unreadCount}
+        />
+      )}
+
+      {/* Diğer view'larda sadece Ana Sayfa butonu */}
+      {viewMode !== "global" && (
+        <Button
+          variant="ghost"
+          onClick={() => {
+            playSound("buttonClick");
+            handleBackToMenu();
+          }}
+          className="match-chip match-chip-icon"
+          aria-label="Ana Sayfa"
+        >
+          <Home className="w-5 h-5" />
+        </Button>
+      )}
     </div>
   );
 
   const renderUsersList = () => {
+    const visibleUsers = allUsers.filter((user) => !isUserBlocked(user.id));
     return (
-      <div className="h-full overflow-y-auto bg-gradient-to-b from-[#2D3436] to-[#3d4548] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0">
-        <div className="p-4 space-y-3">
-          {allUsers.length === 0 ? (
-            <div className="text-center py-12 text-gray-400">
-              <div className="bg-white/10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Users className="w-10 h-10 text-gray-400" />
-              </div>
-              <p className="text-lg font-medium text-white/80">Henüz özel mesajınız yok</p>
-              <p className="text-sm text-gray-400">Global sohbetten birine özel mesaj gönderin</p>
+      <div className="chat-scroll">
+        {visibleUsers.length === 0 ? (
+          <div className="chat-empty">
+            <div className="chat-empty-icon">
+              <Users className="w-9 h-9" />
             </div>
-          ) : (
-            allUsers
-              .filter((user) => !isUserBlocked(user.id))
-              .map((targetUser) => {
-                const unreadCount = unreadCounts[targetUser.id] || 0;
-                const hasHistory = Object.keys(unreadCounts).includes(targetUser.id) || unreadCount > 0;
+            <p className="chat-empty-title">Henüz özel mesajınız yok</p>
+            <p className="chat-empty-text">Genel sohbetten birine özel mesaj gönderin</p>
+          </div>
+        ) : (
+          <div className="chat-list">
+            {visibleUsers.map((targetUser) => {
+              const unreadCount = unreadCounts[targetUser.id] || 0;
+              const isActive = isUserOnline(targetUser.id) || targetUser.in_game;
 
-                return (
-                  <Card
-                    key={targetUser.id}
-                    className={`p-4 cursor-pointer border rounded-xl ${
-                      unreadCount > 0
-                        ? "border-green-400/50 bg-white/15"
-                        : hasHistory
-                          ? "border-white/20 bg-white/10"
-                          : "border-white/10 bg-white/5"
-                    }`}
-                    onClick={() => startPrivateChat(targetUser)}
-                  >
-                    <div className="flex items-center space-x-3">
-                      <UserAvatar
-                        src={targetUser.avatar_url}
-                        alt={targetUser.username}
-                        fallback={targetUser.username.charAt(0).toUpperCase()}
-                        size="sm"
-                        isPremium={isUserPremium(targetUser.premium_until)}
-                      className={`${unreadCount > 0 ? "ring-2 ring-chat-500 ring-offset-2" : ""} border-2 ${
-                          isUserOnline(targetUser.id) || targetUser.in_game
-                            ? "border-green-400"
-                            : "border-gray-300"
+              return (
+                <div
+                  key={targetUser.id}
+                  className={`chat-card chat-user-card ${unreadCount > 0 ? "chat-user-card-unread" : ""}`}
+                  onClick={() => startPrivateChat(targetUser)}
+                >
+                  <UserAvatar
+                    src={targetUser.avatar_url}
+                    alt={targetUser.username}
+                    fallback={targetUser.username.charAt(0).toUpperCase()}
+                    size="sm"
+                    isPremium={isUserPremium(targetUser.premium_until)}
+                    className={`border-2 ${isActive ? "border-green-500" : "border-gray-300"}`}
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="chat-user-name">{targetUser.username}</p>
+                    {unreadCount > 0 ? (
+                      <p className="chat-user-meta chat-user-meta-unread">{unreadCount} okunmamış mesaj</p>
+                    ) : (
+                      <p className="chat-user-meta">
+                        {targetUser.in_game ? "Maçta" : isActive ? "Çevrimiçi" : "Mesaj geçmişi var"}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {isActive ? (
+                      <div
+                        className={`w-3.5 h-3.5 rounded-full border border-white ${
+                          targetUser.in_game ? "bg-blue-500" : "bg-green-500"
                         }`}
+                        title={targetUser.in_game ? "Maçta" : "Çevrimiçi"}
                       />
-                      <div className="flex-1 min-w-0">
-                        <p className="font-semibold text-white truncate text-lg">{targetUser.username}</p>
-                        {unreadCount > 0 ? (
-                          <p className="text-sm text-green-400 font-bold">{unreadCount} okunmamış mesaj</p>
-                        ) : hasHistory ? (
-                          <p className="text-sm text-gray-300 font-medium">Mesaj geçmişi var</p>
-                        ) : (
-                          <p className="text-sm text-gray-400">Özel mesaj gönder</p>
-                        )}
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        {isUserOnline(targetUser.id) || targetUser.in_game ? (
-                          <div
-                            className={`w-4 h-4 rounded-full border border-white ${
-                              targetUser.in_game
-                                ? "bg-blue-500 shadow-[0_0_6px_rgba(96,165,250,0.9)]"
-                                : "bg-green-500 shadow-sm"
-                            }`}
-                            title={targetUser.in_game ? "Maçta" : "Çevrimiçi"}
-                          />
-                        ) : null}
-                        {unreadCount > 0 && (
-                          <div className="w-7 h-7 bg-gradient-to-r from-red-500 to-red-600 rounded-full flex items-center justify-center text-xs text-white font-bold">
-                            {unreadCount > 9 ? "9+" : unreadCount}
-                          </div>
-                        )}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (isUserBlocked(targetUser.id)) {
-                              unblockUser(targetUser.id);
-                              toast.success("Kullanıcı engeli kaldırıldı");
-                            } else {
-                              blockUser(targetUser.id);
-                              toast.success("Kullanıcı engellendi");
-                            }
-                          }}
-                          className={`p-1 h-7 w-7 ${isUserBlocked(targetUser.id) ? "text-green-500 hover:text-green-600" : "text-red-500 hover:text-red-600"}`}
-                          title={isUserBlocked(targetUser.id) ? "Engeli Kaldır" : "Kullanıcıyı Engelle"}
-                        >
-                          {isUserBlocked(targetUser.id) ? (
-                            <UserCheck className="w-4 h-4" />
-                          ) : (
-                            <UserX className="w-4 h-4" />
-                          )}
-                        </Button>
-                        {/* 🗑️ SİL BUTONU - Sağ üstte */}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            deletePrivateChat(targetUser.id);
-                          }}
-                          className="p-1 h-7 w-7 text-red-500 hover:text-red-600 hover:bg-red-500/10"
-                          title="Sohbeti Sil"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </Card>
-                );
-              })
-          )}
-        </div>
+                    ) : null}
+                    {unreadCount > 0 && <div className="chat-badge">{unreadCount > 9 ? "9+" : unreadCount}</div>}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        blockUser(targetUser.id);
+                        toast.success("Kullanıcı engellendi");
+                      }}
+                      className="chat-icon-action"
+                      title="Kullanıcıyı Engelle"
+                      aria-label="Kullanıcıyı Engelle"
+                    >
+                      <UserX className="w-4 h-4 text-red-600" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deletePrivateChat(targetUser.id);
+                      }}
+                      className="chat-icon-action"
+                      title="Sohbeti Sil"
+                      aria-label="Sohbeti Sil"
+                    >
+                      <Trash2 className="w-4 h-4 text-red-600" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   };
 
   const renderBlockedUsersList = () => (
-    <div className="h-full overflow-y-auto p-4 bg-gradient-to-b from-[#2D3436] to-[#3d4548] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:!hidden [&::-webkit-scrollbar]:!w-0 [&::-webkit-scrollbar]:!h-0">
-      <div className="space-y-3">
-        {blockedUsers.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
-            <UserX className="w-16 h-16 mx-auto mb-4 opacity-30 text-gray-500" />
-            <h3 className="text-lg font-medium mb-2 text-white/80">Engellenen kullanıcı yok</h3>
-            <p className="text-sm text-gray-400">Kullanıcıları engellemek için kullanıcılar listesini kullanın</p>
+    <div className="chat-scroll">
+      {blockedUsers.length === 0 ? (
+        <div className="chat-empty">
+          <div className="chat-empty-icon">
+            <UserX className="w-9 h-9" />
           </div>
-        ) : (
-          allUsers
+          <p className="chat-empty-title">Engellenen kullanıcı yok</p>
+          <p className="chat-empty-text">Kullanıcıları engellemek için özel sohbet listesini kullanın</p>
+        </div>
+      ) : (
+        <div className="chat-list">
+          {allUsers
             .filter((user) => blockedUsers.includes(user.id))
             .map((blockedUser) => (
-              <Card
-                key={blockedUser.id}
-                className="p-4 border-red-500/30 bg-red-500/10 hover:bg-red-500/15 transition-colors"
-              >
-                <div className="flex items-center space-x-3">
-                  <div
-                    className="cursor-pointer"
-                    onClick={() => navigate(`/profile/${blockedUser.id}`, { state: { from: "/chat" } })}
-                  >
-                    <UserAvatar
-                      src={blockedUser.avatar_url}
-                      alt={blockedUser.username}
-                      fallback={blockedUser.username.charAt(0).toUpperCase()}
-                      size="md"
-                      className="border-2 border-red-300 opacity-60"
-                    />
-                  </div>
-                  <div
-                    className="flex-1 min-w-0 cursor-pointer"
-                    onClick={() => navigate(`/profile/${blockedUser.id}`, { state: { from: "/chat" } })}
-                  >
-                    <p className="font-medium text-red-300 truncate hover:text-red-200 transition-colors">
-                      {blockedUser.username}
-                    </p>
-                    <p className="text-sm text-red-400 flex items-center">
-                      <UserX className="w-3 h-3 mr-1" />
-                      Engellendi
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      unblockUser(blockedUser.id);
-                      toast.success(`${blockedUser.username} engellemeden kaldırıldı`);
-                    }}
-                    className="text-xs px-3 py-1 h-8 text-green-400 border-green-400/50 hover:bg-green-500/20"
-                  >
-                    <UserCheck className="w-3 h-3 mr-1" />
-                    Engeli Kaldır
-                  </Button>
+              <div key={blockedUser.id} className="chat-card chat-user-card chat-user-card-blocked">
+                <div
+                  className="cursor-pointer"
+                  onClick={() => navigate(`/profile/${blockedUser.id}`, { state: { from: "/chat" } })}
+                >
+                  <UserAvatar
+                    src={blockedUser.avatar_url}
+                    alt={blockedUser.username}
+                    fallback={blockedUser.username.charAt(0).toUpperCase()}
+                    size="md"
+                    className="border-2 border-red-300 opacity-70"
+                  />
                 </div>
-              </Card>
-            ))
-        )}
-      </div>
+                <div
+                  className="flex-1 min-w-0 cursor-pointer"
+                  onClick={() => navigate(`/profile/${blockedUser.id}`, { state: { from: "/chat" } })}
+                >
+                  <p className="chat-user-name">{blockedUser.username}</p>
+                  <p className="chat-user-meta chat-user-meta-blocked">Engellendi</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    unblockUser(blockedUser.id);
+                    toast.success(`${blockedUser.username} engellemeden kaldırıldı`);
+                  }}
+                  className="chat-pill"
+                >
+                  Engeli Kaldır
+                </Button>
+              </div>
+            ))}
+        </div>
+      )}
     </div>
   );
 
@@ -643,7 +583,7 @@ export default function ChatPage() {
       return (
         <div className="h-full flex flex-col">
           {/* Header — blur almaz */}
-          {renderHeader(`KELİMELE - ${selectedUser.username}`, "Özel Sohbet", true)}
+          {renderHeader("Özel Sohbet", "", true)}
           <div className="flex-1 min-h-0">
             <PrivateChat chatId={activeChatId} otherUser={selectedUser} onBack={() => handleViewChange("users")} />
           </div>
@@ -679,7 +619,7 @@ export default function ChatPage() {
     return (
       <div className="h-full flex flex-col">
         {/* Header — ChatMiniMenu burada, blur almaz */}
-        {renderHeader("KELİMELE SOHBET", `${onlineUsers.length} kişi çevrimiçi`)}
+        {renderHeader("Sohbet", `${onlineUsers.length} kişi çevrimiçi`)}
         <div className="flex-1 min-h-0">
           <GlobalChat isOpen={true} onClose={() => {}} isFullPage={true} onStartPrivateChat={startPrivateChat} />
         </div>
@@ -723,9 +663,9 @@ export default function ChatPage() {
   }, [user?.id]);
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-gradient-to-br from-[#2D3436] via-[#434d50] to-[#636E72]">
-      {/* Ana wrapper — blur YOK burada, blur renderContent içinde içerik div'ine veriliyor */}
-      <div className="flex-1 flex flex-col min-h-0 max-w-4xl w-full mx-auto bg-[#2D3436]/80 border-x border-white/10 overflow-hidden">
+    <div className="chat-page fixed inset-0 flex flex-col overflow-hidden">
+      <MatchBackground />
+      <div className="chat-shell">
         {/* Content Area */}
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">{renderContent()}</div>
       </div>
