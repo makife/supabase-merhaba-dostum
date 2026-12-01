@@ -25,6 +25,7 @@ export type Database = {
           store_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           force_update?: boolean
           id?: string
@@ -57,6 +58,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           condition_type: string
           condition_value: number
@@ -86,6 +88,7 @@ export type Database = {
           reason: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           banned_by?: string | null
           banned_until: string
@@ -111,6 +114,7 @@ export type Database = {
           severity: number | null
           word: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: number
@@ -139,6 +143,7 @@ export type Database = {
           username: string
           words_found: number
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           challenge_type: string
@@ -181,6 +186,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           best_word?: string | null
@@ -230,6 +236,7 @@ export type Database = {
           user_id: string
           words_created: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -272,6 +279,7 @@ export type Database = {
           message: string
           name: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email: string
@@ -297,6 +305,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           friend_id: string
@@ -324,6 +333,7 @@ export type Database = {
           submitted_at: string | null
           word: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           player_id?: string | null
@@ -367,6 +377,7 @@ export type Database = {
           score: number | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_bot?: boolean | null
@@ -429,6 +440,7 @@ export type Database = {
           version: number
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           countdown_started_at?: string | null
           created_at?: string | null
@@ -502,6 +514,7 @@ export type Database = {
           user_id: string
           words_count: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           game_duration?: number
@@ -536,6 +549,7 @@ export type Database = {
           room_id: string
           word: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           direction?: string | null
@@ -590,6 +604,7 @@ export type Database = {
           user_id: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -627,6 +642,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string | null
@@ -661,6 +677,7 @@ export type Database = {
           room_data: Json | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           current_players?: number
@@ -693,6 +710,7 @@ export type Database = {
           score: number | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -717,6 +735,7 @@ export type Database = {
           message_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           emoji: string
@@ -748,6 +767,7 @@ export type Database = {
           status: Database["public"]["Enums"]["report_status"] | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           description?: string | null
@@ -792,6 +812,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           avg_score?: number | null
           best_game_score?: number | null
@@ -830,6 +851,7 @@ export type Database = {
           type: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -867,6 +889,7 @@ export type Database = {
           player_id: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -895,6 +918,7 @@ export type Database = {
           senyaz_given: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claimed_at?: string
           degistir_given?: number
@@ -931,6 +955,7 @@ export type Database = {
           user1_id: string | null
           user2_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id: string
@@ -957,6 +982,7 @@ export type Database = {
           recipient_id: string | null
           sender_id: string | null
         }
+        ComputedFields: never
         Insert: {
           chat_id?: string | null
           created_at?: string | null
@@ -1061,6 +1087,7 @@ export type Database = {
           win_streak: number | null
           wins: number | null
         }
+        ComputedFields: never
         Insert: {
           accepts_game_invites?: boolean
           active_chat_id?: string | null
@@ -1192,6 +1219,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           opt_out_until: string
@@ -1225,6 +1253,7 @@ export type Database = {
           status: string
           to_user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           from_user_id?: string | null
@@ -1270,6 +1299,7 @@ export type Database = {
           rejected_from: string
           room_code: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1292,6 +1322,7 @@ export type Database = {
           read_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           message_id: string
           read_at?: string
@@ -1320,6 +1351,7 @@ export type Database = {
           id: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -1345,6 +1377,7 @@ export type Database = {
           updated_at: string
           value: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -1381,6 +1414,7 @@ export type Database = {
           updated_at: string | null
           winner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           countdown_started_at?: string | null
           created_at?: string | null
@@ -1436,6 +1470,7 @@ export type Database = {
           tournament_id: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           is_bot?: boolean | null
@@ -1474,6 +1509,7 @@ export type Database = {
           tournament_id: string
           winner_id: string
         }
+        ComputedFields: never
         Insert: {
           awarded_at?: string
           final_match_id?: string | null
@@ -1532,6 +1568,7 @@ export type Database = {
           timeout_duration: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string | null
@@ -1579,6 +1616,7 @@ export type Database = {
           id: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           badge_id?: string | null
           earned_at?: string | null
@@ -1619,6 +1657,7 @@ export type Database = {
           reason: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           banned_at?: string | null
           banned_by?: string | null
@@ -1649,6 +1688,7 @@ export type Database = {
           id: string
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           blocked_id: string
           blocker_id: string
@@ -1688,6 +1728,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           item_type: string
@@ -1711,6 +1752,7 @@ export type Database = {
           last_seen: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           is_online?: boolean | null
           last_online_notified_at?: string | null
@@ -1743,6 +1785,7 @@ export type Database = {
           purchased_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at?: string | null
           id?: string
@@ -1770,6 +1813,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -1799,6 +1843,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           active_avatar_frame?: string | null
           active_music_pack?: string | null
@@ -1843,6 +1888,7 @@ export type Database = {
           user_id: string
           week_start: string
         }
+        ComputedFields: never
         Insert: {
           avg_score?: number | null
           best_game_score?: number | null
@@ -1881,6 +1927,7 @@ export type Database = {
           reward_value: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date?: string
@@ -1910,6 +1957,7 @@ export type Database = {
           length: number
           word: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           difficulty?: number | null
@@ -1963,8 +2011,14 @@ export type Database = {
         }
         Returns: Json
       }
-      auto_set_users_offline: { Args: never; Returns: undefined }
-      auto_start_countdown_finished_games: { Args: never; Returns: undefined }
+      auto_set_users_offline: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      auto_start_countdown_finished_games: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       award_badge_with_notification: {
         Args: { p_badge_id: string; p_badge_name: string; p_user_id: string }
         Returns: undefined
@@ -1973,7 +2027,10 @@ export type Database = {
         Args: { p_bonus_points: number; p_user_id: string }
         Returns: undefined
       }
-      award_kelime_avi_boost: { Args: never; Returns: Json }
+      award_kelime_avi_boost: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       award_kelimele_badge: { Args: { p_user_id: string }; Returns: boolean }
       award_tournament_win_if_final: {
         Args: {
@@ -2008,9 +2065,12 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
-      check_and_finish_expired_games: { Args: never; Returns: undefined }
+      check_and_finish_expired_games: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       check_and_refresh_credits:
-        | { Args: never; Returns: undefined }
+        | { Args: Record<PropertyKey, never>; Returns: undefined }
         | { Args: { user_id: string }; Returns: undefined }
       check_memory_game_cooldown: {
         Args: { p_hours_ago: number; p_user_id: string }
@@ -2047,13 +2107,31 @@ export type Database = {
         Returns: Json[]
       }
       claim_premium_daily_jokers: { Args: { p_user_id: string }; Returns: Json }
-      claim_score_boost: { Args: never; Returns: Json }
-      cleanup_expired_bans: { Args: never; Returns: undefined }
-      cleanup_expired_matchmaking_rooms: { Args: never; Returns: undefined }
-      cleanup_expired_rematch_requests: { Args: never; Returns: undefined }
-      cleanup_expired_rooms: { Args: never; Returns: undefined }
-      cleanup_expired_tournaments: { Args: never; Returns: undefined }
-      cleanup_old_messages: { Args: never; Returns: undefined }
+      claim_score_boost: { Args: Record<PropertyKey, never>; Returns: Json }
+      cleanup_expired_bans: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_matchmaking_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_rematch_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_expired_tournaments: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      cleanup_old_messages: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       complete_tournament_match: {
         Args: {
           p_match_id: string
@@ -2107,7 +2185,10 @@ export type Database = {
         Args: { p_tournament_id: string; p_user_id: string }
         Returns: boolean
       }
-      delete_user_account: { Args: never; Returns: undefined }
+      delete_user_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       determine_tournament_winner_with_tiebreaker: {
         Args: {
           p_match_id: string
@@ -2118,9 +2199,15 @@ export type Database = {
         }
         Returns: string
       }
-      ensure_bot_tournament_pool: { Args: never; Returns: Json }
-      expire_stale_waiting_rooms: { Args: never; Returns: undefined }
-      export_user_data: { Args: never; Returns: Json }
+      ensure_bot_tournament_pool: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      expire_stale_waiting_rooms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      export_user_data: { Args: Record<PropertyKey, never>; Returns: Json }
       finalize_tournament_score: {
         Args: { p_tournament_id: string; p_user_id: string }
         Returns: Json
@@ -2135,7 +2222,7 @@ export type Database = {
         }[]
       }
       finish_game_room: { Args: { p_room_id: string }; Returns: Json }
-      generate_random_grid: { Args: never; Returns: Json }
+      generate_random_grid: { Args: Record<PropertyKey, never>; Returns: Json }
       get_avatar_url: { Args: { user_id: string }; Returns: string }
       get_daily_top_leaders: {
         Args: { limit_count?: number; target_date?: string }
@@ -2206,7 +2293,7 @@ export type Database = {
           username: string
         }[]
       }
-      get_server_time: { Args: never; Returns: string }
+      get_server_time: { Args: Record<PropertyKey, never>; Returns: string }
       get_tournament_status: {
         Args: { p_tournament_id: string }
         Returns: Json
@@ -2312,7 +2399,10 @@ export type Database = {
         Args: { p_ban_id: string; p_moderator_id: string }
         Returns: Json
       }
-      reset_daily_games: { Args: never; Returns: undefined }
+      reset_daily_games: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       save_memory_game_play: {
         Args: { p_joker_given: string; p_moves: number; p_user_id: string }
         Returns: boolean
@@ -2429,7 +2519,10 @@ export type Database = {
         }
       }
       test_game_completion: { Args: { p_user_id: string }; Returns: undefined }
-      trigger_global_storage_clear: { Args: never; Returns: undefined }
+      trigger_global_storage_clear: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       update_daily_leaderboard:
         | {
             Args: {
