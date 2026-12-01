@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Trophy, Globe, Lock, Check, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Trophy, Globe, Lock, Check, ArrowLeft, Images } from "lucide-react";
 import { useSounds } from "@/hooks/useSounds";
 
 interface CreateTournamentDialogProps {
@@ -28,141 +29,58 @@ const CreateTournamentDialog = ({ open, onOpenChange, loading, onCreate }: Creat
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className="w-[calc(100%-2rem)] max-w-sm rounded-3xl border-0 p-0 shadow-2xl bg-[#16213e] ring-1 ring-white/10"
-      >
-        <div className="px-5 pt-6 pb-4 border-b border-white/5">
-          <div className="flex items-center gap-2">
-            <div className="w-1 h-5 bg-amber-400 rounded-full" />
-            <h2 className="text-sm font-black text-white uppercase tracking-widest">Yeni Turnuva</h2>
-          </div>
-          <p className="text-[11px] text-slate-400 ml-3 mt-1">Turnuvanı kişiselleştir ve oluştur.</p>
+      <DialogContent className="tournament-theme tournament-dialog w-[calc(100%-2rem)] max-w-sm rounded-lg p-0 gap-0 overflow-hidden">
+        <div className="tournament-dialog-header px-5 pt-6 pb-4">
+          <DialogTitle className="tournament-title tournament-dialog-title pr-5">Yeni Turnuva</DialogTitle>
+          <DialogDescription className="tournament-dialog-muted text-xs mt-2">{avatarPickerOpen ? "Kupanın simgesini seç." : "Kupanı hazırla, rekabet başlasın."}</DialogDescription>
         </div>
-
-        <div className="px-5 py-4 space-y-4">
-          {/* Avatar */}
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-              Turnuva Avatarı
-            </label>
+        {avatarPickerOpen ? (
+          <div className="flex flex-col min-h-0">
+            <div className="px-4 pt-3">
+              <Button variant="ghost" className="match-chip" onClick={() => { playSound("buttonClick"); setAvatarPickerOpen(false); }}>
+                <ArrowLeft className="w-4 h-4" /> Geri
+              </Button>
+            </div>
+            <div className="tournament-avatar-grid grid grid-cols-4 gap-2 p-4 overflow-y-auto">
+              {AVATAR_OPTIONS.map((src, i) => (
+                <Button key={src} variant="ghost" aria-label={`Turnuva avatarı ${i + 1}`} aria-pressed={avatar === src}
+                  className="tournament-avatar-choice relative aspect-square h-auto p-2"
+                  onClick={() => { playSound("buttonClick"); setAvatar(src); setAvatarPickerOpen(false); }}>
+                  <img src={src} alt="" className="w-full h-full object-contain" />
+                  {avatar === src && <Check className="tournament-avatar-check absolute right-1 top-1 w-4 h-4" />}
+                </Button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} className="tournament-dialog-form px-5 py-5 space-y-5 overflow-y-auto">
             <div className="flex items-center gap-3">
-              <div className="w-16 h-16 rounded-2xl bg-white/5 ring-1 ring-white/10 overflow-hidden flex items-center justify-center flex-shrink-0">
-                {avatar ? (
-                  <img src={avatar} alt="" className="w-12 h-12 object-contain" />
-                ) : (
-                  <Trophy className="w-7 h-7 text-amber-400" />
-                )}
+              <div className="tournament-dialog-avatar w-16 h-16 shrink-0 flex items-center justify-center">
+                {avatar ? <img src={avatar} alt="Seçili turnuva avatarı" className="w-12 h-12 object-contain" /> : <Trophy className="w-7 h-7" />}
               </div>
-              <button
-                onClick={() => { playSound("buttonClick"); setAvatarPickerOpen(true); }}
-                className="flex-1 h-12 rounded-2xl bg-amber-500/10 ring-1 ring-amber-500/20 hover:bg-amber-500/15 active:scale-95 transition-all text-sm font-semibold text-amber-300"
-              >
-                Avatar Seç
-              </button>
+              <Button type="button" variant="ghost" className="tournament-dialog-secondary flex-1 gap-2 h-11" onClick={() => { playSound("buttonClick"); setAvatarPickerOpen(true); }}>
+                <Images className="w-4 h-4" /> Avatar Seç
+              </Button>
             </div>
-          </div>
-
-          {/* İsim */}
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-              Turnuva İsmi
-            </label>
-            <Input
-              value={name}
-              onChange={(e) => setName(e.target.value.slice(0, 32))}
-              placeholder="Örn: Hafta Sonu Kupası"
-              className="bg-white/5 border-white/10 text-white placeholder:text-slate-500 rounded-xl h-11"
-            />
-          </div>
-
-          {/* Mod */}
-          <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-2 block">
-              Turnuva Modu
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                onClick={() => { playSound("buttonClick"); setIsPrivate(false); }}
-                className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl ring-1 transition-all active:scale-95 ${
-                  !isPrivate
-                    ? "bg-emerald-500/15 ring-emerald-500/30 text-emerald-300"
-                    : "bg-white/4 ring-white/10 text-slate-400"
-                }`}
-              >
-                <Globe className="w-5 h-5" />
-                <span className="text-xs font-bold">Genel</span>
-                <span className="text-[10px] opacity-70">Herkese açık</span>
-              </button>
-              <button
-                onClick={() => { playSound("buttonClick"); setIsPrivate(true); }}
-                className={`flex flex-col items-center gap-1.5 p-3 rounded-2xl ring-1 transition-all active:scale-95 ${
-                  isPrivate
-                    ? "bg-indigo-500/15 ring-indigo-500/30 text-indigo-300"
-                    : "bg-white/4 ring-white/10 text-slate-400"
-                }`}
-              >
-                <Lock className="w-5 h-5" />
-                <span className="text-xs font-bold">Özel</span>
-                <span className="text-[10px] opacity-70">Davetle</span>
-              </button>
+            <div>
+              <label htmlFor="tournament-name" className="tournament-dialog-label block text-xs mb-2">Turnuva İsmi</label>
+              <Input id="tournament-name" value={name} onChange={(e) => setName(e.target.value.slice(0, 32))} placeholder="Örn: Hafta Sonu Kupası" className="tournament-dialog-input h-11 rounded-lg" />
             </div>
-          </div>
-        </div>
-
-        <div className="px-4 pb-4">
-          <button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="w-full h-12 rounded-2xl bg-amber-500/15 ring-1 ring-amber-500/30 hover:bg-amber-500/20 active:scale-95 transition-all text-sm font-bold text-amber-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            <Trophy className="w-4 h-4" />
-            {loading ? "Oluşturuluyor..." : "Turnuvayı Oluştur"}
-          </button>
-        </div>
-
-        {/* Avatar Picker */}
-        {avatarPickerOpen && (
-          <div className="absolute inset-0 z-10 bg-[#16213e] rounded-3xl flex flex-col">
-            <div className="px-5 pt-6 pb-4 border-b border-white/5 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-1 h-5 bg-amber-400 rounded-full" />
-                <h2 className="text-sm font-black text-white uppercase tracking-widest">Avatar Seç</h2>
+            <fieldset>
+              <legend className="tournament-dialog-label text-xs mb-2">Turnuva Modu</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="ghost" aria-pressed={!isPrivate} onClick={() => { playSound("buttonClick"); setIsPrivate(false); }} className="tournament-mode flex-col gap-1.5 h-auto py-3">
+                  <Globe className="w-5 h-5" /><span className="text-xs font-bold">Genel</span><span className="text-[10px]">Herkese açık</span>
+                </Button>
+                <Button type="button" variant="ghost" aria-pressed={isPrivate} onClick={() => { playSound("buttonClick"); setIsPrivate(true); }} className="tournament-mode flex-col gap-1.5 h-auto py-3">
+                  <Lock className="w-5 h-5" /><span className="text-xs font-bold">Özel</span><span className="text-[10px]">Davetle</span>
+                </Button>
               </div>
-              <button
-                onClick={() => { playSound("buttonClick"); setAvatarPickerOpen(false); }}
-                className="w-8 h-8 rounded-xl bg-white/8 ring-1 ring-white/10 flex items-center justify-center active:scale-90 transition-transform"
-              >
-                <X className="w-4 h-4 text-white/70" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-4 py-4">
-              <div className="grid grid-cols-4 gap-2">
-                {AVATAR_OPTIONS.map((src) => {
-                  const selected = avatar === src;
-                  return (
-                    <button
-                      key={src}
-                      onClick={() => {
-                        playSound("buttonClick");
-                        setAvatar(src);
-                        setAvatarPickerOpen(false);
-                      }}
-                      className={`relative aspect-square rounded-2xl bg-white/5 ring-1 transition-all active:scale-95 flex items-center justify-center ${
-                        selected ? "ring-amber-400 bg-amber-500/15" : "ring-white/10 hover:bg-white/10"
-                      }`}
-                    >
-                      <img src={src} alt="" className="w-12 h-12 object-contain" />
-                      {selected && (
-                        <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 flex items-center justify-center">
-                          <Check className="w-3 h-3 text-[#16213e]" />
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+            </fieldset>
+            <Button type="submit" variant="ghost" disabled={loading} className="tournament-create-action w-full min-h-12 gap-2">
+              <Trophy className="w-5 h-5" /><span className="tournament-create-label">{loading ? "Oluşturuluyor..." : "Turnuvayı Oluştur"}</span>
+            </Button>
+          </form>
         )}
       </DialogContent>
     </Dialog>

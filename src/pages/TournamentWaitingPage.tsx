@@ -82,7 +82,7 @@ const TournamentWaitingPage = () => {
   if (loading || !currentTournament) {
     return (
       <div
-        className="fixed inset-0 flex flex-col items-center justify-center"
+        className="tournament-waiting-page fixed inset-0 flex flex-col items-center justify-center"
         style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
       >
         {yukleniyorAnim ? (
@@ -113,7 +113,7 @@ const TournamentWaitingPage = () => {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
+      className="tournament-waiting-page fixed inset-0 flex flex-col text-slate-100 overflow-hidden"
       style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
     >
       {/* Arka plan ışık efekti */}

@@ -24,3 +24,5 @@
 - Lucky wheel: the gold frame image (`public/sansCarkiSeffaf.png`, background removed, centred on the inner disc) stays static while an SVG disc of equal wedges generated from the reward list rotates inside it; the source artwork's wedge count and widths differ from the reward list, so prizes and odds never depend on the image. Styles live in the `wheel-*` classes in src/index.css.
 
 - Tournament list styling uses page-scoped semantic `tournament-*` tokens, top-aligned timing and a compact action footer; this keeps the shared card readable without changing tournament behavior or other pages.
+
+- Tournament creation portals reuse the locally scoped tournament theme; waiting-page toast styling is gated by the mounted page marker so both toast renderers match without changing global notifications.

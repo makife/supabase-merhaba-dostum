@@ -86,3 +86,10 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Açıklama yazılarını kaldır; artı yerine kupa animasyonunu oluşturma düğmesine taşı, yazıyı pembe gölgeli yap.
 - [x] Aktif kartları oluşturma düğmesinden açık mavi gölgeli yap; süreyi üste taşı ve yüksekliği azalt.
 - [x] 360, 393, 430px ve geniş ekranda gerçek sayfa parçaları kontrol edildi; kupa görünüyor, taşma/hata yok ve oluşturma penceresi açılıyor. Hesapla canlı turnuva işlemleri denenmedi.
+
+## Turnuva oluşturma ve bildirim uyumu
+
+- [x] Oluşturma yazısının fontunu ve mavi rengini büyük başlıkla eşitle.
+- [x] Oluşturma penceresini aynı ambiyansta yeniden tasarla; avatar, isim ve mod seçimlerini koru.
+- [x] Bekleme sayfasındaki iki bildirim türünü sayfaya özel mavi tema ile düzenle.
+- [x] Gerçek sayfa parçalarıyla 360, 393, 430px ve geniş ekranda taşma/hata kontrolü; avatar 42 seçimi, özel mod, isim girişi ve iki bildirim görünümü doğrulandı. Canlı hesapla turnuva işlemleri denenmedi.
