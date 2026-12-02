@@ -1802,6 +1802,7 @@ All colors MUST be HSL.
   height: auto;
   max-height: 100%;
   aspect-ratio: 1;
+  transform: scale(.8);
 }
 .entry-loading-letter-animation svg { width: 100%; height: 100%; }
 .entry-loading-letter-fallback { font-size: 100px; font-weight: 700; color: hsl(var(--entry-accent)); }
