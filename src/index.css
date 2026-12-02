@@ -3607,7 +3607,7 @@ button.tournament-join-left, button.tournament-join-left:hover {
   font-family: inherit;
 }
 .tournament-dialog-input::placeholder { color: hsl(var(--tournament-dialog-muted) / 0.7); }
-.tournament-dialog-input:focus-visible { --tw-ring-color: hsl(var(--tournament-action-top)); }
+.tournament-dialog-input:focus, .tournament-dialog-input:focus-visible { border-color: hsl(var(--tournament-action-top)); }
 button.tournament-dialog-secondary, button.tournament-dialog-secondary:hover,
 button.tournament-mode, button.tournament-mode:hover,
 button.tournament-avatar-choice, button.tournament-avatar-choice:hover {
