@@ -3,13 +3,15 @@ import React, { useState, useRef, useEffect, useCallback } from "react";
 import { playChallengeWinSound } from "@/utils/challengeWinSound";
 import Lottie from "lottie-react";
 import { useNavigate } from "react-router-dom";
-import { ArrowLeft, Play, RefreshCw, Trophy, LogOut, BookOpen } from "lucide-react";
+import { ArrowLeft, Play, RefreshCw, Trophy, BookOpen, X } from "lucide-react";
 import { useDailyChallenge } from "@/hooks/useDailyChallenge";
 import { ChallengeLeaderboard } from "@/components/ChallengeLeaderboard";
 import { useGameMute } from "@/hooks/useGameMute";
 import { GameMuteButton } from "@/components/GameMuteButton";
 import { useExitGameConfirm } from "@/hooks/useExitGameConfirm";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import MatchBackground from "@/components/MatchBackground";
 
 type GameState = "MENU" | "PLAYING" | "GAMEOVER";
 
@@ -37,8 +39,7 @@ const SAFE_FALLBACK = [
 ];
 
 const generateColor = () => {
-  const hues = [180, 270, 330, 60, 120, 200, 30, 0];
-  return `hsl(${hues[Math.floor(Math.random() * hues.length)]}, 100%, 60%)`;
+  return `reflex-tone-${Math.floor(Math.random() * 8)}`;
 };
 
 const NeonBlitz: React.FC = () => {
@@ -52,7 +53,7 @@ const NeonBlitz: React.FC = () => {
   const [level, setLevel] = useState(1);
   const [activeTile, setActiveTile] = useState<number | null>(null);
   const [timeLeft, setTimeLeft] = useState(100);
-  const [themeColor, setThemeColor] = useState("hsl(180, 100%, 60%)");
+  const [themeColor, setThemeColor] = useState("reflex-tone-0");
   const [currentWord, setCurrentWord] = useState("");
   const [letterIndex, setLetterIndex] = useState(0);
   const [completedWords, setCompletedWords] = useState<string[]>([]);
@@ -264,493 +265,104 @@ const NeonBlitz: React.FC = () => {
     [],
   );
 
-  // ─── RENDER ─────────────────────────────────────────────────────
+  const renderHeader = (playing = false) => (
+    <header className="reflex-header">
+      <Button variant="ghost" className="match-chip" onClick={() => {
+        if (playing) requestExit(() => returnToMenu());
+        else requestExit(() => navigate(homeBackPath()), true);
+      }}><ArrowLeft size={18} /> Geri</Button>
+      {playing && <div className="reflex-header-stats"><span>Seviye {level}</span><strong>{score} puan</strong></div>}
+      <GameMuteButton gameId="neon_blitz" size={40} className="match-chip reflex-mute" />
+    </header>
+  );
+
+  const renderWords = () => completedWords.length > 0 && (
+    <section className="reflex-words">
+      <h3><BookOpen size={14} /> Tamamlananlar</h3>
+      <div className="reflex-tags">{completedWords.map((word, i) => <span key={i}>{word}</span>)}</div>
+    </section>
+  );
 
   const renderMenu = () => (
-    <div style={s.center}>
-      <button
-        onClick={() => {
-          requestExit(() => navigate(homeBackPath()), true);
-        }}
-        style={{ position: "absolute", top: 16, left: 16, ...s.iconBtn }}
-      >
-        <ArrowLeft size={22} color="#fff" />
-      </button>
-      <div style={{ position: "absolute", top: 16, right: 16 }}>
-        <GameMuteButton gameId="neon_blitz" size={40} />
-      </div>
-      {simsekAnim && (
-        <div style={{ width: 100, height: 100, marginBottom: 8 }}>
-          <Lottie animationData={simsekAnim} loop autoplay style={{ width: "100%", height: "100%" }} />
-        </div>
-      )}
-      <h1 style={{ ...s.title, textShadow: `0 0 30px ${themeColor}` }}>REFLEKS</h1>
-      <p style={s.subtitle}>Hızlı Olan Kazanır</p>
-
-      <div
-        style={{
-          background: "rgba(255,165,0,0.1)",
-          border: "1px solid rgba(255,165,0,0.25)",
-          borderRadius: 10,
-          padding: "10px 14px",
-          marginBottom: 14,
-          width: "100%",
-          maxWidth: 320,
-        }}
-      >
-        <p style={{ fontSize: 12, color: "#FFD700", fontWeight: "bold", marginBottom: 6, textAlign: "center" }}>
-          🏆 Level Ödülleri
-        </p>
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <p style={{ fontSize: 11, color: "#ccc" }}>
-            📌 Lvl 15-19: <span style={{ color: "#a78bfa" }}>+2 Fısılda</span>
-          </p>
-          <p style={{ fontSize: 11, color: "#ccc" }}>
-            📌 Lvl 20-24: <span style={{ color: "#a78bfa" }}>+2 Fısılda</span>,{" "}
-            <span style={{ color: "#60a5fa" }}>+2 Değiştir</span>
-          </p>
-          <p style={{ fontSize: 11, color: "#ccc" }}>
-            📌 Lvl 25+: <span style={{ color: "#a78bfa" }}>+2 Fısılda</span>,{" "}
-            <span style={{ color: "#60a5fa" }}>+2 Değiştir</span>, <span style={{ color: "#4ade80" }}>+2 Senyaz</span>
-          </p>
-        </div>
-      </div>
-
-      {hasPlayedToday ? (
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <p style={{ color: "#4ade80", fontWeight: "bold", fontSize: "1rem", marginBottom: 6 }}>
-            Bugünkü challenge tamamlandı! ✅
-          </p>
-          <p style={{ color: "#888", fontSize: "0.85rem" }}>
-            Ulaştığın Level: <span style={{ color: themeColor, fontWeight: "bold" }}>{todayScore}</span>
-          </p>
-          <p style={{ color: "#666", fontSize: "0.75rem", marginTop: 4 }}>Yarın tekrar gel! 🎯</p>
-        </div>
-      ) : (
-        <button
-          onClick={startGame}
-          style={{ ...s.btn, background: themeColor, boxShadow: `0 0 20px ${themeColor}88`, marginBottom: 14 }}
-        >
-          <Play size={20} style={{ marginRight: 8 }} /> OYNA
-        </button>
-      )}
-
-      <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
-        <button
-          onClick={() => setShowLeaderboard(!showLeaderboard)}
-          style={{ ...s.outlineBtn, borderColor: themeColor, color: themeColor }}
-        >
-          <Trophy size={17} style={{ marginRight: 6 }} /> Sıralama
-        </button>
-      </div>
-
-      {showLeaderboard && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 9999,
-            background: "rgba(0,0,0,0.75)",
-            backdropFilter: "blur(6px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 16,
-          }}
-          onClick={() => setShowLeaderboard(false)}
-        >
-          <div
-            style={{
-              background: "#1a1a2e",
-              border: `1px solid ${themeColor}33`,
-              borderRadius: 16,
-              padding: 20,
-              width: "100%",
-              maxWidth: 400,
-              maxHeight: "80vh",
-              overflowY: "auto",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <h3 style={{ color: "#fff", fontWeight: "bold", fontSize: 16 }}>🏆 Günlük Refleks Sıralaması</h3>
-              <button
-                onClick={() => setShowLeaderboard(false)}
-                style={{ background: "none", border: "none", color: "#888", fontSize: 22, cursor: "pointer" }}
-              >
-                ✕
-              </button>
-            </div>
-            <ChallengeLeaderboard leaderboard={leaderboard} title="" showLevel />
-          </div>
-        </div>
-      )}
-    </div>
+    <>
+      {renderHeader()}
+      <main className="reflex-menu">
+        {simsekAnim && <div className="reflex-lightning"><Lottie animationData={simsekAnim} loop autoplay /></div>}
+        <h1 className="reflex-title">Refleks</h1>
+        <section className="reflex-rewards">
+          <h2><Trophy size={18} /> Seviye Ödülleri</h2>
+          <div className="reflex-reward-row"><strong>15–19</strong><span>2 Fısılda</span></div>
+          <div className="reflex-reward-row"><strong>20–24</strong><span>2 Fısılda · 2 Değiştir</span></div>
+          <div className="reflex-reward-row"><strong>25+</strong><span>2 Fısılda · 2 Değiştir · 2 Sen Yaz</span></div>
+        </section>
+        {hasPlayedToday ? <section className="reflex-summary">
+          <h2>Bugünkü oyun tamamlandı</h2>
+          <p>Ulaştığın seviye <strong>{todayScore}</strong></p>
+          <p>Yarın yeniden!</p>
+        </section> : <Button className="reflex-action" onClick={startGame}><Play size={20} /> Başla</Button>}
+        <Button variant="ghost" className="reflex-action reflex-action-secondary" onClick={() => setShowLeaderboard(true)}><Trophy size={18} /> Sıralama</Button>
+      </main>
+    </>
   );
 
   const renderPlaying = () => {
     const activeLetter = currentWord[letterIndex] ?? "";
-    return (
-      <div style={s.gameWrap}>
-        <div style={s.header}>
-          <button
-            onClick={() => {
-                  requestExit(() => returnToMenu());
-            }}
-            style={s.iconBtn}
-          >
-            <ArrowLeft size={22} color="#fff" />
-          </button>
-          <div style={{ display: "flex", alignItems: "center", gap: 16, fontWeight: "bold" }}>
-            <span style={{ color: themeColor }}>LVL {level}</span>
-            <span>{score} puan</span>
-          </div>
+    return <>
+      {renderHeader(true)}
+      <main className="reflex-game">
+        <div className="reflex-timer" role="progressbar" aria-label="Kalan süre" aria-valuenow={Math.round(timeLeft)} aria-valuemin={0} aria-valuemax={100}>
+          <div style={{ width: `${timeLeft}%` }} />
         </div>
-
-        <div style={s.progWrap}>
-          <div
-            style={{ ...s.progBar, width: `${timeLeft}%`, background: themeColor, boxShadow: `0 0 8px ${themeColor}` }}
-          />
-        </div>
-
-        <div style={s.wordRow}>
-          {currentWord.split("").map((ch, i) => (
-            <div
-              key={i}
-              style={{
-                ...s.letterBox,
-                background:
-                  i < letterIndex ? `${themeColor}25` : i === letterIndex ? themeColor : "rgba(255,255,255,0.04)",
-                color: i === letterIndex ? "#000" : i < letterIndex ? themeColor : "#444",
-                borderColor:
-                  i === letterIndex ? themeColor : i < letterIndex ? `${themeColor}55` : "rgba(255,255,255,0.1)",
-                boxShadow: i === letterIndex ? `0 0 12px ${themeColor}` : "none",
-                transform: i === letterIndex ? "scale(1.18)" : "scale(1)",
-                fontWeight: i <= letterIndex ? 900 : 600,
-              }}
-            >
-              {ch}
-            </div>
-          ))}
-        </div>
-
-        <div style={{ color: "#666", fontSize: "0.8rem", marginBottom: 14 }}>
-          Hedef: <span style={{ color: themeColor, fontWeight: "bold", fontSize: "1rem" }}>{activeLetter}</span>
-        </div>
-
-        <div style={s.grid}>
-          {Array.from({ length: GRID_SIZE }).map((_, i) => {
-            const isActive = i === activeTile;
-            return (
-              <button
-                key={i}
-                onClick={() => handleTileClick(i)}
-                style={{
-                  ...s.tile,
-                  background: isActive ? themeColor : "rgba(255,255,255,0.04)",
-                  borderColor: isActive ? "#fff" : "rgba(255,255,255,0.08)",
-                  boxShadow: isActive ? `0 0 22px ${themeColor}, 0 0 44px ${themeColor}44` : "none",
-                  transform: isActive ? "scale(1.06)" : "scale(1)",
-                }}
-              >
-                {isActive && (
-                  <span style={{ fontSize: "1.9rem", fontWeight: 900, color: "#000", fontFamily: "Georgia, serif" }}>
-                    {activeLetter}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {bonusVisible && (
-          <div
-            style={{
-              position: "absolute",
-              top: "38%",
-              left: "50%",
-              transform: "translateX(-50%)",
-              color: themeColor,
-              fontSize: "1.7rem",
-              fontWeight: 900,
-              textShadow: `0 0 20px ${themeColor}`,
-              animation: "floatUp 0.9s ease forwards",
-              pointerEvents: "none",
-              zIndex: 100,
-            }}
-          >
-            +{WORD_BONUS} BONUS!
-          </div>
-        )}
-
-        {completedWords.length > 0 && (
-          <div style={s.wordListBox}>
-            <div style={s.wordListTitle}>
-              <BookOpen size={12} style={{ marginRight: 5 }} />
-              Tamamlananlar
-            </div>
-            <div style={s.wordTags}>
-              {completedWords.map((w, i) => (
-                <span key={i} style={{ ...s.tag, borderColor: `${themeColor}55`, color: themeColor }}>
-                  {w}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    );
+        <div className="reflex-word">{currentWord.split("").map((letter, i) => <div key={i} className={`reflex-letter ${i < letterIndex ? "reflex-letter-done" : i === letterIndex ? "reflex-letter-current" : ""}`}>{letter}</div>)}</div>
+        <p className="reflex-target">Hedef <strong>{activeLetter}</strong></p>
+        <div className="reflex-grid">{Array.from({ length: GRID_SIZE }).map((_, i) => {
+          const isActive = i === activeTile;
+          return <Button key={i} variant="ghost" aria-label={isActive ? `Hedef harf ${activeLetter}` : `Boş kutu ${i + 1}`} className={`reflex-tile ${isActive ? "reflex-tile-active" : ""}`} onClick={() => handleTileClick(i)}>{isActive && activeLetter}</Button>;
+        })}</div>
+        {bonusVisible && <div className="reflex-bonus">+{WORD_BONUS}</div>}
+        {renderWords()}
+      </main>
+    </>;
   };
 
   const renderGameOver = () => (
-    <div style={s.center}>
-      <Trophy
-        size={52}
-        color={themeColor}
-        style={{ marginBottom: 14, filter: `drop-shadow(0 0 12px ${themeColor})` }}
-      />
-      <h2 style={{ fontSize: "2rem", fontWeight: "bold", marginBottom: 8 }}>OYUN BİTTİ</h2>
-      <div style={{ fontSize: "2.4rem", fontWeight: 900, marginBottom: 4 }}>
-        {score} <span style={{ fontSize: "1rem", color: "#888" }}>puan</span>
-      </div>
-      <div style={{ color: "#888", marginBottom: 4 }}>
-        Level: <span style={{ color: themeColor }}>{level}</span>
-      </div>
-      <div style={{ color: "#888", marginBottom: 20 }}>
-        Tamamlanan: <span style={{ color: themeColor }}>{completedWords.length} kelime</span>
-      </div>
-
-      {completedWords.length > 0 && (
-        <div style={{ ...s.wordListBox, marginBottom: 24, maxWidth: 300 }}>
-          <div style={s.wordListTitle}>
-            <BookOpen size={12} style={{ marginRight: 5 }} />
-            Kelimeler
-          </div>
-          <div style={s.wordTags}>
-            {completedWords.map((w, i) => (
-              <span key={i} style={{ ...s.tag, borderColor: `${themeColor}55`, color: themeColor }}>
-                {w}
-              </span>
-            ))}
-          </div>
+    <>
+      {renderHeader()}
+      <main className="reflex-menu reflex-result">
+        <Trophy className="reflex-result-trophy" size={54} />
+        <h1 className="reflex-title">Oyun Bitti</h1>
+        <section className="reflex-summary">
+          <div className="reflex-result-score">{score}<span>puan</span></div>
+          <div className="reflex-result-stats"><div><strong>{level}</strong><span>Seviye</span></div><div><strong>{completedWords.length}</strong><span>Kelime</span></div></div>
+        </section>
+        {renderWords()}
+        {!hasPlayedToday && <Button className="reflex-action" onClick={startGame}><RefreshCw size={18} /> Tekrar Dene</Button>}
+        <div className="reflex-result-actions">
+          <Button variant="ghost" className="reflex-action reflex-action-secondary" onClick={() => setShowLeaderboard(true)}><Trophy size={18} /> Sıralama</Button>
+          <Button variant="ghost" className="reflex-action reflex-action-secondary" onClick={() => navigate(homeBackPath())}><ArrowLeft size={18} /> Ana Sayfa</Button>
         </div>
-      )}
-
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center", marginBottom: 16 }}>
-        {!hasPlayedToday && (
-          <button
-            onClick={() => {
-                  startGame();
-            }}
-            style={{ ...s.btn, background: themeColor, boxShadow: `0 0 15px ${themeColor}66` }}
-          >
-            <RefreshCw size={17} style={{ marginRight: 8 }} /> Tekrar Dene
-          </button>
-        )}
-        <button
-          onClick={() => {
-              setShowLeaderboard(!showLeaderboard);
-          }}
-          style={{ ...s.outlineBtn, borderColor: themeColor, color: themeColor }}
-        >
-          <Trophy size={17} style={{ marginRight: 6 }} /> Sıralama
-        </button>
-        <button
-          onClick={() => {
-              navigate(homeBackPath());
-          }}
-          style={{ ...s.outlineBtn, borderColor: themeColor, color: themeColor }}
-        >
-          Ana Sayfaya Dön
-        </button>
-      </div>
-
-      {hasPlayedToday && (
-        <p style={{ color: "#4ade80", fontSize: "0.85rem", fontWeight: "bold", marginBottom: 12 }}>
-          Bugünkü challenge kaydedildi! ✅ Yarın tekrar gel 🎯
-        </p>
-      )}
-
-      {showLeaderboard && (
-        <div style={{ width: "100%", maxWidth: 380 }}>
-          <ChallengeLeaderboard leaderboard={leaderboard} title="Günlük Refleks Sıralaması" showLevel />
-        </div>
-      )}
-    </div>
+        {hasPlayedToday && <p className="reflex-saved">Bugünkü oyun kaydedildi</p>}
+      </main>
+    </>
   );
 
-  if (loading) {
-    return (
-      <div style={s.app}>
-        <div style={{ color: "#888" }}>Yükleniyor...</div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={s.app}>
-      <style>{`@keyframes floatUp{0%{opacity:1;transform:translateX(-50%) translateY(0)}100%{opacity:0;transform:translateX(-50%) translateY(-55px)}}`}</style>
-      {gameState === "MENU" && renderMenu()}
-      {gameState === "PLAYING" && renderPlaying()}
-      {gameState === "GAMEOVER" && renderGameOver()}
-      {ExitConfirmDialog}
+  return <div className={`reflex-page ${themeColor}`}>
+    <MatchBackground />
+    <div className="reflex-content">
+      {loading ? <div className="reflex-loading">Yükleniyor…</div> : <>
+        {gameState === "MENU" && renderMenu()}
+        {gameState === "PLAYING" && renderPlaying()}
+        {gameState === "GAMEOVER" && renderGameOver()}
+      </>}
     </div>
-  );
-};
-
-const s: { [k: string]: React.CSSProperties } = {
-  app: {
-    width: "100%",
-    height: "100vh",
-    backgroundColor: "#0a0a0f",
-    color: "#fff",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    fontFamily: "'Segoe UI', sans-serif",
-    overflow: "hidden",
-    userSelect: "none",
-    position: "absolute",
-    top: 0,
-    left: 0,
-    zIndex: 50,
-  },
-  center: {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    textAlign: "center",
-    padding: 24,
-    position: "relative",
-    maxHeight: "100vh",
-    overflowY: "auto",
-    width: "100%",
-  },
-  gameWrap: {
-    width: "100%",
-    height: "100%",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    padding: "14px 18px",
-    maxWidth: 460,
-    position: "relative",
-    overflow: "hidden",
-  },
-  header: {
-    width: "100%",
-    display: "flex",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 12,
-    paddingTop: 8,
-  },
-  title: { fontSize: "2.7rem", fontWeight: 900, marginBottom: 8, letterSpacing: 3, color: "#fff" },
-  subtitle: { fontSize: "0.95rem", color: "#666", marginBottom: 34, letterSpacing: 1 },
-  btn: {
-    padding: "13px 32px",
-    fontSize: "1.05rem",
-    fontWeight: "bold",
-    color: "#000",
-    border: "none",
-    borderRadius: 50,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-  },
-  outlineBtn: {
-    padding: "11px 24px",
-    fontSize: "0.9rem",
-    fontWeight: "bold",
-    backgroundColor: "transparent",
-    border: "2px solid",
-    borderRadius: 50,
-    cursor: "pointer",
-    display: "flex",
-    alignItems: "center",
-  },
-  iconBtn: {
-    background: "none",
-    border: "none",
-    cursor: "pointer",
-    padding: 8,
-    borderRadius: "50%",
-    backgroundColor: "rgba(255,255,255,0.08)",
-  },
-  progWrap: {
-    width: "100%",
-    height: 10,
-    backgroundColor: "#1e1e2e",
-    border: "1px solid #2a2a3a",
-    borderRadius: 10,
-    marginBottom: 18,
-    overflow: "hidden",
-  },
-  progBar: { height: "100%", borderRadius: 10 },
-  wordRow: { display: "flex", gap: 7, marginBottom: 10 },
-  letterBox: {
-    width: 42,
-    height: 46,
-    borderRadius: 9,
-    border: "2px solid",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    fontSize: "1.2rem",
-    transition: "all 0.15s",
-    fontFamily: "Georgia, serif",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(3, 1fr)",
-    gap: 11,
-    width: "100%",
-    maxWidth: 330,
-    marginBottom: 14,
-  },
-  tile: {
-    borderRadius: 13,
-    border: "2px solid",
-    cursor: "pointer",
-    transition: "all 0.1s",
-    outline: "none",
-    WebkitTapHighlightColor: "transparent",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    aspectRatio: "1/1",
-    width: "100%",
-  },
-  wordListBox: {
-    width: "100%",
-    maxWidth: 330,
-    backgroundColor: "rgba(255,255,255,0.03)",
-    border: "1px solid rgba(255,255,255,0.07)",
-    borderRadius: 10,
-    padding: "9px 12px",
-    maxHeight: 90,
-    overflowY: "auto" as const,
-  },
-  wordListTitle: {
-    fontSize: "0.7rem",
-    color: "#555",
-    display: "flex",
-    alignItems: "center",
-    marginBottom: 7,
-    letterSpacing: 1,
-    textTransform: "uppercase" as const,
-  },
-  wordTags: { display: "flex", flexWrap: "wrap" as const, gap: 5 },
-  tag: {
-    fontSize: "0.75rem",
-    fontWeight: "bold",
-    padding: "2px 9px",
-    borderRadius: 20,
-    border: "1px solid",
-    letterSpacing: 1,
-  },
+    {showLeaderboard && <div className="reflex-overlay" onClick={() => setShowLeaderboard(false)}>
+      <section role="dialog" aria-modal="true" aria-label="Günlük Refleks Sıralaması" className="reflex-rank" onClick={(e) => e.stopPropagation()}>
+        <div className="reflex-rank-heading"><h2><Trophy size={18} /> Günlük Sıralama</h2><Button variant="ghost" size="icon" aria-label="Sıralamayı kapat" onClick={() => setShowLeaderboard(false)}><X size={20} /></Button></div>
+        <div className="reflex-rank-list"><ChallengeLeaderboard leaderboard={leaderboard} title="Refleks" showLevel /></div>
+      </section>
+    </div>}
+    {ExitConfirmDialog}
+  </div>;
 };
 
 export default NeonBlitz;
