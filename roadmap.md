@@ -143,3 +143,6 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Kelime Hafıza görünümü
 - [x] Refleks ses düğmesi dokunmadan önce ve sonra aynı görünür.
 - [x] Mor harfli arka plan, uyumlu yazılar ve kartlar; renkli, çevrilen, büyük yazılı 3 sütunlu geniş oyun kartları.
+
+## Karma görünümü
+- [x] Pembe harfli arka plan, uyumlu yazılar ve kartlar; renkli 3 boyutlu harf kutuları, birleşme/belirme animasyonları, uçan puan, yeni yön tuşları.

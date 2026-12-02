@@ -7,10 +7,11 @@ import { playNativeSound } from "@/services/nativeAudioService";
 import { useNavigate } from "react-router-dom";
 import { useGameMute } from "@/hooks/useGameMute";
 import { GameMuteButton } from "@/components/GameMuteButton";
-import { ArrowLeft, Trophy, Lock, Zap } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Trophy, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { useDailyChallenge } from "@/hooks/useDailyChallenge";
 import { ChallengeLeaderboard } from "@/components/ChallengeLeaderboard";
+import MatchBackground from "@/components/MatchBackground";
 import { useExitGameConfirm } from "@/hooks/useExitGameConfirm";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/contexts/UserContext";
@@ -31,21 +32,9 @@ const valueToLetter = (v: number) => {
   return ALPHABET[idx] ?? "?";
 };
 
-const TILE_STYLES: Record<number, { bg: string; fg: string }> = {
-  2: { bg: "linear-gradient(160deg,#ffffff,#f1f5f9)", fg: "#0f172a" },
-  4: { bg: "linear-gradient(160deg,#fef3c7,#fde68a)", fg: "#78350f" },
-  8: { bg: "linear-gradient(160deg,#fdba74,#fb923c)", fg: "#7c2d12" },
-  16: { bg: "linear-gradient(160deg,#fb7185,#f43f5e)", fg: "#ffffff" },
-  32: { bg: "linear-gradient(160deg,#f472b6,#db2777)", fg: "#ffffff" },
-  64: { bg: "linear-gradient(160deg,#c084fc,#7c3aed)", fg: "#ffffff" },
-  128: { bg: "linear-gradient(160deg,#60a5fa,#2563eb)", fg: "#ffffff" },
-  256: { bg: "linear-gradient(160deg,#38bdf8,#0284c7)", fg: "#ffffff" },
-  512: { bg: "linear-gradient(160deg,#34d399,#059669)", fg: "#ffffff" },
-  1024: { bg: "linear-gradient(160deg,#a3e635,#4d7c0f)", fg: "#ffffff" },
-  2048: { bg: "linear-gradient(160deg,#fbbf24,#b45309)", fg: "#ffffff" },
-};
-const tileStyle = (v: number) =>
-  TILE_STYLES[v] ?? { bg: "linear-gradient(160deg,#0f172a,#1e293b)", fg: "#fbbf24" };
+// Harf kutusu renkleri src/index.css içindeki karma-tone-* sınıflarından gelir
+const toneClass = (v: number) => (v <= 2048 ? `karma-tone-${v}` : "karma-tone-max");
+const LADDER = [2, 4, 8, 16, 32, 64, 128, 256];
 
 type Board = number[][];
 
@@ -163,6 +152,8 @@ const HadiGamePage = () => {
   const [ghosts, setGhosts] = useState<Tile[]>([]);
   const [score, setScore] = useState(0);
   const [bestLetter, setBestLetter] = useState("");
+  const [bestValue, setBestValue] = useState(2);
+  const [gain, setGain] = useState<{ id: number; v: number } | null>(null);
   const [moves, setMoves] = useState(0);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [claiming, setClaiming] = useState(false);
@@ -251,6 +242,8 @@ const HadiGamePage = () => {
     setScore(0);
     setMoves(0);
     setBestLetter("A");
+    setBestValue(2);
+    setGain(null);
     setGameState("playing");
     markAsPlayed();
     playSound("buttonClick");
@@ -286,11 +279,14 @@ const HadiGamePage = () => {
     }
     if (res.gained > 0) {
       setScore((s) => s + res.gained);
+      setGain((g) => ({ id: (g?.id ?? 0) + 1, v: res.gained }));
     }
 
 
     const finalBoard = boardFromTiles(nextTiles);
-    setBestLetter(valueToLetter(Math.max(...finalBoard.flat())));
+    const top = Math.max(...finalBoard.flat());
+    setBestLetter(valueToLetter(top));
+    setBestValue(top);
     if (!hasMoves(finalBoard)) {
       setGameState("finished");
     }
@@ -370,286 +366,262 @@ const HadiGamePage = () => {
 
   if (challengeLoading) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}>
-        <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+      <div className="kpuzzle-page karma-page fixed inset-0 flex items-center justify-center overflow-hidden">
+        <MatchBackground />
+        <div className="kpuzzle-spinner relative z-10" />
       </div>
     );
   }
 
+  const goHome = () => {
+    playSound("buttonClick");
+    navigate(homeBackPath());
+  };
+
   return (
-    <div className="fixed inset-0 flex flex-col text-slate-100 font-sans overflow-hidden" style={{ background: "linear-gradient(135deg, #14121f 0%, #1d1633 50%, #2a1a10 100%)" }}>
+    <div className="kpuzzle-page karma-page fixed inset-0 flex flex-col overflow-hidden">
+      <MatchBackground />
+
       {/* Header */}
-      <div className="px-5 pt-12 pb-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              playSound("buttonClick");
-              requestExit(() => {
-                if (gameState === "playing") setGameState("finished");
-                else navigate(homeBackPath());
-              }, gameState !== "playing");
-            }}
-            className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center active:scale-90 transition-transform"
-          >
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <div>
-            <h1 className="text-lg font-black text-white">🔤 KARMA</h1>
-            <p className="text-[10px] text-amber-400/80">Aynı harfleri birleştir</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          {gameState === "playing" ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 text-white">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span className="font-mono font-bold text-sm">{score}</span>
-            </div>
-          ) : (
+      <div className="kpuzzle-header flex-none relative z-30">
+        <div className="kpuzzle-content px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between mb-2">
             <button
-              onClick={() => { playSound("buttonClick"); setShowLeaderboard(true); }}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 border border-white/10 active:scale-95 transition-transform"
+              type="button"
+              onClick={() => {
+                playSound("buttonClick");
+                requestExit(() => {
+                  if (gameState === "playing") setGameState("finished");
+                  else navigate(homeBackPath());
+                }, gameState !== "playing");
+              }}
+              className="match-chip inline-flex items-center"
             >
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span className="text-xs font-bold text-white">Sıralama</span>
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Geri
             </button>
-          )}
-          <GameMuteButton gameId="kelime_avi" size={40} />
+            <div className="flex items-center gap-2">
+              <GameMuteButton gameId="kelime_avi" size={40} className="match-chip match-chip-icon" />
+              {gameState !== "playing" && (
+                <button
+                  type="button"
+                  aria-label="Sıralama"
+                  onClick={() => { playSound("buttonClick"); setShowLeaderboard(!showLeaderboard); }}
+                  className="match-chip match-chip-icon inline-flex items-center justify-center"
+                >
+                  <Trophy className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+          </div>
+          {gameState !== "playing" && <h1 className="kpuzzle-title">Karma</h1>}
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col overflow-hidden px-5 pb-6">
-        {gameState === "ready" && (
-          <div className="flex flex-col items-center gap-1 pt-4 flex-1 min-h-0">
-            <div className="w-32 h-32 shrink-0 rounded-full bg-white flex items-center justify-center shadow-lg shadow-black/30 overflow-hidden">
-              <Lottie 
-                animationData={abcHarflerHadiAnimation} 
-                loop={true} 
-                className="w-[78%] h-[78%]"
-              />
+      <div className="kpuzzle-content relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden px-4 pb-6">
+        {showLeaderboard && gameState !== "playing" ? (
+          <div className="flex-1 flex flex-col min-h-0 mt-2">
+            <div className="kpuzzle-rank-panel flex-1 min-h-0 flex flex-col">
+              <ChallengeLeaderboard leaderboard={leaderboard} title="Günlük Karma Sıralaması" scrollable />
             </div>
-
-            <div className="text-center shrink-0">
-              <h2 className="text-xl font-bold text-white mb-2">KARMA</h2>
-              <p className="text-sm text-slate-400 max-w-xs">
-                Kaydır, aynı harfleri birleştir ve alfabede ilerle! A + A = B, B + B = C...
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-1.5 justify-center shrink-0 max-w-xs">
-              {[2, 4, 8, 16, 32, 64, 128, 256].map((v) => {
-                const st = tileStyle(v);
-                return (
-                  <div key={v} className="w-9 h-9 rounded-lg flex items-center justify-center text-sm font-black" style={{ background: st.bg, color: st.fg }}>
-                    {valueToLetter(v)}
+            <button
+              type="button"
+              onClick={() => { playSound("buttonClick"); setShowLeaderboard(false); }}
+              className="kpuzzle-action kpuzzle-action-secondary mt-3 shrink-0"
+            >
+              Oyuna Dön
+            </button>
+          </div>
+        ) : (
+          <>
+            {gameState === "ready" && (
+              <div className="flex flex-col items-center gap-3 mt-2 flex-1 min-h-0 overflow-y-auto pb-2">
+                <div className="kpuzzle-card w-full text-center">
+                  <div className="flex justify-center">
+                    <Lottie animationData={abcHarflerHadiAnimation} loop style={{ width: 96, height: 96 }} />
                   </div>
-                );
-              })}
-            </div>
-            <div className="flex flex-col gap-1 text-xs text-slate-500 shrink-0 items-center">
-              <span>• Parmağını kaydırarak harfleri hareket ettir</span>
-              <span>• Aynı harfler birleşince bir sonraki harfe geçer</span>
-              <span>• Hamle kalmayınca oyun biter</span>
-              <div className="mt-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 font-bold flex items-center gap-2">
-                <Zap className="w-3.5 h-3.5" /> 1.'lik ödülü: 1 saatlik x2 puan boost
-              </div>
-            </div>
+                  <p className="kpuzzle-card-lead">Kaydır, aynı harfleri birleştir.</p>
+                  <p className="kpuzzle-card-text">A + A = B, B + B = C. Hamle kalmayınca oyun biter.</p>
+                  <div className="karma-ladder">
+                    {LADDER.map((v, i) => (
+                      <div
+                        key={v}
+                        className={`karma-tile karma-ladder-tile ${toneClass(v)}`}
+                        style={{ animationDelay: `${i * 0.12}s` }}
+                      >
+                        {valueToLetter(v)}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="kpuzzle-prize">
+                    <span>1.lik ödülü</span>
+                    <strong>1 saat x2 puan</strong>
+                  </div>
+                </div>
 
-            {hasPlayedToday ? (
-              <div className="px-6 py-3 bg-white/5 border border-white/10 rounded-2xl flex items-center gap-2 shrink-0">
-                <Lock className="w-4 h-4 text-slate-500" />
-                <span className="text-sm text-slate-400">Bugün oynadın!</span>
-                <span className="text-sm font-bold text-amber-400">{todayScore} puan</span>
+                {hasPlayedToday ? (
+                  <div className="kpuzzle-card w-full text-center">
+                    <p className="kpuzzle-card-lead">Bugün oynadın, yarın yine gel.</p>
+                    <p className="kpuzzle-score">{todayScore} puan</p>
+                  </div>
+                ) : (
+                  <button type="button" onClick={startGame} className="kpuzzle-action w-full shrink-0">
+                    Başla
+                  </button>
+                )}
+
+                {(pendingMin > 0 || boostActivated) && (
+                  <div className="kpuzzle-card karma-boost w-full shrink-0">
+                    <button
+                      type="button"
+                      onClick={handleClaimBoost}
+                      disabled={pendingMin <= 0 || claiming}
+                      className={`flex-1 inline-flex items-center justify-center gap-2 ${
+                        pendingMin > 0 ? "kpuzzle-action" : "karma-boost-on"
+                      }`}
+                    >
+                      <Zap className="w-4 h-4" />
+                      {boostActivated && pendingMin <= 0
+                        ? "Boost Aktif"
+                        : pendingMin > 0
+                        ? `Boostu Aktif Et (${pendingMin} dk)`
+                        : "Boost yok"}
+                    </button>
+                    <div className="w-14 h-14 shrink-0">
+                      {playButtonAnim && boostButtonAnim ? (
+                        <Lottie animationData={boostButtonAnim} loop={false} autoplay={true} style={{ width: "100%", height: "100%" }} />
+                      ) : rocketAnim ? (
+                        <Lottie
+                          animationData={rocketAnim}
+                          loop={boostActivated}
+                          autoplay={boostActivated}
+                          style={{ width: "100%", height: "100%" }}
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+                )}
+
+                <button type="button" onClick={goHome} className="kpuzzle-action kpuzzle-action-secondary w-full shrink-0">
+                  Ana Sayfa
+                </button>
               </div>
-            ) : (
-              <button
-                onClick={startGame}
-                className="shrink-0 px-8 py-3 bg-gradient-to-r from-amber-500 to-orange-600 rounded-2xl font-bold text-white text-lg active:scale-95 transition-transform shadow-lg shadow-amber-500/30"
-              >
-                Başla! 🚀
-              </button>
             )}
 
-            {(pendingMin > 0 || boostActivated) && (
-              <div className="shrink-0 w-full max-w-sm flex items-center justify-center gap-3 px-4 py-2 bg-amber-500/10 border border-amber-500/30 rounded-2xl">
-                <button
-                  onClick={handleClaimBoost}
-                  disabled={pendingMin <= 0 || claiming}
-                  className={`flex-1 px-4 py-2.5 rounded-xl font-bold text-white text-sm transition-all ${
-                    boostActivated && pendingMin <= 0
-                      ? "bg-emerald-500/30 border border-emerald-400/40"
-                      : pendingMin > 0
-                      ? "bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 shadow-lg shadow-amber-500/30"
-                      : "bg-white/10 opacity-50"
-                  }`}
+            {gameState === "playing" && (
+              <div className="karma-play">
+                <div className="flex items-center justify-center gap-2 shrink-0">
+                  <div className="kpuzzle-stat karma-stat-score">
+                    <Trophy size={15} />
+                    <span>{score} puan</span>
+                    {gain && (
+                      <span key={gain.id} className="karma-gain" aria-hidden="true">
+                        +{gain.v}
+                      </span>
+                    )}
+                  </div>
+                  <div className="kpuzzle-stat">
+                    <span>En büyük</span>
+                    <span key={bestLetter} className="karma-best">{bestLetter}</span>
+                  </div>
+                  <div className="kpuzzle-stat">
+                    <span>{moves} hamle</span>
+                  </div>
+                </div>
+
+                <div
+                  ref={gridElRef}
+                  onMouseDown={onMouseDown}
+                  onMouseUp={onMouseUp}
+                  className="karma-board relative mx-auto select-none touch-none"
                 >
-                  {boostActivated && pendingMin <= 0
-                    ? "⚡ Boost Aktif"
-                    : pendingMin > 0
-                    ? `Boostu Aktif Et (${pendingMin} dk)`
-                    : "Boost yok"}
-                </button>
-                <div className="w-14 h-14 shrink-0">
-                  {playButtonAnim && boostButtonAnim ? (
-                    <Lottie animationData={boostButtonAnim} loop={false} autoplay={true} style={{ width: "100%", height: "100%" }} />
-                  ) : rocketAnim ? (
-                    <Lottie
-                      animationData={rocketAnim}
-                      loop={boostActivated}
-                      autoplay={boostActivated}
-                      style={{ width: "100%", height: "100%" }}
-                    />
-                  ) : null}
+                  {/* Boş hücre katmanı */}
+                  <div className="absolute inset-0 grid grid-cols-4 gap-2 p-2">
+                    {Array.from({ length: SIZE * SIZE }).map((_, i) => (
+                      <div key={i} className="karma-slot" />
+                    ))}
+                  </div>
+
+                  {/* Kayan harf taşları */}
+                  {[...ghosts, ...tiles].map((t) => {
+                    const isGhost = (t as any).ghost;
+                    return (
+                      <div
+                        key={(isGhost ? "g" : "t") + t.id}
+                        className="absolute"
+                        style={{
+                          width: CELL,
+                          height: CELL,
+                          left: 8,
+                          top: 8,
+                          transform: `translate3d(calc(${t.c} * (100% + 8px)), calc(${t.r} * (100% + 8px)), 0)`,
+                          transition: "transform 130ms ease-in-out",
+                          zIndex: isGhost ? 1 : 2,
+                          willChange: "transform",
+                          backfaceVisibility: "hidden",
+                        }}
+                      >
+                        <div
+                          className={`karma-tile karma-board-tile ${toneClass(t.v)} ${
+                            t.isNew ? "karma-tile-new" : t.merged ? "karma-tile-merged" : ""
+                          }`}
+                        >
+                          {valueToLetter(t.v)}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Yön butonları */}
+                <div className="karma-keys shrink-0">
+                  <button type="button" aria-label="Yukarı" onClick={() => doMove("up")} className="karma-key karma-key-up"><ChevronUp /></button>
+                  <button type="button" aria-label="Sola" onClick={() => doMove("left")} className="karma-key"><ChevronLeft /></button>
+                  <button type="button" aria-label="Aşağı" onClick={() => doMove("down")} className="karma-key"><ChevronDown /></button>
+                  <button type="button" aria-label="Sağa" onClick={() => doMove("right")} className="karma-key"><ChevronRight /></button>
                 </div>
               </div>
             )}
-          </div>
-        )}
 
-        {gameState === "playing" && (
-          <div className="flex flex-col gap-4 mt-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-400" />
-                <span className="font-bold text-amber-400">{score} puan</span>
-              </div>
-              <span className="text-xs text-slate-500">En büyük harf: <b className="text-white">{bestLetter}</b></span>
-            </div>
-
-            <style>{`
-              @keyframes hadi-appear { 0% { transform: scale(0.2); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-              @keyframes hadi-pop { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
-            `}</style>
-            <div
-              ref={gridElRef}
-              onMouseDown={onMouseDown}
-              onMouseUp={onMouseUp}
-              className="relative mx-auto rounded-3xl select-none touch-none"
-              style={{ width: "min(100%, 340px)", aspectRatio: "1 / 1", background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.13)" }}
-            >
-              {/* Boş hücre katmanı */}
-              <div className="absolute inset-0 grid grid-cols-4 gap-2 p-2">
-                {Array.from({ length: SIZE * SIZE }).map((_, i) => (
-                  <div key={i} className="rounded-xl" style={{ background: "rgba(255,255,255,0.05)" }} />
-                ))}
-              </div>
-
-              {/* Kayan harf taşları */}
-              {[...ghosts, ...tiles].map((t) => {
-                const st = tileStyle(t.v);
-                const isGhost = (t as any).ghost;
-                return (
-                  <div
-                    key={(isGhost ? "g" : "t") + t.id}
-                    className="absolute"
-                    style={{
-                      width: CELL,
-                      height: CELL,
-                      left: 8,
-                      top: 8,
-                      transform: `translate3d(calc(${t.c} * (100% + 8px)), calc(${t.r} * (100% + 8px)), 0)`,
-                      transition: "transform 130ms ease-in-out",
-                      zIndex: isGhost ? 1 : 2,
-                      willChange: "transform",
-                      backfaceVisibility: "hidden",
-                    }}
-                  >
-                    <div
-                      className="w-full h-full flex items-center justify-center text-2xl font-black rounded-xl"
-                      style={{
-                        background: st.bg,
-                        color: st.fg,
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
-                        animation: t.isNew
-                          ? "hadi-appear 150ms ease-out"
-                          : t.merged
-                            ? "hadi-pop 180ms ease-out 110ms"
-                            : undefined,
-                        willChange: t.isNew || t.merged ? "transform, opacity" : undefined,
-                        transform: "translateZ(0)",
-                      }}
-                    >
-                      {valueToLetter(t.v)}
+            {gameState === "finished" && (
+              <div className="flex flex-col items-center gap-3 mt-2 flex-1 min-h-0">
+                <div className="kpuzzle-card kpuzzle-card-good w-full text-center shrink-0">
+                  <div className="flex items-center justify-center gap-3">
+                    <div className={`karma-tile karma-result-tile ${toneClass(bestValue)}`}>{bestLetter || "A"}</div>
+                    <div className="text-left">
+                      <p className="kpuzzle-card-lead">Oyun Bitti</p>
+                      <p className="karma-result-score">{score} puan</p>
                     </div>
                   </div>
-                );
-              })}
+                  <p className="kpuzzle-card-text mt-2">En büyük harf {bestLetter || "A"} · {moves} hamle</p>
+                  <div className="kpuzzle-prize">
+                    <span>Gece 00:00'da 1. olana</span>
+                    <strong>1 saat x2 puan</strong>
+                  </div>
+                </div>
 
-            </div>
+                <div className="kpuzzle-rank-panel w-full flex-1 min-h-0 flex flex-col">
+                  <ChallengeLeaderboard leaderboard={leaderboard} scrollable />
+                </div>
 
-            {/* Yön butonları */}
-            <div className="flex flex-col items-center gap-2 mt-1">
-              <button onClick={() => doMove("up")} className="w-14 h-10 rounded-xl bg-white/10 border border-white/10 font-bold active:scale-90 transition-transform">↑</button>
-              <div className="flex gap-2">
-                <button onClick={() => doMove("left")} className="w-14 h-10 rounded-xl bg-white/10 border border-white/10 font-bold active:scale-90 transition-transform">←</button>
-                <button onClick={() => doMove("down")} className="w-14 h-10 rounded-xl bg-white/10 border border-white/10 font-bold active:scale-90 transition-transform">↓</button>
-                <button onClick={() => doMove("right")} className="w-14 h-10 rounded-xl bg-white/10 border border-white/10 font-bold active:scale-90 transition-transform">→</button>
+                <button type="button" onClick={goHome} className="kpuzzle-action kpuzzle-action-secondary w-full shrink-0">
+                  Ana Sayfa
+                </button>
               </div>
-            </div>
-          </div>
-        )}
-
-        {gameState === "finished" && (
-          <div className="flex flex-col items-center gap-4 pt-4 flex-1 min-h-0">
-            <div className="text-6xl shrink-0">🏆</div>
-            <div className="text-center shrink-0">
-              <h2 className="text-2xl font-black text-white mb-1">Oyun Bitti!</h2>
-              <p className="text-4xl font-black text-amber-400">{score} Puan</p>
-              <p className="text-sm text-slate-400 mt-2">En büyük harf: {bestLetter} • {moves} hamle</p>
-              <p className="text-[11px] text-amber-300/80 mt-2 max-w-xs">
-                Gece 00:00'da 1. olan oyuncu 1 saatlik x2 puan boost'u kazanır ⚡
-              </p>
-            </div>
-
-            <div className="w-full max-w-sm flex-1 min-h-0 flex flex-col">
-              <ChallengeLeaderboard leaderboard={leaderboard} scrollable />
-            </div>
-
-            <button
-              onClick={() => { playSound("buttonClick"); navigate(homeBackPath()); }}
-              className="shrink-0 px-6 py-3 bg-white/10 border border-white/10 rounded-2xl font-bold text-white active:scale-95 transition-transform"
-            >
-              Ana Sayfa
-            </button>
-          </div>
+            )}
+          </>
         )}
       </div>
-
-      {showLeaderboard && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
-          onClick={() => setShowLeaderboard(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-[#1a1226] border border-amber-500/30 rounded-3xl p-5 max-h-[80vh] flex flex-col animate-scale-in"
-          >
-            <div className="flex items-center justify-between mb-3 shrink-0">
-              <div className="flex items-center gap-2">
-                <Trophy className="w-5 h-5 text-amber-400" />
-                <h3 className="text-base font-black text-white">Günlük Sıralama</h3>
-              </div>
-              <button
-                onClick={() => { playSound("buttonClick"); setShowLeaderboard(false); }}
-                className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white text-lg active:scale-90"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="flex-1 min-h-0 flex flex-col">
-              <ChallengeLeaderboard leaderboard={leaderboard} scrollable />
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Sayfayı komple kaplayan Enerji Animasyonu Katmanı */}
       {playEnergyAnim && boostEnergyAnim && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 pointer-events-none animate-fade-in">
           <div className="w-full h-full">
-            <Lottie 
-              animationData={boostEnergyAnim} 
-              loop={false} 
-              autoplay={true} 
-              style={{ width: "100%", height: "100%", objectFit: "cover" }} 
+            <Lottie
+              animationData={boostEnergyAnim}
+              loop={false}
+              autoplay={true}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           </div>
         </div>
