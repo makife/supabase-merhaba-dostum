@@ -139,3 +139,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Harfli arka plan, uyumlu font, giriş ve sonuç kartları, oyun kutuları ve sıralama penceresini yenile; oyun kurallarını koru.
 - [x] 360×640, 393×665 ve 1280×1800 ölçülerinde örnek verilerle giriş, sıralama, kelime tamamlama ve sonuç kontrol edildi; taşma ve görüntüleme hatası yok.
 - Gerçek hesapla günlük sonuç kaydı ve sıralama verisi kontrolü oturum sağlanamadığı için yapılamadı.
+
+## Kelime Hafıza görünümü
+- [x] Refleks ses düğmesi dokunmadan önce ve sonra aynı görünür.
+- [x] Mor harfli arka plan, uyumlu yazılar ve kartlar; renkli, çevrilen, büyük yazılı 3 sütunlu geniş oyun kartları.

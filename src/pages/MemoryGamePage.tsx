@@ -2,7 +2,7 @@ import { homeBackPath } from "@/utils/challengeBackPath";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { playChallengeWinSound } from "@/utils/challengeWinSound";
 import Lottie from "lottie-react";
-import { Trophy, ArrowLeft, Zap, Clock } from "lucide-react";
+import { Trophy, ArrowLeft, Clock, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useDailyChallenge } from "@/hooks/useDailyChallenge";
 import { ChallengeLeaderboard } from "@/components/ChallengeLeaderboard";
@@ -10,6 +10,7 @@ import { useGameMute } from "@/hooks/useGameMute";
 import { GameMuteButton } from "@/components/GameMuteButton";
 import { useExitGameConfirm } from "@/hooks/useExitGameConfirm";
 import { toast } from "sonner";
+import MatchBackground from "@/components/MatchBackground";
 
 interface Kart {
   id: number;
@@ -25,8 +26,6 @@ interface Kart {
 
 const GRID_PAIRS = 12; // 12 çift = 24 kart
 const SURE = 90;
-const COLS = 5; // 5 sütun
-const ROWS = 5; // 5 satır (24 kart + 1 boş)
 const TOTAL_IMAGE_SLOTS = 24; // Görseli 24 parçaya böl
 
 // Günlük seed (Europe/Istanbul timezone)
@@ -107,6 +106,29 @@ const WordMemoryGame = () => {
 
   const dailyImage = getDailyImage();
 
+  // Her kelimenin gerçek genişliği (em): yazı, karta sığan en büyük boyda çizilir
+  const [kelimeEn, setKelimeEn] = useState<Record<string, number>>({});
+  const kelimeAnahtari = kartlar.map((k) => k.kelime).join("|");
+  useEffect(() => {
+    if (!kelimeAnahtari) return;
+    let iptal = false;
+    const olc = () => {
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (!ctx || iptal) return;
+      ctx.font = '700 100px "Match Letters", "Comfortaa", sans-serif';
+      const en: Record<string, number> = {};
+      kelimeAnahtari.split("|").forEach((kelime) => {
+        en[kelime] = ctx.measureText(kelime).width / 100;
+      });
+      setKelimeEn(en);
+    };
+    olc();
+    document.fonts?.load('700 20px "Match Letters"').then(olc).catch(() => {});
+    return () => {
+      iptal = true;
+    };
+  }, [kelimeAnahtari]);
+
   useEffect(() => {
     fetch("/beyinKelimeHafiza.json").then(r => r.json()).then(setBeyinAnim).catch(() => {});
   }, []);
@@ -119,21 +141,9 @@ const WordMemoryGame = () => {
     img.onerror = () => setGorselHazir(true); // Hata olsa da devam et
   }, [dailyImage]);
 
-  const renkler = [
-    "from-purple-400 to-purple-600",
-    "from-blue-400 to-blue-600",
-    "from-green-400 to-green-600",
-    "from-yellow-400 to-yellow-600",
-    "from-red-400 to-red-600",
-    "from-pink-400 to-pink-600",
-    "from-indigo-400 to-indigo-600",
-    "from-orange-400 to-orange-600",
-    "from-cyan-400 to-cyan-600",
-    "from-teal-400 to-teal-600",
-    "from-lime-400 to-lime-600",
-    "from-amber-400 to-amber-600",
-    "from-rose-400 to-rose-600",
-  ];
+  // Kart ön yüz renkleri: src/index.css içindeki memory-tone-* sınıfları
+  const renkler = Array.from({ length: 8 }, (_, i) => `memory-tone-${i}`);
+
 
   useEffect(() => {
     const loadWordList = async () => {
@@ -392,178 +402,167 @@ const WordMemoryGame = () => {
 
   if (challengeLoading) {
     return (
-      <div
-        className="fixed inset-0 flex items-center justify-center"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
-        <div className="w-8 h-8 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
+      <div className="kpuzzle-page memory-page fixed inset-0 flex items-center justify-center overflow-hidden">
+        <MatchBackground />
+        <div className="kpuzzle-spinner relative z-10" />
       </div>
     );
   }
 
+  const goHome = () => {
+    playSound("buttonClick");
+    navigate(homeBackPath());
+  };
+
+  // İki açık kart eşleşmediyse kapanmadan önce sallanır
+  const yanlisCift =
+    secilenKartlar.length === 2 &&
+    kartlar[secilenKartlar[0]]?.eslestirmeId !== kartlar[secilenKartlar[1]]?.eslestirmeId;
+
+  const eslesenCift = kartlar.filter((k) => k.eslesti).length / 2;
+
   return (
-    <div
-      className="fixed inset-0 flex flex-col text-slate-100 font-sans overflow-hidden"
-      style={{ background: "linear-gradient(135deg, #1a1028 0%, #2d1b4e 50%, #1a1040 100%)" }}
-    >
+    <div className="kpuzzle-page memory-page fixed inset-0 flex flex-col overflow-hidden">
+      <MatchBackground />
+
       {/* Header */}
-      <div className="px-5 pt-12 pb-3 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              playSound("buttonClick");
-              requestExit(() => navigate(homeBackPath()), !oyunBasladi || oyunBitti);
-            }}
-            className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center active:scale-90 transition-transform"
-          >
-            <ArrowLeft className="w-5 h-5 text-white" />
-          </button>
-          <div>
-            <h1 className="text-lg font-black text-white">Kelime Hafıza</h1>
-            <p className="text-[10px] text-purple-400/80">Kelimeleri karışık halleriyle eşleştir</p>
+      <div className="kpuzzle-header flex-none relative z-30">
+        <div className="kpuzzle-content px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between mb-2">
+            <button
+              type="button"
+              onClick={() => {
+                playSound("buttonClick");
+                requestExit(() => navigate(homeBackPath()), !oyunBasladi || oyunBitti);
+              }}
+              className="match-chip inline-flex items-center"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Geri
+            </button>
+            <div className="flex items-center gap-2">
+              <GameMuteButton gameId="memory" size={40} className="match-chip match-chip-icon" />
+              <button
+                type="button"
+                aria-label="Sıralama"
+                onClick={() => setShowLeaderboard(!showLeaderboard)}
+                className="match-chip match-chip-icon inline-flex items-center justify-center"
+              >
+                <Trophy className="w-5 h-5" />
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <GameMuteButton gameId="memory" size={40} />
-          <button
-            onClick={() => setShowLeaderboard(!showLeaderboard)}
-            className="w-10 h-10 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center active:scale-90 transition-transform"
-          >
-            <Trophy className="w-5 h-5 text-amber-400" />
-          </button>
+          {(showLeaderboard || kartlar.length === 0) && <h1 className="kpuzzle-title">Kelime Hafıza</h1>}
         </div>
       </div>
 
-      <div className="flex-1 flex flex-col overflow-hidden px-5 pb-8">
+      <div className="kpuzzle-content relative z-10 flex-1 min-h-0 flex flex-col overflow-hidden px-4 pb-6">
         {showLeaderboard ? (
-          <div className="flex-1 flex flex-col min-h-0 mt-4">
-            <ChallengeLeaderboard
-              leaderboard={leaderboard}
-              title="Günlük Hafıza Sıralaması"
-              scrollable
-              showCompletionOnly
-            />
+          <div className="flex-1 flex flex-col min-h-0 mt-2">
+            <div className="kpuzzle-rank-panel flex-1 min-h-0 flex flex-col">
+              <ChallengeLeaderboard
+                leaderboard={leaderboard}
+                title="Günlük Hafıza Sıralaması"
+                scrollable
+                showCompletionOnly
+              />
+            </div>
             <button
+              type="button"
               onClick={() => setShowLeaderboard(false)}
-              className="mt-3 shrink-0 px-6 py-3 bg-white/10 border border-white/10 rounded-2xl font-bold text-white active:scale-95 transition-transform text-sm"
+              className="kpuzzle-action kpuzzle-action-secondary mt-3 shrink-0"
             >
               Oyuna Dön
             </button>
           </div>
         ) : (
-          <div className="flex flex-col gap-4 mt-2 flex-1 overflow-y-auto">
-
+          <div className="flex flex-col gap-3 mt-2 flex-1 overflow-y-auto pb-2">
             {/* Start screen */}
             {!oyunBasladi && kartlar.length === 0 && !oyunBitti && (
-              <div className="flex flex-col items-center gap-4 mt-8">
-                <div className="bg-white/10 p-4 rounded-xl backdrop-blur-sm border border-white/10 w-full">
-                  <div className="text-center">
-                    <div className="flex justify-center mb-3">
-                      {beyinAnim ? (
-                        <Lottie animationData={beyinAnim} loop autoplay style={{ width: 120, height: 120 }} />
-                      ) : (
-                        <div className="text-4xl">🧠</div>
-                      )}
+              <div className="flex flex-col items-center gap-3">
+                <div className="kpuzzle-card w-full text-center">
+                  {beyinAnim && (
+                    <div className="flex justify-center mb-1">
+                      <Lottie animationData={beyinAnim} loop autoplay style={{ width: 110, height: 110 }} />
                     </div>
-                    <h2 className="text-xl font-bold text-white mb-2">Kelime Hafıza Oyunu</h2>
-                    <p className="text-sm text-white/60 mb-1">5x5 Izgara • {SURE} saniye</p>
-                    <p className="text-xs text-yellow-300/80 flex items-center justify-center gap-1">
-                      <Zap className="w-3 h-3" />
-                      Düzgün kelimeyi karışık haliyle eşleştir
-                    </p>
-                    <p className="text-xs text-purple-300/80 mt-1 flex items-center justify-center gap-1">
-                      🖼️ Tüm çiftleri bul, gizli görsel ortaya çıksın!
-                    </p>
-                    <p className="text-xs text-green-300/80 mt-2">🎡 Tamamlarsan +1 çark çevirme hakkı!</p>
+                  )}
+                  <p className="kpuzzle-card-lead">Kelimeyi karışık haliyle eşleştir.</p>
+                  <p className="kpuzzle-card-text">
+                    {GRID_PAIRS} çift, {SURE} saniye. Hepsini bul, gizli görsel açılsın.
+                  </p>
+                  <div className="kpuzzle-prize">
+                    <span>Tamamlama ödülü</span>
+                    <strong>+1 çark hakkı</strong>
                   </div>
                 </div>
 
                 {hasPlayedToday ? (
-                  <div className="p-4 bg-white/5 border border-white/10 rounded-xl text-center w-full flex flex-col items-center gap-3">
-                    <span className="text-sm text-slate-400">Bugün zaten oynadın! Yarın tekrar gel 🕐</span>
-                    {todayScore != null && todayScore > 0 && (
-                      <div className="text-amber-400 font-bold">Skorun: {todayScore}</div>
-                    )}
-                    <div className="text-xs text-purple-300/80">🖼️ Bugün açtığın görsel</div>
-                    <div className="w-full rounded-xl overflow-hidden border border-white/10 shadow-lg shadow-purple-900/40 bg-black/30">
-                      <img
-                        src={dailyImage}
-                        alt="Günün özlü sözü"
-                        className="w-full h-auto block"
-                        loading="lazy"
-                      />
+                  <div className="kpuzzle-card w-full text-center flex flex-col items-center gap-2">
+                    <p className="kpuzzle-card-lead">Bugün oynadın, yarın yine gel.</p>
+                    {todayScore != null && todayScore > 0 && <p className="kpuzzle-score">Skor: {todayScore}</p>}
+                    <p className="kpuzzle-card-text">Bugün açtığın görsel</p>
+                    <div className="memory-daily-image w-full">
+                      <img src={dailyImage} alt="Günün özlü sözü" className="w-full h-auto block" loading="lazy" />
                     </div>
                   </div>
                 ) : (
                   <button
+                    type="button"
                     onClick={() => {
                       oyunuBaslat();
                       playSound("buttonClick");
                     }}
                     disabled={gameLoading || wordList.length === 0}
-                    className="w-full py-4 bg-gradient-to-r from-purple-500 to-indigo-600 rounded-2xl font-bold text-white text-lg active:scale-95 transition-transform disabled:opacity-50 shadow-lg shadow-purple-500/30"
+                    className="kpuzzle-action w-full"
                   >
-                    {gameLoading ? "Hazırlanıyor..." : "🚀 Başlat"}
+                    {gameLoading ? "Hazırlanıyor..." : "Başla"}
                   </button>
                 )}
+
+                <button type="button" onClick={goHome} className="kpuzzle-action kpuzzle-action-secondary w-full">
+                  Ana Sayfa
+                </button>
               </div>
             )}
 
             {/* Stats */}
             {oyunBasladi && (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className={`flex items-center gap-1.5 text-white/80 ${kalanSure <= 10 ? "animate-pulse" : ""}`}>
-                    <Clock size={14} />
-                    <span
-                      className={`text-sm font-mono tabular-nums tracking-tight ${kalanSure <= 10 ? "text-red-400" : ""}`}
-                      style={{
-                        fontVariantNumeric: "tabular-nums",
-                        minWidth: "3ch",
-                        display: "inline-block",
-                        WebkitTransform: "translateZ(0)",
-                        transform: "translateZ(0)",
-                      }}
-                    >
-                      {Math.floor(kalanSure / 60)}:{(kalanSure % 60).toString().padStart(2, "0")}
-                    </span>
-                  </div>
-                  <span className="text-sm text-white/80">
-                    Hamle: <span className="font-bold text-white">{hamle}</span>
+              <div className="flex items-center justify-center gap-2 shrink-0">
+                <div className={`kpuzzle-stat ${kalanSure <= 10 ? "memory-stat-low" : ""}`}>
+                  <Clock size={15} />
+                  <span style={{ minWidth: "3ch", display: "inline-block" }}>
+                    {Math.floor(kalanSure / 60)}:{(kalanSure % 60).toString().padStart(2, "0")}
                   </span>
                 </div>
-                <span className="text-sm text-white/80">
-                  Çift:{" "}
-                  <span className="font-bold text-white">
-                    {kartlar.filter((k) => k.eslesti).length / 2}/{GRID_PAIRS}
+                <div className="kpuzzle-stat">
+                  <span>{hamle} hamle</span>
+                </div>
+                <div className="kpuzzle-stat">
+                  <span>
+                    {eslesenCift}/{GRID_PAIRS} çift
                   </span>
-                </span>
+                </div>
               </div>
             )}
 
             {/* Game Over */}
             {oyunBitti && (
-              <div
-                className={`p-4 rounded-xl text-center ${kazandi ? "bg-green-500/20 border border-green-400/30" : "bg-red-500/20 border border-red-400/30"}`}
-              >
+              <div className={`kpuzzle-card text-center shrink-0 ${kazandi ? "kpuzzle-card-good" : ""}`}>
                 {kazandi ? (
                   <>
-                    <Trophy className="w-10 h-10 text-green-400 mx-auto mb-2" />
-                    <div className="text-green-400 font-bold text-lg">🎉 Tebrikler!</div>
-                    <div className="text-white/80 text-sm mt-1">{hamle} hamlede tamamladın!</div>
-                    <div className="text-amber-400 font-bold text-lg mt-2">
+                    <Trophy className="kpuzzle-dialog-icon mx-auto" />
+                    <p className="kpuzzle-card-lead">Tebrikler!</p>
+                    <p className="kpuzzle-card-text">{hamle} hamlede tamamladın.</p>
+                    <p className="kpuzzle-score">
                       Skor: {SURE - kalanSure > 0 ? (10000 / ((SURE - kalanSure) * hamle)).toFixed(2) : 0}
-                    </div>
-                    <div className="text-purple-300 text-xs mt-2 animate-pulse">🖼️ Gizli görsel açılıyor...</div>
-                    <div className="text-green-300 text-xs mt-1">🎡 +1 çark çevirme hakkı gün sonunda verilecek!</div>
+                    </p>
+                    <p className="kpuzzle-card-text">Gün sonunda +1 çark hakkı kazanacaksın.</p>
                   </>
                 ) : (
                   <>
-                    <Clock className="w-10 h-10 text-red-400 mx-auto mb-2" />
-                    <div className="text-red-400 font-bold text-lg">Süre Doldu! ⏱️</div>
-                    <div className="text-white/80 text-sm">
-                      {kartlar.filter((k) => k.eslesti).length / 2} çift eşleştirdin
-                    </div>
+                    <Clock className="kpuzzle-dialog-icon memory-icon-bad mx-auto" />
+                    <p className="kpuzzle-card-lead">Süre doldu</p>
+                    <p className="kpuzzle-card-text">{eslesenCift} çift eşleştirdin.</p>
                   </>
                 )}
               </div>
@@ -571,10 +570,7 @@ const WordMemoryGame = () => {
 
             {/* ===================== KART GRİD ===================== */}
             {kartlar.length > 0 && (
-              <div
-                className={`grid gap-2 ${puzzleAciliyor ? "grid-cols-4" : "grid-cols-5"}`}
-                style={{ overflow: "visible", position: "relative" }}
-              >
+              <div className={`memory-grid shrink-0 ${puzzleAciliyor ? "memory-grid-puzzle" : ""}`}>
                 {kartlar.map((kart, index) => {
                   // Kart arka yüzü: görselin bu karta düşen karışık parçası
                   const imageSliceStyle = getImageSliceStyle(kart.gorselParca, dailyImage, 4, 6);
@@ -587,6 +583,11 @@ const WordMemoryGame = () => {
                       }
                     : {};
 
+                  const kelimeYuzu =
+                    (!puzzleAciliyor && (kart.acik || kart.eslesti)) ||
+                    (puzzleAciliyor && !flipRevealedIds.has(kart.id));
+                  const sallan = yanlisCift && secilenKartlar.includes(index);
+
                   return (
                     <div
                       key={`${kart.kelime}-${kart.id}`}
@@ -594,77 +595,42 @@ const WordMemoryGame = () => {
                         cardRefs.current[kart.id] = el;
                       }}
                       onClick={() => !puzzleAciliyor && kartTikla(index)}
-                      className="aspect-square relative cursor-pointer"
-                      style={{
-                        perspective: "1000px",
-                        position: "relative",
-                        ...puzzlePlacement,
-                      }}
+                      className="memory-card"
+                      style={puzzlePlacement}
                     >
-                      <div
-                        className={`w-full h-full relative transition-transform duration-500 ${
-                          (!puzzleAciliyor && (kart.acik || kart.eslesti)) ||
-                          (puzzleAciliyor && !flipRevealedIds.has(kart.id))
-                            ? "[transform:rotateY(180deg)]"
-                            : ""
-                        }`}
-                        style={{
-                          transformStyle: "preserve-3d",
-                          WebkitTransformStyle: "preserve-3d" as any,
-                          willChange: "transform",
-                        }}
-                      >
-                        {/* ===== KART ARKASI: Görselin parçası ===== */}
-                        <div
-                          className="absolute inset-0 w-full h-full border-2 border-white/50 overflow-hidden"
-                          style={{
-                            backfaceVisibility: "hidden",
-                            WebkitBackfaceVisibility: "hidden" as any,
-                            borderRadius: puzzleAciliyor ? 0 : 10,
-                            transition: "border-radius 600ms ease",
-                            ...imageSliceStyle,
-                          }}
-                        >
-                          {/* Resim açılmadan önce overlay (gameplay ve slide sırasında) */}
-                          {!flipRevealedIds.has(kart.id) && (
-                            <div className="absolute inset-0 bg-purple-950/70" />
-                          )}
-                          {/* Köşe dekorasyon (sadece oyun sırasında) */}
-                          {!puzzleAciliyor && (
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="w-7 h-7 rounded-full bg-white/20 border border-white/40 flex items-center justify-center">
-                                <div className="w-3 h-3 rounded-full bg-purple-300" />
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-
-                        {/* ===== KART ÖNÜ: Kelime ===== */}
-                        <div
-                          className={`absolute inset-0 w-full h-full rounded-lg border border-white/20 flex items-center justify-center bg-gradient-to-br ${kart.renk} ${
-                            kart.eslesti && !puzzleAciliyor ? "opacity-20 scale-95" : ""
-                          } transition-all duration-300 [transform:rotateY(180deg)]`}
-                          style={{ backfaceVisibility: "hidden", WebkitBackfaceVisibility: "hidden" as any }}
-                        >
+                      <div className={`memory-card-press ${sallan ? "memory-card-wrong" : ""}`}>
+                        <div className={`memory-card-flip ${kelimeYuzu ? "memory-card-flipped" : ""}`}>
+                          {/* ===== KART ARKASI: Görselin parçası ===== */}
                           <div
-                            className={`text-white font-extrabold px-0.5 text-center leading-tight tracking-tight uppercase break-words [text-shadow:0_1px_2px_rgba(0,0,0,0.6)] ${
-                              kart.kelime.length > 8
-                                ? "text-[11px]"
-                                : kart.kelime.length > 6
-                                ? "text-[13px]"
-                                : kart.kelime.length > 4
-                                ? "text-[15px]"
-                                : "text-[17px]"
+                            className={`memory-face memory-back ${puzzleAciliyor ? "memory-back-puzzle" : ""}`}
+                            style={imageSliceStyle}
+                          >
+                            {/* Resim açılmadan önce kapak (oyun ve kayma sırasında) */}
+                            {!flipRevealedIds.has(kart.id) && (
+                              <div className="memory-cover">
+                                <span>?</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* ===== KART ÖNÜ: Kelime ===== */}
+                          <div
+                            className={`memory-face memory-front ${kart.renk} ${
+                              kart.eslesti && !puzzleAciliyor ? "memory-front-matched" : ""
                             }`}
                           >
-                            {kart.kelime}
+                            <span
+                              className="memory-word"
+                              style={{ "--mm-fit": kelimeEn[kart.kelime] ?? kart.kelime.length * 0.85 } as React.CSSProperties}
+                            >
+                              {kart.kelime}
+                            </span>
+                            {kart.eslesti && !puzzleAciliyor && (
+                              <span className="memory-check">
+                                <Check size={12} strokeWidth={4} />
+                              </span>
+                            )}
                           </div>
-                          {kart.eslesti && (
-                            <div className="absolute inset-0 bg-green-500/20 rounded-lg flex items-center justify-center">
-                              <div className="text-2xl">✓</div>
-                            </div>
-                          )}
                         </div>
                       </div>
                     </div>
@@ -673,32 +639,15 @@ const WordMemoryGame = () => {
               </div>
             )}
 
-
-
-
             {/* Home button */}
-            {(oyunBitti || hasPlayedToday) && (
-              <button
-                onClick={() => {
-                  playSound("buttonClick");
-                  navigate(homeBackPath());
-                }}
-                className="shrink-0 px-6 py-3 bg-white/10 border border-white/10 rounded-2xl font-bold text-white active:scale-95 transition-transform text-sm"
-              >
+            {oyunBitti && (
+              <button type="button" onClick={goHome} className="kpuzzle-action kpuzzle-action-secondary shrink-0">
                 Ana Sayfa
               </button>
             )}
           </div>
         )}
       </div>
-
-      <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: scale(0.95); }
-          to { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
-
 
       {ExitConfirmDialog}
     </div>

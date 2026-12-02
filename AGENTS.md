@@ -46,3 +46,7 @@
 - Harf Koşusu obstacles keep their original hitboxes and only draw a rock image (`public/DinoRunners/rocks`, ceiling ones flipped) centred on them; the pink-diamond bonus and spawn window live in `src/utils/runnerDiamond.ts` so they can be tuned without touching the game loop.
 
 - Refleks (NeonBlitz) uses `MatchBackground` and page-scoped `--rf-*` tokens/`reflex-*` classes for menu, gameplay, results and ranking; random round accents select token classes, keeping presentation separate from game rules and shared leaderboard styling.
+
+- Kelime Hafıza mounts under `.kpuzzle-page.memory-page`, which only overrides the `--pz-*` tokens to violet, and adds `memory-*` card classes (flip, tones, match/shake) in src/index.css; this reuses the puzzle surfaces instead of duplicating them. Play grid is 3 columns of wide cards and each word is sized from its measured width, so long words stay large on one line; the win puzzle regroups into 4×6.
+
+- A `match-chip` variant must restyle `:hover` and `:focus` too (`button.match-chip:focus` outranks a plain class), otherwise the button changes look after a tap.
