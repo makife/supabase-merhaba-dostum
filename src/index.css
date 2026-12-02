@@ -11,6 +11,17 @@
   font-display: swap;
 }
 
+/* Text fields clip glyphs above the font's ascent, which cuts the marks off Ö, Ü, Ğ and İ; this copy raises the ascent for fields only. */
+@font-face {
+  font-family: "Match Letters Field";
+  src: url("/fonts/match-comfortaa.ttf") format("truetype");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 106%;
+  descent-override: 26%;
+}
+
 /* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
 All colors MUST be HSL.
 */
@@ -4941,3 +4952,62 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 @media (prefers-reduced-motion: reduce) {
   .levelup-opening, .levelup-closing, .levelup-text, .levelup-digit { animation: none; opacity: 1; }
 }
+
+/* Sayfa geçişi yükleme ekranı — harfli fıstık yeşili, sola kayarak çıkar */
+.page-transition, .page-transition-placeholder {
+  --pt-bg: 91 48% 58%;
+  --pt-bg-top: 93 42% 47%;
+  --pt-bg-middle: 88 53% 66%;
+  --pt-bg-bottom: 96 43% 53%;
+  --pt-bg-center: 80 58% 73%;
+  --pt-letter: 104 48% 20%;
+  --pt-text: 108 45% 16%;
+  position: fixed; inset: 0; background: hsl(var(--pt-bg));
+}
+.page-transition-placeholder { z-index: 9989; }
+.page-transition {
+  z-index: 9990; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  padding: env(safe-area-inset-top) 20px env(safe-area-inset-bottom);
+  font-family: "Match Letters", sans-serif; letter-spacing: 0; will-change: transform;
+}
+.page-transition > .match-background {
+  --match-background-blue-top: var(--pt-bg-top);
+  --match-background-blue-middle: var(--pt-bg-middle);
+  --match-background-blue-bottom: var(--pt-bg-bottom);
+  --match-background-blue-center: var(--pt-bg-center);
+}
+.page-transition > .match-background-letters { --match-background-letter: var(--pt-letter); }
+.page-transition-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.page-transition-logo { width: min(64vw, 260px); height: 96px; object-fit: contain; }
+.page-transition-animation { width: 96px; height: 96px; }
+.page-transition-text { margin: 0; font-size: 1.05rem; font-weight: 700; color: hsl(var(--pt-text)); }
+.page-transition.is-entering .page-transition-content { animation: page-transition-content-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+.page-transition.is-leaving { pointer-events: none; animation: page-transition-leave .42s cubic-bezier(.65, 0, .35, 1) both; }
+@keyframes page-transition-content-in { from { opacity: 0; transform: translateX(48px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes page-transition-leave { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .page-transition.is-entering .page-transition-content { animation: none; }
+  .page-transition.is-leaving { animation: page-transition-fade .2s linear both; }
+}
+@keyframes page-transition-fade { from { opacity: 1; } to { opacity: 0; } }
+
+/* Ayarlar — iletişim penceresi */
+.settings-contact { --ring: var(--st-accent); font-family: "Match Letters", sans-serif; letter-spacing: 0; }
+.settings-contact-mail { font-weight: 700; color: hsl(var(--st-bg-center)); }
+.settings-contact-label { font-size: .85rem; font-weight: 700; color: hsl(var(--st-title)); }
+.settings-theme .settings-contact-field {
+  border: 2px solid hsl(var(--st-edge) / .85); border-radius: 8px; color: hsl(var(--st-ink));
+  background: hsl(var(--st-surface)); box-shadow: inset 0 2px 0 hsl(var(--st-shadow) / .12);
+}
+.settings-theme .settings-contact-field { font-family: "Match Letters Field", "Match Letters", sans-serif; }
+.settings-theme input.settings-contact-field { height: 44px; }
+.settings-theme textarea.settings-contact-field { line-height: 1.7; padding-top: 6px; }
+.settings-theme .settings-contact-field:focus,
+.settings-theme .settings-contact-field:focus-visible { outline: none; border-color: hsl(var(--st-accent)); --tw-ring-color: hsl(var(--st-accent) / .45); --tw-ring-offset-width: 0px; box-shadow: 0 0 0 3px hsl(var(--st-accent) / .35) !important; }
+.settings-theme .settings-contact-field::placeholder { color: hsl(var(--st-muted) / .8); }
+.settings-contact-count { text-align: right; font-size: .72rem; color: hsl(var(--st-title) / .65); }
+.settings-contact-error { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 8px; font-size: .85rem; color: hsl(var(--st-bad-deep)); background: hsl(var(--st-surface)); border: 2px solid hsl(var(--st-bad) / .7); }
+.settings-contact-success { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 24px 0 8px; text-align: center; }
+.settings-contact-success-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; color: hsl(var(--st-on-accent)); background: hsl(var(--st-good)); box-shadow: 0 3px 0 hsl(var(--st-shadow) / .7); }
+.settings-theme .settings-action-quiet,
+.settings-theme .settings-action-quiet:hover { border: 0; border-radius: 8px; font-weight: 700; color: hsl(var(--st-ink)); background: linear-gradient(180deg, hsl(var(--st-surface)), hsl(var(--st-surface-deep))); box-shadow: 0 3px 0 hsl(var(--st-shadow) / .7); }

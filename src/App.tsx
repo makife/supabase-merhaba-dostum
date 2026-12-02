@@ -20,6 +20,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import SignedOutOverlay from "@/components/SignedOutOverlay";
 import ModeratorRoute from "@/components/ModeratorRoute";
 import LoadingScreen from "@/components/LoadingScreen";
+import PageTransitionLoader, { PageTransitionHost } from "@/components/PageTransitionLoader";
 import AuthPage from "@/pages/AuthPage";
 import ModeratorPage from "@/pages/ModeratorPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
@@ -342,11 +343,7 @@ const AppRoutes = () => {
   return (
     <>
       <React.Suspense
-        fallback={
-          <div className="fixed inset-0 bg-slate-950 flex items-center justify-center">
-            <div className="w-8 h-8 border-2 border-yellow-400 border-t-transparent rounded-full animate-spin" />
-          </div>
-        }
+        fallback={<PageTransitionLoader />}
       >
         <Routes>
           <Route
@@ -644,6 +641,7 @@ const AppRoutes = () => {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </React.Suspense>
+      <PageTransitionHost />
       <RoomAutoNavigator />
       <GlobalRematchDialogWrapper />
       <UpdateDialog />

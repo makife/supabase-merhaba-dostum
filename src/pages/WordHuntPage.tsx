@@ -1,3 +1,4 @@
+import PageTransitionLoader from "@/components/PageTransitionLoader";
 import { homeBackPath } from "@/utils/challengeBackPath";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { playChallengeWinSound } from "@/utils/challengeWinSound";
@@ -137,11 +138,7 @@ const WordHuntPage = () => {
   };
  
   if (loading || challengeLoading) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center" style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}>
-        <div className="w-8 h-8 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
+    return <PageTransitionLoader />;
   }
  
   return (

@@ -58,3 +58,7 @@
 - A `match-chip` variant must restyle `:hover` and `:focus` too (`button.match-chip:focus` outranks a plain class), otherwise the button changes look after a tap.
 
 - Karma (HadiGamePage) mounts under `.kpuzzle-page.karma-page`, which only overrides the `--pz-*` tokens to pink, and takes tile colours from `karma-tone-*` classes in src/index.css; tile positions stay inline because the slide geometry depends on the 8px board padding and gap.
+
+- Route/page loading states render `PageTransitionLoader` (a marker); the single `PageTransitionHost` in App draws the green lettered screen and keeps it mounted after the marker unmounts so it can slide out left. Never draw a per-page full-screen loader, or the exit animation and shared look are lost.
+- ContactDialog uses the settings dialog shell (`settings-theme settings-dialog`) with `settings-contact-*` classes, so it matches the other settings windows.
+- Text fields using the match font take `"Match Letters Field"` (same file with a raised ascent); browsers clip field text above the font ascent, which removes the marks on Ö, Ü, Ğ and İ.
