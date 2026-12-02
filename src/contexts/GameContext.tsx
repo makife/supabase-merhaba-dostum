@@ -1812,14 +1812,7 @@ export const GameProvider = ({ children }: GameProviderProps) => {
                   return;
                 }
 
-                // 4. Sadece bildirim göster, OYUNU KİLİTLEME!
-                toast({
-                  title: "🏆 Kazandınız!",
-                  description: "Rakip bağlantısı koptu. +200 puan!",
-                  duration: 4000,
-                });
-
-                // 5. Event gönder ki oyun component'i kendi handle etsin
+                // Sonuç kartını oyun sayfası gösterir; ikinci bir sonuç bildirimi gönderme.
                 window.dispatchEvent(
                   new CustomEvent("opponentDisconnected", {
                     detail: {
@@ -2071,11 +2064,6 @@ export const GameProvider = ({ children }: GameProviderProps) => {
 
                   if (winnerUserId) {
                     await applyWinBonus(winnerUserId);
-                    toast({
-                      title: "🏆 Kazandınız!",
-                      description: "Rakip oyundan ayrıldı. +100 bonus puan!",
-                      duration: 4000,
-                    });
                   }
 
                   await supabase

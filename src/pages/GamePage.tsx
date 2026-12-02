@@ -1504,11 +1504,6 @@ const GamePage = ({
               }),
             );
 
-            toast({
-              title: "Rakip Bağlantısı Koptu",
-              description: "Rakip oyundan düştü. Kazandınız!",
-              variant: "default",
-            });
           }
         } else {
           // Heartbeat geldi, sayaç sıfırla
@@ -2047,11 +2042,6 @@ const GamePage = ({
           playCelebrationSound();
         }
 
-        toast({
-          title: "Rakip Bağlantısı Koptu",
-          description: "Rakip oyundan düştü. Kazandınız! 🎉",
-          duration: 3000,
-        });
         return;
       }
 
@@ -2219,12 +2209,6 @@ const GamePage = ({
           console.error("❌ Disconnect penalty exception:", err);
         }
       }
-
-      toast({
-        title: "Rakip oyundan ayrıldı",
-        description: "Maçı kazandınız! 🎉",
-        duration: 3000,
-      });
 
       // Çok erken kopan eşleşmelerde hak iadesi (premium değilse) - SADECE KAZANAN OYUNCUYA
       try {
@@ -5699,25 +5683,6 @@ const GamePage = ({
           currentSession: roomSessionRef.current,
         });
         return;
-      }
-
-      // Skor çarpanı bilgisi toast
-      if (user) {
-        const baseLabel =
-          gameResult === "player" ? "Kazanma (x5)" : gameResult === "tie" ? "Beraberlik (x2)" : "Mağlubiyet (x1)";
-        const extras: string[] = [];
-        if (isPremium) extras.push("VIP x2");
-        if (hasScoreBoost) extras.push("Liderlik x2");
-        const multiplierLabel = extras.length > 0 ? `${baseLabel} + ${extras.join(" + ")}` : baseLabel;
-        const totalMult = 1 + (isPremium ? 1 : 0) + (hasScoreBoost ? 1 : 0);
-        const finalScore = currentPlayerScore * scoreMultiplier * totalMult;
-        setTimeout(() => {
-          toast({
-            title: `${multiplierLabel}`,
-            description: `${currentPlayerScore} puan → ${finalScore} EXP olarak kaydedildi!`,
-            duration: 2000,
-          });
-        }, 1000);
       }
 
       // End the game and cleanup room (for multiplayer modes)
