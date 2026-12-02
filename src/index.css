@@ -1713,15 +1713,20 @@ All colors MUST be HSL.
 
 /* Entry screen: locally scoped colors and stable three-part layout. */
 .loading-screen.entry-loading-screen {
-  --entry-bg: 0 0% 10%;
+  --entry-bg: 91 48% 58%;
+  --entry-bg-top: 93 42% 47%;
+  --entry-bg-middle: 88 53% 66%;
+  --entry-bg-bottom: 96 43% 53%;
+  --entry-bg-center: 80 58% 73%;
+  --entry-letter: 104 48% 20%;
   --entry-intro: 0 0% 0%;
-  --entry-text: 0 0% 95%;
-  --entry-muted: 0 0% 68%;
-  --entry-accent: 177 56% 55%;
-  --entry-success: 142 69% 58%;
+  --entry-text: 108 45% 16%;
+  --entry-muted: 105 32% 24%;
+  --entry-accent: 113 52% 23%;
+  --entry-success: 132 60% 22%;
   --entry-surface: 0 0% 100%;
   height: 100dvh;
-  background-color: hsl(var(--entry-bg));
+  background: hsl(var(--entry-bg));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   justify-items: center;
@@ -1729,6 +1734,14 @@ All colors MUST be HSL.
   font-family: "Match Letters", sans-serif;
   letter-spacing: 0;
 }
+.entry-loading-screen > .match-background {
+  --match-background-blue-top: var(--entry-bg-top);
+  --match-background-blue-middle: var(--entry-bg-middle);
+  --match-background-blue-bottom: var(--entry-bg-bottom);
+  --match-background-blue-center: var(--entry-bg-center);
+}
+.entry-loading-screen > .match-background-letters { --match-background-letter: var(--entry-letter); }
+.entry-loading-header, .entry-loading-letter, .entry-loading-footer { position: relative; z-index: 1; }
 .entry-loading-header {
   grid-row: 1;
   width: min(100%, 600px);
@@ -1740,8 +1753,8 @@ All colors MUST be HSL.
 .entry-loading-tip {
   width: 100%;
   padding: 16px 20px;
-  background: hsl(var(--entry-surface) / .05);
-  border: 1px solid hsl(var(--entry-surface) / .1);
+  background: hsl(var(--entry-surface) / .65);
+  border: 1px solid hsl(var(--entry-surface) / .5);
   border-radius: 8px;
   text-align: center;
 }
@@ -1794,7 +1807,7 @@ All colors MUST be HSL.
   padding: 10px 12px;
   border: 2px solid hsl(var(--entry-surface) / .3);
   border-radius: 25px;
-  background: hsl(var(--entry-intro) / .4);
+  background: hsl(var(--entry-surface) / .6);
 }
 .entry-loading-status.is-complete { color: hsl(var(--entry-success)); }
 .entry-loading-intro { position: absolute; inset: 0; background: hsl(var(--entry-intro)); z-index: 20; }

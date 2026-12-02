@@ -1,6 +1,8 @@
 # Maç ekranı düzeltmeleri
 
 ## Giriş yükleme ekranı
+- [x] Eski görsel arka planı harfli fıstık yeşiliyle değiştir; harfleri hızlandırmadan kendi tamamlanma sırasıyla oynat.
+- [x] Yeni arka plan ve gerçek açılış üç ekran boyutunda kontrol edildi; harfler yaklaşık üç saniyede sırayla tamamlanıyor ve yükleme bittiğinde ekran kapanıyor.
 - [x] Bilgi kutusunun altına gönderilen Kelimele görselini ekle, alttaki solucanı koru.
 - [x] Ortada A, B, C, D, D, E, F, G, H animasyonlarını yükleme adımlarıyla sırayla oynat.
 - [x] 393×665, 360×640 ve 1280×1800 ölçülerinde görsel, harf sırası, çakışmasız yerleşim ve tamamlanma doğrulandı; gerçek açılış hatasız tamamlandı.

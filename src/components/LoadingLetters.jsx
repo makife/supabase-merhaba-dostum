@@ -4,11 +4,12 @@ import { useReducedMotion } from "framer-motion";
 
 const LETTERS = ["A", "B", "C", "D", "D", "E", "F", "G", "H"];
 
-export default function LoadingLetters({ active, step, duration }) {
+export default function LoadingLetters({ active }) {
   const [animations, setAnimations] = useState({});
+  const [step, setStep] = useState(0);
   const lottieRef = useRef(null);
   const reducedMotion = useReducedMotion();
-  const letter = LETTERS[Math.min(step, LETTERS.length - 1)];
+  const letter = LETTERS[step % LETTERS.length];
   const animation = animations[letter];
 
   // Start fetching during the existing intro, before the loading screen appears.
@@ -32,13 +33,22 @@ export default function LoadingLetters({ active, step, duration }) {
     if (!animation || !lottieRef.current) return;
     if (reducedMotion) {
       lottieRef.current.goToAndStop((animation.ip + animation.op) / 2, true);
-    } else {
-      const seconds = (animation.op - animation.ip) / animation.fr;
-      lottieRef.current.setSpeed(seconds / (duration / 1000));
     }
   };
 
-  useEffect(configurePlayback, [animation, duration, reducedMotion, step]);
+  useEffect(configurePlayback, [animation, reducedMotion, step]);
+
+  useEffect(() => {
+    if (!active) setStep(0);
+  }, [active]);
+
+  // Reduced-motion still advances at the asset's original duration.
+  useEffect(() => {
+    if (!active || !animation || !reducedMotion) return;
+    const timer = setTimeout(() => setStep((previous) => previous + 1),
+      (animation.op - animation.ip) / animation.fr * 1000);
+    return () => clearTimeout(timer);
+  }, [active, animation, reducedMotion, step]);
 
   if (!active) return null;
   return <div className="entry-loading-letter" data-letter={letter} aria-hidden="true">
@@ -49,6 +59,7 @@ export default function LoadingLetters({ active, step, duration }) {
       loop={false}
       autoplay={!reducedMotion}
       onDOMLoaded={configurePlayback}
+      onComplete={() => { if (active && !reducedMotion) setStep((previous) => previous + 1); }}
       className="entry-loading-letter-animation"
     /> : <span className="entry-loading-letter-fallback">{letter}</span>}
   </div>;

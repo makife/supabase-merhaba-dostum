@@ -6,6 +6,7 @@ import erganGif from "@/assets/ergan.gif";
 import wormAnimationData from "@/assets/ilerlemeCubugu.json";
 import kelimeleImage from "@/assets/girisKelimele.png.asset.json";
 import LoadingLetters from "./LoadingLetters";
+import MatchBackground from "./MatchBackground";
 
 const LoadingScreen = ({ onLoadingComplete }) => {
   const [tips, setTips] = useState(["Oyun yükleniyor..."]);
@@ -17,8 +18,6 @@ const LoadingScreen = ({ onLoadingComplete }) => {
   const [showLoading, setShowLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isGifReady, setIsGifReady] = useState(false);
-  const [letterStep, setLetterStep] = useState(0);
-  const [letterDuration, setLetterDuration] = useState(1000);
 
   // GIF 5 saniye (54 frame) ve sonsuz döngüde (loop) oynuyor,
   // videoda olduğu gibi "onEnded" event'i yok, bu yüzden süresini
@@ -126,9 +125,7 @@ const LoadingScreen = ({ onLoadingComplete }) => {
       const step = loadingSteps[currentStep];
       setProgress(step.progress);
       setLoadingText(step.text);
-      setLetterStep(currentStep);
       const stepDelay = Math.random() * 500 + 700;
-      setLetterDuration(currentStep === loadingSteps.length - 1 ? 1500 : stepDelay);
       currentStep++;
 
       if (currentStep < loadingSteps.length) {
@@ -159,7 +156,8 @@ const LoadingScreen = ({ onLoadingComplete }) => {
 
   return (
     <div className="loading-screen entry-loading-screen">
-      <LoadingLetters active={showLoading} step={letterStep} duration={letterDuration} />
+      <MatchBackground seed="entry-loading" />
+      <LoadingLetters active={showLoading} />
       {showErganImage || !mounted ? (
         <div className="entry-loading-intro">
           <img
