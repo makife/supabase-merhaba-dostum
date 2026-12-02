@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { ArrowLeft, MessageCircle, UserMinus, Circle, UserPlus, Check, X, Bell, Users } from "lucide-react";
+import { ArrowLeft, MessageCircle, UserMinus, UserPlus, Check, X, Bell, Users } from "lucide-react";
 import { useSounds } from "@/hooks/useSounds";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
 import { IN_GAME_STATUS_POLL_MS, getInGameActivityThreshold } from "@/utils/playerActivityStatus";
 import Lottie from "lottie-react";
 import friendsSayfaAnim from "@/assets/friendsSayfa.json";
+import MatchBackground from "@/components/MatchBackground";
 
 interface FriendItem {
   friendship_id: string;
@@ -300,122 +301,115 @@ const FriendsPage = () => {
   const onlineFriends = friends.filter((f) => f.is_online);
   const offlineFriends = friends.filter((f) => !f.is_online);
 
+  const incomingRequests = pendingRequests.filter((p) => !p.is_sender);
+  const sentRequests = pendingRequests.filter((p) => p.is_sender);
+  const openProfile = (friendId: string) => navigate(`/profile/${friendId}`, { state: { from: "/friends" } });
+
   return (
-    <div
-      ref={scrollContainerRef}
-      className="h-screen h-[100dvh] overflow-y-auto bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-white"
-      style={{ overscrollBehavior: "none", WebkitOverflowScrolling: "auto", touchAction: "pan-y" }}
-    >
+    <div className="friends-page fixed inset-0 flex flex-col overflow-hidden">
+      <MatchBackground seed="friends" />
+
       {/* Header */}
-      <div className="sticky top-0 z-40 bg-[#1e2d45] border-b border-indigo-500/20 px-4 py-3">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => {
-              playSound("buttonClick");
-              navigate("/");
-            }}
-            className="p-2 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-2">
-  <img src="/icons/arkadaslar-gorsel.svg" alt="" className="w-9 h-9 object-contain drop-shadow-md" />
-  <img src="/icons/arkadaslar-text.svg" alt="Arkadaşlarım" className="h-7 object-contain" />
-</div>
-          {pendingRequests.length > 0 && (
-            <div className="ml-auto bg-red-500 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center animate-pulse">
-              {pendingRequests.length}
-            </div>
-          )}
-        </div>
-
-        {/* Friend Online Notify Toggle */}
-        <div className="flex items-center justify-between mt-3 px-1 py-2 rounded-xl bg-[#1e2d45] border border-indigo-500/20">
-          <div className="flex items-center gap-2">
-            <Bell className="w-4 h-4 text-amber-400" />
-            <span className="text-xs text-zinc-300">Arkadaş online bildirimi</span>
-          </div>
-          <Switch checked={friendOnlineNotify} onCheckedChange={toggleFriendOnlineNotify} disabled={notifyLoading} />
-        </div>
-
-        {/* Tabs */}
-        <div className="flex gap-2 mt-3">
-          <button
-            onClick={() => {
-              playSound("buttonClick");
-              setTab("friends");
-            }}
-            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors ${
-              tab === "friends" ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30" : "bg-white/5 text-zinc-400"
-            }`}
-          >
-            Arkadaşlar ({friends.length})
-          </button>
-          <button
-            onClick={() => {
-              playSound("buttonClick");
-              setTab("pending");
-            }}
-
-            className={`flex-1 py-2 text-xs font-bold uppercase tracking-wider rounded-xl transition-colors relative ${
-              tab === "pending"
-                ? "bg-amber-500/20 text-amber-400 border border-amber-500/30"
-                : "bg-white/5 text-zinc-400"
-            }`}
-          >
-            Davetler ({pendingRequests.length})
-            {pendingRequests.filter((p) => !p.is_sender).length > 0 && (
-              <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full" />
+      <div className="friends-header flex-none relative z-30">
+        <div className="friends-content px-4 pt-3 pb-2">
+          <div className="flex items-center justify-between mb-1">
+            <Button
+              onClick={() => {
+                playSound("buttonClick");
+                navigate("/");
+              }}
+              className="match-chip"
+            >
+              <ArrowLeft className="w-4 h-4 mr-1.5" />
+              Geri
+            </Button>
+            {incomingRequests.length > 0 && (
+              <span className="friends-badge" aria-label={`${incomingRequests.length} yeni davet`}>
+                {incomingRequests.length}
+              </span>
             )}
-          </button>
+          </div>
+          <h1 className="friends-title">Arkadaşlarım</h1>
+
+          {/* Friend Online Notify Toggle */}
+          <div className="friends-notify">
+            <span className="friends-notify-icon">
+              <Bell className="w-4 h-4" />
+            </span>
+            <span className="friends-notify-text">Arkadaş çevrimiçi bildirimi</span>
+            <Switch
+              className="friends-switch"
+              checked={friendOnlineNotify}
+              onCheckedChange={toggleFriendOnlineNotify}
+              disabled={notifyLoading}
+              aria-label="Arkadaş çevrimiçi bildirimi"
+            />
+          </div>
+
+          {/* Tabs */}
+          <div className="friends-tabs" role="tablist">
+            <button
+              role="tab"
+              aria-selected={tab === "friends"}
+              onClick={() => {
+                playSound("buttonClick");
+                setTab("friends");
+              }}
+              className={`friends-tab ${tab === "friends" ? "is-active" : ""}`}
+            >
+              Arkadaşlar ({friends.length})
+            </button>
+            <button
+              role="tab"
+              aria-selected={tab === "pending"}
+              onClick={() => {
+                playSound("buttonClick");
+                setTab("pending");
+              }}
+              className={`friends-tab ${tab === "pending" ? "is-active" : ""}`}
+            >
+              Davetler ({pendingRequests.length})
+              {incomingRequests.length > 0 && <span className="friends-tab-dot" />}
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Content */}
-      <div className="px-4 py-4 pb-28 space-y-2">
-        {/* Friends page Lottie */}
-        <div className="w-screen -ml-4 -mr-4 -mt-4 mb-2">
-          <Lottie
-            animationData={friendsSayfaAnim}
-            loop={true}
-            autoplay={true}
-            style={{ width: '100%', height: 140 }}
-          />
-        </div>
+      <div
+        ref={scrollContainerRef}
+        className="friends-content friends-scroll flex-1 min-h-0 overflow-y-auto px-4 pt-1 relative z-10"
+        style={{ overscrollBehavior: "none", WebkitOverflowScrolling: "auto", touchAction: "pan-y" }}
+      >
+        <Lottie animationData={friendsSayfaAnim} loop autoplay className="friends-hero" />
         {loading ? (
-          <div className="flex justify-center py-12">
-            <div className="w-8 h-8 border-2 border-cyan-400 border-t-transparent rounded-full animate-spin" />
-          </div>
+          <p className="friends-empty-title py-10 text-center">Yükleniyor...</p>
         ) : tab === "friends" ? (
           friends.length === 0 ? (
-            <div className="text-center py-16 space-y-3">
-              <Users className="w-12 h-12 mx-auto text-zinc-600" />
-              <p className="text-zinc-500 text-sm">Henüz arkadaşınız yok</p>
-              <p className="text-zinc-600 text-xs">Diğer oyuncuların profillerinden arkadaşlık daveti gönderin</p>
+            <div className="friends-empty">
+              <Users className="w-11 h-11" />
+              <p className="friends-empty-title">Henüz arkadaşınız yok</p>
+              <p className="friends-empty-text">Diğer oyuncuların profillerinden arkadaşlık daveti gönderin</p>
             </div>
           ) : (
-            <>
-              {/* Online Friends */}
+            <div className="space-y-2">
               {onlineFriends.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-xs font-bold text-green-400 uppercase tracking-wider px-1">
-                    Çevrimiçi — {onlineFriends.length}
-                  </p>
+                <>
+                  <p className="friends-section">Çevrimiçi — {onlineFriends.length}</p>
                   {onlineFriends.map((friend) => (
                     <FriendCard
                       key={friend.friendship_id}
                       friend={friend}
                       onMessage={() => handleMessage(friend.friend_id)}
                       onRemove={() => handleRemoveFriend(friend.friendship_id, friend.username)}
-                      onProfile={() => navigate(`/profile/${friend.friend_id}`, { state: { from: "/friends" } })}
+                      onProfile={() => openProfile(friend.friend_id)}
                     />
                   ))}
-                </div>
+                </>
               )}
-              {/* Offline Friends */}
               {offlineFriends.length > 0 && (
-                <div className="space-y-2 mt-4">
-                  <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider px-1">
+                <>
+                  <p className={`friends-section ${onlineFriends.length > 0 ? "pt-3" : ""}`}>
                     Çevrimdışı — {offlineFriends.length}
                   </p>
                   {offlineFriends.map((friend) => (
@@ -424,93 +418,75 @@ const FriendsPage = () => {
                       friend={friend}
                       onMessage={() => handleMessage(friend.friend_id)}
                       onRemove={() => handleRemoveFriend(friend.friendship_id, friend.username)}
-                      onProfile={() => navigate(`/profile/${friend.friend_id}`, { state: { from: "/friends" } })}
+                      onProfile={() => openProfile(friend.friend_id)}
                     />
                   ))}
-                </div>
+                </>
               )}
-            </>
+            </div>
           )
-        ) : /* Pending tab */
-        pendingRequests.length === 0 ? (
-          <div className="text-center py-16 space-y-3">
-            <UserPlus className="w-12 h-12 mx-auto text-zinc-600" />
-            <p className="text-zinc-500 text-sm">Bekleyen davet yok</p>
+        ) : pendingRequests.length === 0 ? (
+          <div className="friends-empty">
+            <UserPlus className="w-11 h-11" />
+            <p className="friends-empty-title">Bekleyen davet yok</p>
           </div>
         ) : (
           <div className="space-y-2">
-            {/* Gelen davetler */}
-            {pendingRequests.filter((p) => !p.is_sender).length > 0 && (
+            {incomingRequests.length > 0 && (
               <>
-                <p className="text-xs font-bold text-amber-400 uppercase tracking-wider px-1">Gelen Davetler</p>
-                {pendingRequests
-                  .filter((p) => !p.is_sender)
-                  .map((req) => (
-                    <div
-                      key={req.friendship_id}
-                      className="flex items-center gap-3 p-3 rounded-2xl bg-[#1e2d45] border border-indigo-500/20"
-                    >
-                      <button onClick={() => navigate(`/profile/${req.friend_id}`, { state: { from: "/friends" } })}>
-                        <Avatar className="w-10 h-10">
-                          <AvatarImage src={req.avatar_url || ""} />
-                          <AvatarFallback className="bg-amber-600 text-white text-xs">
-                            {req.username[0]?.toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                      </button>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold truncate">{req.username}</p>
-                        <p className="text-[10px] text-zinc-500">Arkadaşlık daveti gönderdi</p>
-                      </div>
-                      <div className="flex gap-1.5">
-                        <button
-                          onClick={() => handleAccept(req.friendship_id, req.friend_id)}
-                          className="p-2 rounded-xl bg-green-600 hover:bg-green-500 transition-colors"
-                        >
-                          <Check className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleReject(req.friendship_id)}
-                          className="p-2 rounded-xl bg-red-600/30 hover:bg-red-600/50 transition-colors"
-                        >
-                          <X className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-              </>
-            )}
-            {/* Gönderilen davetler */}
-            {pendingRequests.filter((p) => p.is_sender).length > 0 && (
-              <>
-                <p className="text-xs font-bold text-zinc-500 uppercase tracking-wider px-1 mt-4">
-                  Gönderilen Davetler
-                </p>
-                {pendingRequests
-                  .filter((p) => p.is_sender)
-                  .map((req) => (
-                    <div
-                      key={req.friendship_id}
-                      className="flex items-center gap-3 p-3 rounded-2xl bg-[#1e2d45] border border-indigo-500/20 opacity-70"
-                    >
-                      <Avatar className="w-10 h-10">
+                <p className="friends-section">Gelen Davetler</p>
+                {incomingRequests.map((req) => (
+                  <div key={req.friendship_id} className="friends-card">
+                    <button onClick={() => openProfile(req.friend_id)} aria-label={`${req.username} profilini aç`}>
+                      <Avatar className="friends-avatar">
                         <AvatarImage src={req.avatar_url || ""} />
-                        <AvatarFallback className="bg-zinc-600 text-white text-xs">
+                        <AvatarFallback className="friends-avatar-fallback">
                           {req.username[0]?.toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-semibold truncate">{req.username}</p>
-                        <p className="text-[10px] text-zinc-500">Yanıt bekleniyor...</p>
-                      </div>
+                    </button>
+                    <div className="flex-1 min-w-0">
+                      <p className="friends-name">{req.username}</p>
+                      <p className="friends-status">Arkadaşlık daveti gönderdi</p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => handleAccept(req.friendship_id, req.friend_id)}
+                        className="friends-action friends-action-good"
+                        aria-label="Daveti kabul et"
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
                       <button
                         onClick={() => handleReject(req.friendship_id)}
-                        className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 transition-colors text-[10px]"
+                        className="friends-action friends-action-bad"
+                        aria-label="Daveti reddet"
                       >
-                        İptal
+                        <X className="w-4 h-4" />
                       </button>
                     </div>
-                  ))}
+                  </div>
+                ))}
+              </>
+            )}
+            {sentRequests.length > 0 && (
+              <>
+                <p className={`friends-section ${incomingRequests.length > 0 ? "pt-3" : ""}`}>Gönderilen Davetler</p>
+                {sentRequests.map((req) => (
+                  <div key={req.friendship_id} className="friends-card friends-card-quiet">
+                    <Avatar className="friends-avatar">
+                      <AvatarImage src={req.avatar_url || ""} />
+                      <AvatarFallback className="friends-avatar-fallback">{req.username[0]?.toUpperCase()}</AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <p className="friends-name">{req.username}</p>
+                      <p className="friends-status">Yanıt bekleniyor...</p>
+                    </div>
+                    <button onClick={() => handleReject(req.friendship_id)} className="friends-action friends-action-text">
+                      İptal
+                    </button>
+                  </div>
+                ))}
               </>
             )}
           </div>
@@ -532,26 +508,16 @@ const FriendCard = ({
   onRemove: () => void;
   onProfile: () => void;
 }) => {
-  const [showActions, setShowActions] = useState(false);
+  const state = friend.in_game ? "game" : friend.is_online ? "online" : "offline";
 
   return (
-    <div className="flex items-center gap-3 p-3 rounded-2xl bg-[#1e2d45] border border-indigo-500/20 hover:bg-white/[0.07] transition-colors">
-      <button onClick={onProfile} className="relative">
-        <Avatar className="w-11 h-11">
+    <div className="friends-card">
+      <button onClick={onProfile} className="relative" aria-label={`${friend.username} profilini aç`}>
+        <Avatar className="friends-avatar">
           <AvatarImage src={friend.avatar_url || ""} />
-          <AvatarFallback className="bg-cyan-700 text-white text-sm font-bold">
-            {friend.username[0]?.toUpperCase()}
-          </AvatarFallback>
+          <AvatarFallback className="friends-avatar-fallback">{friend.username[0]?.toUpperCase()}</AvatarFallback>
         </Avatar>
-        <Circle
-          className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 ${
-            friend.in_game
-              ? "text-blue-400 fill-blue-400 drop-shadow-[0_0_4px_rgba(96,165,250,0.8)]"
-              : friend.is_online
-                ? "text-green-400 fill-green-400"
-                : "text-zinc-600 fill-zinc-600"
-          }`}
-        />
+        <span className={`friends-dot friends-dot-${state}`} />
         {friend.isPremium && (
           <div className="absolute -top-1 -left-1 z-20">
             <VipBadge size="xs" />
@@ -560,23 +526,17 @@ const FriendCard = ({
       </button>
 
       <button onClick={onProfile} className="flex-1 min-w-0 text-left">
-        <p className="text-sm font-semibold truncate">{friend.username}</p>
-        <p className={`text-[10px] ${friend.in_game ? "text-blue-400" : friend.is_online ? "text-green-400" : "text-zinc-500"}`}>
+        <p className="friends-name">{friend.username}</p>
+        <p className={`friends-status friends-status-${state}`}>
           {friend.in_game ? "Maçta" : friend.is_online ? "Çevrimiçi" : "Çevrimdışı"}
         </p>
       </button>
 
-      <div className="flex gap-1.5">
-        <button
-          onClick={onMessage}
-          className="p-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 text-blue-400 transition-colors"
-        >
+      <div className="flex gap-2">
+        <button onClick={onMessage} className="friends-action friends-action-message" aria-label="Mesaj yaz">
           <MessageCircle className="w-4 h-4" />
         </button>
-        <button
-          onClick={onRemove}
-          className="p-2 rounded-xl bg-red-600/10 hover:bg-red-600/20 text-red-400 transition-colors"
-        >
+        <button onClick={onRemove} className="friends-action friends-action-bad" aria-label="Arkadaşlıktan çıkar">
           <UserMinus className="w-4 h-4" />
         </button>
       </div>

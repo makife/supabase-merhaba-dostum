@@ -5011,3 +5011,93 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .settings-contact-success-icon { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; color: hsl(var(--st-on-accent)); background: hsl(var(--st-good)); box-shadow: 0 3px 0 hsl(var(--st-shadow) / .7); }
 .settings-theme .settings-action-quiet,
 .settings-theme .settings-action-quiet:hover { border: 0; border-radius: 8px; font-weight: 700; color: hsl(var(--st-ink)); background: linear-gradient(180deg, hsl(var(--st-surface)), hsl(var(--st-surface-deep))); box-shadow: 0 3px 0 hsl(var(--st-shadow) / .7); }
+
+/* Arkadaşlık sayfası — harfli sarı tema */
+.friends-page {
+  --fr-bg-top: 42 96% 46%;
+  --fr-bg-middle: 48 100% 58%;
+  --fr-bg-bottom: 37 96% 48%;
+  --fr-bg-center: 53 100% 66%;
+  --fr-letter: 32 82% 20%;
+  --fr-ink: 28 70% 15%;
+  --fr-muted: 30 34% 34%;
+  --fr-surface: 48 100% 96%;
+  --fr-surface-deep: 44 90% 86%;
+  --fr-edge: 50 100% 99%;
+  --fr-shadow: 30 82% 20%;
+  --fr-title: 50 100% 96%;
+  --fr-accent: 24 92% 50%;
+  --fr-accent-deep: 18 90% 38%;
+  --fr-good: 142 62% 36%;
+  --fr-good-deep: 145 66% 26%;
+  --fr-bad: 4 76% 52%;
+  --fr-bad-deep: 2 78% 38%;
+  --fr-game: 212 84% 48%;
+  --fr-game-deep: 216 82% 36%;
+  --fr-off: 32 14% 58%;
+  --fr-on-accent: 0 0% 100%;
+  font-family: "Match Letters", sans-serif; letter-spacing: 0; color: hsl(var(--fr-ink));
+}
+.friends-page .match-background {
+  --match-background-blue-top: var(--fr-bg-top);
+  --match-background-blue-middle: var(--fr-bg-middle);
+  --match-background-blue-bottom: var(--fr-bg-bottom);
+  --match-background-blue-center: var(--fr-bg-center);
+}
+.friends-page .match-background-letters { --match-background-letter: var(--fr-letter); }
+.friends-page button { font-family: inherit; }
+.friends-header { padding-top: env(safe-area-inset-top, 0px); }
+.friends-content { width: 100%; max-width: 640px; margin-inline: auto; }
+.friends-scroll { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+.friends-title {
+  margin: 0 0 10px; text-align: center; font-size: 2.2rem; line-height: 1.2; font-weight: 700;
+  color: hsl(var(--fr-title)); -webkit-text-stroke: 1px hsl(var(--fr-ink)); paint-order: stroke fill;
+  text-shadow: 0 3px 0 hsl(var(--fr-ink)), 0 5px 9px hsl(var(--fr-shadow) / .35);
+}
+.friends-badge { display: flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; font-size: .85rem; font-weight: 700; color: hsl(var(--fr-on-accent)); background: linear-gradient(180deg, hsl(var(--fr-bad)), hsl(var(--fr-bad-deep))); box-shadow: 0 2px 0 hsl(var(--fr-shadow) / .7); }
+.friends-notify, .friends-card {
+  display: flex; align-items: center; gap: 10px; border-radius: 8px; border: 2px solid hsl(var(--fr-edge) / .9);
+  background: linear-gradient(180deg, hsl(var(--fr-surface)), hsl(var(--fr-surface-deep)));
+  box-shadow: 0 4px 0 hsl(var(--fr-shadow) / .55), 0 6px 10px hsl(var(--fr-shadow) / .18);
+}
+.friends-notify { padding: 8px 10px; }
+.friends-notify-icon { display: flex; flex-shrink: 0; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 8px; color: hsl(var(--fr-on-accent)); background: linear-gradient(180deg, hsl(var(--fr-accent)), hsl(var(--fr-accent-deep))); box-shadow: 0 2px 0 hsl(var(--fr-shadow) / .55); }
+.friends-notify-text { flex: 1; min-width: 0; font-size: .85rem; font-weight: 700; }
+.friends-page .friends-switch[data-state=checked] { background: hsl(var(--fr-good)); }
+.friends-page .friends-switch[data-state=unchecked] { background: hsl(var(--fr-off)); }
+.friends-tabs { display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 8px; background: hsl(var(--fr-shadow) / .7); }
+.friends-page .friends-tab,
+.friends-page .friends-tab:hover,
+.friends-page .friends-tab:focus { position: relative; flex: 1; min-height: 38px; border: 0; border-radius: 5px; font-size: .85rem; font-weight: 700; color: hsl(var(--fr-title) / .85); background: transparent; box-shadow: none; }
+.friends-page .friends-tab.is-active,
+.friends-page .friends-tab.is-active:hover,
+.friends-page .friends-tab.is-active:focus { color: hsl(var(--fr-ink)); background: linear-gradient(180deg, hsl(var(--fr-surface)), hsl(var(--fr-surface-deep))); box-shadow: 0 2px 3px hsl(var(--fr-shadow) / .35); }
+.friends-tab-dot { position: absolute; top: 5px; right: 7px; width: 10px; height: 10px; border-radius: 50%; background: hsl(var(--fr-bad)); border: 2px solid hsl(var(--fr-edge)); }
+.friends-hero { width: 100%; height: 124px; }
+.friends-section { margin: 0; padding-inline: 2px; font-size: .85rem; font-weight: 700; color: hsl(var(--fr-ink)); }
+.friends-card { padding: 10px; }
+.friends-card-quiet { opacity: .85; }
+.friends-page .friends-avatar { width: 44px; height: 44px; border: 2px solid hsl(var(--fr-shadow)); }
+.friends-page .friends-avatar-fallback { font-weight: 700; color: hsl(var(--fr-on-accent)); background: linear-gradient(180deg, hsl(var(--fr-accent)), hsl(var(--fr-accent-deep))); }
+.friends-dot { position: absolute; right: -2px; bottom: -2px; width: 14px; height: 14px; border-radius: 50%; border: 2px solid hsl(var(--fr-edge)); background: hsl(var(--fr-off)); }
+.friends-dot-online { background: hsl(var(--fr-good)); }
+.friends-dot-game { background: hsl(var(--fr-game)); }
+.friends-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .98rem; line-height: 1.5; font-weight: 700; color: hsl(var(--fr-ink)); }
+.friends-status { margin: 0; font-size: .75rem; line-height: 1.4; font-weight: 700; color: hsl(var(--fr-muted)); }
+.friends-status-online { color: hsl(var(--fr-good-deep)); }
+.friends-status-game { color: hsl(var(--fr-game-deep)); }
+.friends-page .friends-action,
+.friends-page .friends-action:hover,
+.friends-page .friends-action:focus { display: flex; align-items: center; justify-content: center; min-width: 38px; height: 38px; padding: 0 10px; border: 0; border-radius: 8px; font-size: .78rem; font-weight: 700; color: hsl(var(--fr-on-accent)); background: linear-gradient(180deg, hsl(var(--fr-accent)), hsl(var(--fr-accent-deep))); box-shadow: 0 3px 0 hsl(var(--fr-shadow) / .7); }
+.friends-page .friends-action:active { transform: translateY(2px); box-shadow: 0 1px 0 hsl(var(--fr-shadow) / .7); }
+.friends-page .friends-action-good, .friends-page .friends-action-good:hover, .friends-page .friends-action-good:focus { background: linear-gradient(180deg, hsl(var(--fr-good)), hsl(var(--fr-good-deep))); }
+.friends-page .friends-action-bad, .friends-page .friends-action-bad:hover, .friends-page .friends-action-bad:focus { background: linear-gradient(180deg, hsl(var(--fr-bad)), hsl(var(--fr-bad-deep))); }
+.friends-page .friends-action-message, .friends-page .friends-action-message:hover, .friends-page .friends-action-message:focus { background: linear-gradient(180deg, hsl(var(--fr-game)), hsl(var(--fr-game-deep))); }
+.friends-page .friends-action-text, .friends-page .friends-action-text:hover, .friends-page .friends-action-text:focus { color: hsl(var(--fr-ink)); background: linear-gradient(180deg, hsl(var(--fr-surface)), hsl(var(--fr-surface-deep))); border: 2px solid hsl(var(--fr-shadow) / .5); }
+.friends-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 16px; text-align: center; color: hsl(var(--fr-ink)); }
+.friends-empty-title { margin: 0; font-size: 1.05rem; font-weight: 700; color: hsl(var(--fr-ink)); }
+.friends-empty-text { margin: 0; font-size: .82rem; line-height: 1.5; color: hsl(var(--fr-muted)); }
+@media (max-height: 700px) {
+  .friends-title { font-size: 1.9rem; margin-bottom: 6px; }
+  .friends-hero { height: 96px; }
+}
