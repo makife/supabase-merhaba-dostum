@@ -3357,7 +3357,16 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   border: 1.5px solid hsl(0 0% 100% / 0.16);
   background: hsl(222 40% 12% / 0.62);
 }
+.match-grid-panel > .grid {
+  height: 100%;
+  max-height: calc(4 * clamp(40px, 7.2dvh, 59px) + 36px);
+  min-height: 0;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
 .letter-button.match-tile {
+  height: 100%;
+  min-height: 0;
+  max-height: 59px;
   border: 0;
   border-radius: 14px;
   background: linear-gradient(180deg, hsl(38 92% 92%) 0%, hsl(var(--match-wood)) 45%, hsl(32 70% 78%) 100%);
@@ -3426,7 +3435,7 @@ button.match-action-green:focus {
   .match-word-box.match-word-box { height: 44px; }
   .match-count { min-width: 40px; height: 40px; }
   .match-grid-panel.match-grid-panel { padding: 8px 10px 10px; }
-  .match-grid-panel > .grid { row-gap: 8px; }
+  .match-grid-panel > .grid { row-gap: 8px; max-height: 188px; }
   .letter-button.match-tile { min-height: 0; max-height: 41px; }
   button.match-action, button.match-action:hover, button.match-action:focus { height: 40px; }
   button.match-chip.match-chip-wide, button.match-chip.match-chip-wide:hover { height: 36px; }

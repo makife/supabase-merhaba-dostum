@@ -238,16 +238,15 @@ export function GameEmojiReactions({ roomId, userId, gameStarted, gameEnded, sim
   return {
     // Picker button (rendered externally)
     PickerButton:
-      gameStarted && !gameEnded ? (
         <Button
           variant="outline"
           className="match-chip match-chip-wide transition-none"
           onClick={() => setShowPicker(!showPicker)}
-          disabled={cooldown}
+          disabled={!gameStarted || gameEnded || cooldown}
+          aria-label="İfadeler"
         >
           <img src="/icons/ifadeler-gorsel.svg" className="w-5 h-5" alt="" />
-        </Button>
-      ) : null,
+        </Button>,
 
     // Picker panel
     PickerPanel: (

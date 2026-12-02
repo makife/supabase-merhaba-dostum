@@ -9787,7 +9787,6 @@ const GamePage = ({
                             }}
                             onContextMenu={(e) => e.preventDefault()}
                             style={{
-                              height: "clamp(40px, 7.2dvh, 59px)",
                               touchAction: "none", // çift parmakta pinch/zoom hareketi dokunuşu iptal etmesin
 
                               WebkitTapHighlightColor: "transparent",

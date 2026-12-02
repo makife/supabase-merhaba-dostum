@@ -1,5 +1,12 @@
 # Maç ekranı düzeltmeleri
 
+## İfadeler düğmesi ve ızgara yerleşimi
+- [x] İfadeler düğmesini geri sayımdan önce göster; maç başlayana kadar pasif tut ve yerini koru.
+- [x] Harf satırlarını kartın mevcut yüksekliğine sığdır; düğme nedeniyle taşmayı önle.
+- [x] Gerçek düğme ve stillerle ayrı kontrol ekranında 360×640, 393×665, 412×915 ve 1280×1800 ölçüleri: düğme baştan görünür, maç başlayınca etkinleşir; kart/harf konumları değişmez, harfler kart içinde kalır ve ifade listesi açılır.
+- [x] Rastgele eşleşme ve özel oda ifadelerinin aynı düğmeyi; bilgisayar ve turnuva maçlarının aynı ızgarayı kullandığı koddan kontrol edildi. Başka ifade düğmesi veya maç ızgarası yok; sunucu işlemleri bu yerleşimi yönetmiyor.
+- Canlı hesapla maç doğrulanamadı: bu projede kontrol için hesap oturumu sağlanamıyor.
+
 ## Seviye atlama kutlaması
 - [x] Harfli mavi ekran merkezden büyür; gösterim bitince çarpı çıkar, yalnızca çarpıyla hepsi merkeze küçülerek kapanır.
 - [x] Üç kapanış kuralı testi geçti; 360×640, 393×665, 1280×1800 ve azaltılmış hareket ayarında açılış, dokunma/ESC engeli, gösterim sonrası çarpı ve toplu küçülerek kapanış doğrulandı. Gerçek maçta seviye tetiklemesi değiştirilmedi ve hesapla denenmedi.
