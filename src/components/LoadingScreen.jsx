@@ -4,7 +4,7 @@ import { ensureImagesLoaded } from "./GameCountdown";
 import { preloadHomeIslands } from "@/lib/homeIslandAssets";
 import erganGif from "@/assets/ergan.gif";
 import wormAnimationData from "@/assets/ilerlemeCubugu.json";
-import kelimeleImage from "@/assets/girisKelimele.png.asset.json";
+import kelimeleImage from "@/assets/girisKelimele.png";
 import LoadingLetters from "./LoadingLetters";
 import MatchBackground from "./MatchBackground";
 
@@ -175,7 +175,7 @@ const LoadingScreen = ({ onLoadingComplete }) => {
               <span className="entry-loading-tip-label">Biliyor muydunuz?</span>
               <div className="entry-loading-tip-text">{currentTip || tips[0]}</div>
             </div>
-            <img className="entry-loading-logo" src={kelimeleImage.url} alt="Kelimele" />
+            <img className="entry-loading-logo" src={kelimeleImage} alt="Kelimele" />
           </div>
           <div className="entry-loading-footer">
             <div className="entry-loading-worm">

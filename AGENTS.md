@@ -63,3 +63,6 @@
 - ContactDialog uses the settings dialog shell (`settings-theme settings-dialog`) with `settings-contact-*` classes, so it matches the other settings windows.
 - Text fields using the match font take `"Match Letters Field"` (same file with a raised ascent); browsers clip field text above the font ascent, which removes the marks on Ö, Ü, Ğ and İ.
 - Friends page mounts under `.friends-page` with `MatchBackground` and takes its look from page-scoped `--fr-*` tokens and `friends-*` classes in src/index.css; the touch-overscroll guard stays on the inner scroll container.
+
+- Images shown inside the native app are bundled from `src/assets` or `public`, never referenced by hosted `/__l5e/` asset pointers; the Capacitor build serves local files only, so hosted paths render as missing images.
+- The entry loading grid uses a `minmax(0, 1fr)` column and sizes the letter animation from its width; a height-driven square widens the column on tall phones and pushes the screen off the right edge.

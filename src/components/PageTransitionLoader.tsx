@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Lottie from "lottie-react";
 import parmakLoadingAnim from "@/assets/parmakLoading.json";
-import logoImage from "@/assets/girisKelimele.png.asset.json";
+import logoImage from "@/assets/girisKelimele.png";
 import MatchBackground from "./MatchBackground";
 
 /** Yükleme ekranının sola kayarak çıkış süresi; CSS'teki `page-transition-leave` ile aynı olmalı. */
@@ -66,7 +66,7 @@ export const PageTransitionHost = () => {
     >
       <MatchBackground seed="page-transition" />
       <div className="page-transition-content">
-        <img src={logoImage.url} alt="Kelimele" className="page-transition-logo" />
+        <img src={logoImage} alt="Kelimele" className="page-transition-logo" />
         <Lottie animationData={parmakLoadingAnim} loop autoplay style={{ width: 96, height: 96 }} />
         <p className="page-transition-text">Yükleniyor</p>
       </div>

@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Eye, EyeOff, Mail, Lock, User, CheckCircle2, LogIn, UserPlus, Loader2 } from "lucide-react";
 import { useSounds } from "@/hooks/useSounds";
 import { checkUsernameAvailable, usernameErrorMessage } from "@/utils/usernameValidation";
-import kelimeleImage from "@/assets/girisKelimele.png.asset.json";
+import kelimeleImage from "@/assets/girisKelimele.png";
 import MatchBackground from "@/components/MatchBackground";
 
 const AuthPage = () => {
@@ -224,7 +224,7 @@ const AuthPage = () => {
     <div className="auth-page auth-theme">
       <MatchBackground seed="auth" />
       <main className="auth-layout">
-        <img src={kelimeleImage.url} alt="Kelimele" className="auth-logo" />
+        <img src={kelimeleImage} alt="Kelimele" className="auth-logo" />
         <section className="auth-card" aria-label="Hesap">
           <div className="auth-tabs" role="tablist" aria-label="Hesap işlemleri">
             <Button variant="ghost" role="tab" id="signin-tab" aria-controls="auth-panel"
