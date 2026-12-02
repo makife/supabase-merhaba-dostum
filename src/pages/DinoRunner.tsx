@@ -1264,7 +1264,7 @@ const DinoRunner = () => {
           {diamondPopup !== null && <div key={diamondPopup} className="runner-diamond-popup">+{DIAMOND_BONUS}</div>}
 
           {renderState.obstacles.map((o) => {
-            const visualWidth = Math.min(64, Math.max(36, o.height * 0.8));
+            const visualWidth = Math.min(64, Math.max(o.type === "ceiling" ? 36 : 44, o.height * 0.8));
             return (
               <div
                 key={o.id}
@@ -1603,6 +1603,7 @@ const DinoRunner = () => {
             filter: drop-shadow(0 2px 2px rgba(0,0,0,0.45));
         }
         .rock-img-ceiling { transform: scaleY(-1); filter: drop-shadow(0 -2px 2px rgba(0,0,0,0.45)); }
+        .rock-img:not(.rock-img-ceiling) { min-height: 45px; }
         .runner-diamond {
             position: absolute;
             left: 0;
