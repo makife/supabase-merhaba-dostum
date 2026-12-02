@@ -13,7 +13,6 @@ const EMOJIS = [
   { id: "konfeti", src: "/ifadeEmojiler/5emoji.json", label: "Yıldız Gözler" },
   { id: "iyiolan", src: "/ifadeEmojiler/6emoji.json", label: "Gülmekten Yıkılan" },
   { id: "izgara", src: "/ifadeEmojiler/7emoji.json", label: "Şaşkın" },
-  { id: "aglayan", src: "/ifadeEmojiler/8emoji.json", label: "İfade 8" },
   { id: "galiba", src: "/ifadeEmojiler/9emoji.json", label: "İfade 9" },
   { id: "coksikici", src: "/ifadeEmojiler/10emoji.json", label: "İsteksiz" },
   { id: "aklimagelmiyor", src: "/ifadeEmojiler/11emoji.json", label: "İfade 11" },
