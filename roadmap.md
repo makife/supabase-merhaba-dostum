@@ -1,5 +1,10 @@
 # Maç ekranı düzeltmeleri
 
+## Yeni hesap karşılama akışı
+- [x] Cihaza bağlı izin ve karşılama kayıtlarını hesap bazında ayır; aynı cihazdaki yeni hesapta pencerelerin atlanmasını engelle.
+- [x] Üç hesap ayrımı testi geçti; 393×665 örnek hesap kontrolünde KVKK → izin → hediye, yeni hesaba geçiş ve tamamlanan hesaba dönüş doğrulandı.
+- Gerçek hesapla kayıt/giriş ve yerel telefon izinleri oturum sağlanamadığı için denenemedi.
+
 - [x] Izgara ve kelime alanında Türkçe destekli ortak yazı tipi.
 - [x] Son saniyeler animasyonunu üst saat konumuna taşı.
 - [x] Mor joker panelini kısmen saydamlaştır.

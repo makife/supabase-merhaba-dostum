@@ -21,7 +21,6 @@ export const WelcomeIntroDialog = ({ open, onClose }: WelcomeIntroDialogProps) =
   }, []);
 
   const handleComplete = () => {
-    localStorage.setItem("kelimeci-intro-completed", "true");
     onClose();
   };
 

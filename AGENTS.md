@@ -1,6 +1,7 @@
 # Architecture rules
 
 - Onboarding dialogs share a locally scoped semantic CSS theme so their surfaces, text and design-system controls remain consistent without changing the global app theme.
+- Onboarding completion is account-scoped through `onboardingStorage`; `OnboardingWrapper` owns permission/intro sequencing and remounts on account changes. Never inherit legacy device-wide completion flags, because they cannot establish consent or welcome completion for a different account.
 
 - Android home layout uses native window bounds converted from physical to CSS pixels and visibility-independent system-bar/cutout insets; pin them at startup, exclude IME, and inset the whole home layer so transient bars cannot stretch islands or controls. Never derive CSS layout height from screen.height.
 

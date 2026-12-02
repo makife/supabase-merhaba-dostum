@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "@/contexts/AuthContext";
+import { completeOnboardingStep, hasCompletedOnboardingStep, onboardingKey } from "@/utils/onboardingStorage";
 
 export interface OnboardingStep {
   id: string;
@@ -11,22 +13,24 @@ export interface OnboardingStep {
 export const useOnboarding = () => {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-  const [isInitialized, setIsInitialized] = useState(false);
-
-  const ONBOARDING_KEY = "kelimeci-onboarding-completed";
-  const PERMISSIONS_KEY = "kelimeci-permissions-completed";
+  const { user } = useAuth();
+  const userId = user?.id;
 
   useEffect(() => {
-    // İzinler tamamlanmasını dinle
+    setShowOnboarding(false);
+    setCurrentStep(0);
+    if (!userId) return;
+    let initialized = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const checkAndShowOnboarding = () => {
-      const hasSeenOnboarding = localStorage.getItem(ONBOARDING_KEY);
-      const hasCompletedPermissions = localStorage.getItem(PERMISSIONS_KEY);
+      const hasSeenOnboarding = hasCompletedOnboardingStep(localStorage, userId, "onboarding");
+      const hasCompletedPermissions = hasCompletedOnboardingStep(localStorage, userId, "permissions");
       
-      if (!hasSeenOnboarding && hasCompletedPermissions && !isInitialized) {
+      if (!hasSeenOnboarding && hasCompletedPermissions && !initialized) {
+        initialized = true;
         // Target elementlerin render olmasını bekle
-        setTimeout(() => {
+        timer = setTimeout(() => {
           setShowOnboarding(true);
-          setIsInitialized(true);
         }, 800);
       }
     };
@@ -36,17 +40,16 @@ export const useOnboarding = () => {
 
     // Custom event dinle (aynı sekmede değişiklikler için)
     const handlePermissionComplete = () => {
-      setTimeout(() => {
-        checkAndShowOnboarding();
-      }, 100);
+      checkAndShowOnboarding();
     };
 
     window.addEventListener('permissionsCompleted', handlePermissionComplete);
 
     return () => {
+      clearTimeout(timer);
       window.removeEventListener('permissionsCompleted', handlePermissionComplete);
     };
-  }, [isInitialized]);
+  }, [userId]);
 
   const steps: OnboardingStep[] = [
     {
@@ -102,7 +105,8 @@ export const useOnboarding = () => {
   };
 
   const completeOnboarding = () => {
-    localStorage.setItem(ONBOARDING_KEY, "true");
+    if (!userId) return;
+    completeOnboardingStep(localStorage, userId, "onboarding");
     setShowOnboarding(false);
     setCurrentStep(0);
   };
@@ -114,9 +118,9 @@ export const useOnboarding = () => {
   };
 
   const resetOnboarding = () => {
-    localStorage.removeItem(ONBOARDING_KEY);
+    if (!userId) return;
+    localStorage.removeItem(onboardingKey(userId, "onboarding"));
     setCurrentStep(0);
-    setIsInitialized(false);
     setShowOnboarding(true);
   };
 

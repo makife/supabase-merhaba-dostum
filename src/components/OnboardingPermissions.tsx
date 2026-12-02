@@ -26,10 +26,9 @@ const getCapacitorCamera = async () => {
 interface OnboardingPermissionsProps {
   open: boolean;
   onComplete: () => void;
-  onShowIntro?: () => void;
 }
 
-export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: OnboardingPermissionsProps) => {
+export const OnboardingPermissions = ({ open, onComplete }: OnboardingPermissionsProps) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -298,35 +297,23 @@ export const OnboardingPermissions = ({ open, onComplete, onShowIntro }: Onboard
         const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout")), 8000));
         await Promise.race([permissionPromise, timeoutPromise]);
 
-        localStorage.setItem("kelimeci-permissions-completed", "true");
         const settings = JSON.parse(localStorage.getItem("kelimeci-settings") || "{}");
         settings.notifications = true;
         localStorage.setItem("kelimeci-settings", JSON.stringify(settings));
 
-        window.dispatchEvent(new Event("permissionsCompleted"));
         toast.success("Kurulum tamamlandı! Hoş geldiniz 🎉");
       } catch (error) {
-        localStorage.setItem("kelimeci-permissions-completed", "true");
         toast.info("Kurulum tamamlandı.");
       } finally {
         setIsLoading(false);
         onComplete();
-        const introCompleted = localStorage.getItem("kelimeci-intro-completed");
-        if (onShowIntro && !introCompleted) {
-          setTimeout(() => onShowIntro(), 400);
-        }
       }
     }
   };
 
   const handleSkip = () => {
-    localStorage.setItem("kelimeci-permissions-completed", "true");
     toast.info("Kurulumu atladınız. İzinleri ayarlardan verebilirsiniz.");
     onComplete();
-    const introCompleted = localStorage.getItem("kelimeci-intro-completed");
-    if (onShowIntro && !introCompleted) {
-      setTimeout(() => onShowIntro(), 400);
-    }
   };
 
   const CurrentIcon = steps[currentStep].icon;
