@@ -136,5 +136,6 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Oyun içi: 3 boyutlu modern harf kutuları, kaya engeller (tavandan sarkanlar ters kaya), rastgele mesafelerde ekstra puan veren pembe elmas.
 
 ## Refleks görünümü
-- [ ] Harfli arka plan, uyumlu font, giriş ve sonuç kartları, oyun kutuları ve sıralama penceresini yenile; oyun kurallarını koru.
-- [ ] Telefon ve geniş ekranda görünümü kontrol et.
+- [x] Harfli arka plan, uyumlu font, giriş ve sonuç kartları, oyun kutuları ve sıralama penceresini yenile; oyun kurallarını koru.
+- [x] 360×640, 393×665 ve 1280×1800 ölçülerinde örnek verilerle giriş, sıralama, kelime tamamlama ve sonuç kontrol edildi; taşma ve görüntüleme hatası yok.
+- Gerçek hesapla günlük sonuç kaydı ve sıralama verisi kontrolü oturum sağlanamadığı için yapılamadı.
