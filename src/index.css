@@ -4886,3 +4886,58 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
   .auth-theme .auth-social { height: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { .auth-theme .auth-submit { transition: none; } }
+
+/* The whole celebration scales as a single full-screen layer. */
+.levelup-dialog {
+  position: fixed; inset: 0; width: 100%; max-width: none; height: 100%;
+  padding: 0; border: 0; border-radius: 0; transform: none; gap: 0;
+  background: transparent; box-shadow: none; overflow: hidden;
+}
+.levelup-dialog[data-state] { animation: none; }
+.levelup-dialog > button { display: none; }
+.levelup-screen {
+  --lu-top: 215 83% 35%; --lu-middle: 205 90% 54%; --lu-bottom: 210 80% 44%;
+  --lu-center: 193 91% 60%; --lu-letter: 195 95% 92%;
+  --lu-close-bg: 210 77% 24%; --lu-close-ink: 195 100% 97%;
+  position: absolute; inset: 0; overflow: hidden; transform-origin: center;
+  font-family: "Match Letters", sans-serif;
+}
+.levelup-screen > .match-background {
+  --match-background-blue-top: var(--lu-top); --match-background-blue-middle: var(--lu-middle);
+  --match-background-blue-bottom: var(--lu-bottom); --match-background-blue-center: var(--lu-center);
+}
+.levelup-screen > .match-background-letters { --match-background-letter: var(--lu-letter); }
+.levelup-opening { animation: levelup-expand 550ms cubic-bezier(.2,.75,.25,1) both; }
+.levelup-closing { animation: levelup-contract 450ms cubic-bezier(.55,0,.8,.3) both; pointer-events: none; }
+.levelup-content {
+  position: relative; z-index: 1; width: min(100%, 420px); height: 100%; margin: auto;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: max(24px, env(safe-area-inset-top)) 22px max(24px, env(safe-area-inset-bottom));
+}
+.levelup-congrats { width: 260px; height: 260px; flex: none; }
+.levelup-title-slot { width: 100%; height: 70px; margin-top: -56px; display: flex; justify-content: center; position: relative; }
+.levelup-subtitle-slot { width: 100%; height: 76px; margin-top: 10px; position: relative; display: flex; justify-content: center; align-items: center; }
+.levelup-text { width: 100%; max-width: 360px; height: 100%; object-fit: contain; position: relative; z-index: 1; animation: levelup-text-grow 600ms cubic-bezier(.34,1.56,.64,1) both; }
+.levelup-smoke { position: absolute; width: 320px; height: 320px; top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.levelup-digits { display: flex; align-items: center; justify-content: center; height: 128px; width: 100%; gap: 4px; flex: none; }
+.levelup-digit { min-width: 0; height: 128px; opacity: 0; animation: levelup-digit-left 800ms cubic-bezier(.34,1.56,.64,1) both; }
+.levelup-digit.from-right { animation-name: levelup-digit-right; }
+.levelup-digit img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
+.levelup-screen .levelup-close, .levelup-screen .levelup-close:hover, .levelup-screen .levelup-close:focus {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right)); z-index: 3;
+  width: 44px; height: 44px; border-radius: 8px; background: hsl(var(--lu-close-bg)); color: hsl(var(--lu-close-ink));
+}
+@keyframes levelup-expand { from { transform: scale(.001); } to { transform: scale(1); } }
+@keyframes levelup-contract { from { transform: scale(1); opacity: 1; } to { transform: scale(.001); opacity: 0; } }
+@keyframes levelup-text-grow { from { opacity: 0; transform: scale(.02); } to { opacity: 1; transform: scale(1); } }
+@keyframes levelup-digit-left { from { opacity: 0; transform: translateX(-100px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes levelup-digit-right { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-height: 550px) {
+  .levelup-congrats { width: 200px; height: 200px; }
+  .levelup-digits, .levelup-digit { height: 100px; }
+  .levelup-title-slot { height: 56px; }
+  .levelup-subtitle-slot { height: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .levelup-opening, .levelup-closing, .levelup-text, .levelup-digit { animation: none; opacity: 1; }
+}

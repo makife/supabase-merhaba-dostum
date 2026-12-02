@@ -1,6 +1,7 @@
 # Architecture rules
 
 - AuthPage reuses MatchBackground and the entry logo asset; scoped `auth-*` tokens/classes also theme its password-reset portal, preserving existing sign-in, registration and OAuth handlers.
+- LevelUpDialog owns opening/playing/ready/closing phases; its scoped full-screen MatchBackground and content scale together, and dismissal is allowed only through the close button after every animation completes.
 
 - Onboarding dialogs share a locally scoped semantic CSS theme so their surfaces, text and design-system controls remain consistent without changing the global app theme.
 - LoadingScreen preserves its intro and completion timing; LoadingLetters prefetches public letter animations during the intro and advances on each asset's natural completion, independent of progress steps. Entry-loading CSS owns the scoped MatchBackground theme and logo/middle-letter/bottom-worm layout.

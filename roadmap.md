@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Seviye atlama kutlaması
+- [x] Harfli mavi ekran merkezden büyür; gösterim bitince çarpı çıkar, yalnızca çarpıyla hepsi merkeze küçülerek kapanır.
+- [x] Üç kapanış kuralı testi geçti; 360×640, 393×665, 1280×1800 ve azaltılmış hareket ayarında açılış, dokunma/ESC engeli, gösterim sonrası çarpı ve toplu küçülerek kapanış doğrulandı. Gerçek maçta seviye tetiklemesi değiştirilmedi ve hesapla denenmedi.
+
 ## Giriş ve kayıt görünümü
 - [x] girisKelimele görseli, mor harfli arka plan, uyumlu yazılar, kartlar ve şifre sıfırlama penceresi; giriş işlemlerini koru.
 - [x] 360×640, 393×665 ve 1280×1800 ölçülerinde giriş/kayıt geçişi, şifre görünürlüğü ve sıfırlama penceresi kontrol edildi; gerçek hesapla giriş/kayıt ve bağlantı gönderimi denenmedi.
