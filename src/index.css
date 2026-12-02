@@ -143,23 +143,19 @@ All colors MUST be HSL.
     --sidebar-ring: 260 84% 57%;
   }
 
-  /* Force purple focus ring on all inputs */
+  /* Focus is shown by the field's border colour; an outer ring spills over the themed surface around the field. */
   input:focus,
   input:focus-visible,
   textarea:focus,
   textarea:focus-visible {
     outline: none !important;
-    box-shadow:
-      0 0 0 2px hsl(var(--background)),
-      0 0 0 4px hsl(var(--primary)) !important;
+    box-shadow: none !important;
+    border-color: hsl(var(--ring));
   }
 
   input:-webkit-autofill:focus {
     outline: none !important;
-    box-shadow:
-      0 0 0 2px hsl(var(--background)),
-      0 0 0 4px hsl(var(--primary)),
-      inset 0 0 0 9999px white !important;
+    box-shadow: inset 0 0 0 9999px white !important;
   }
 
   * {
@@ -4070,7 +4066,7 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 }
 .chat-page input.chat-input::placeholder { color: hsl(var(--chat-ink-muted)); }
 .chat-page input.chat-input.chat-input-wait::placeholder { color: hsl(var(--chat-danger)); }
-.chat-page input.chat-input:focus-visible { outline: none; box-shadow: 0 0 0 2px hsl(var(--chat-accent-bright) / 0.7); }
+.chat-page input.chat-input:focus, .chat-page input.chat-input:focus-visible { outline: none; border-color: hsl(var(--chat-accent-bright)); }
 .chat-page button.chat-send,
 .chat-page button.chat-send:hover {
   flex: none;
@@ -4857,6 +4853,7 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
   color: hsl(var(--au-ink)); border: 1px solid hsl(var(--au-edge)); font-family: inherit; font-size: 16px;
   box-shadow: inset 0 2px 3px hsl(var(--au-shadow) / .05);
 }
+.auth-theme .auth-input:focus { border-color: hsl(var(--au-gold-deep)); }
 .auth-theme .auth-input::placeholder { color: hsl(var(--au-muted) / .75); }
 .auth-theme .auth-input-password { padding-right: 46px; }
 .auth-theme .auth-password-toggle { position: absolute; right: 2px; top: 2px; width: 42px; height: 42px; color: hsl(var(--au-muted)); background: transparent; border-radius: 6px; }
@@ -5006,7 +5003,7 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .settings-theme input.settings-contact-field { height: 44px; }
 .settings-theme textarea.settings-contact-field { line-height: 1.7; padding-top: 6px; }
 .settings-theme .settings-contact-field:focus,
-.settings-theme .settings-contact-field:focus-visible { outline: none; border-color: hsl(var(--st-accent)); --tw-ring-color: hsl(var(--st-accent) / .45); --tw-ring-offset-width: 0px; box-shadow: 0 0 0 3px hsl(var(--st-accent) / .35) !important; }
+.settings-theme .settings-contact-field:focus-visible { outline: none; border-color: hsl(var(--st-accent)); }
 .settings-theme .settings-contact-field::placeholder { color: hsl(var(--st-muted) / .8); }
 .settings-contact-count { text-align: right; font-size: .72rem; color: hsl(var(--st-title) / .65); }
 .settings-contact-error { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 8px; font-size: .85rem; color: hsl(var(--st-bad-deep)); background: hsl(var(--st-surface)); border: 2px solid hsl(var(--st-bad) / .7); }
