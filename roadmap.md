@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Ana sayfa radyo kısayolu
+- [x] Radyo adasını kaldır; gece/gündüz düğmesinin altına belirgin radyo simgesi ekle, mevcut radyo penceresini koru.
+- [x] 360×640, 393×665 ve 1280×1800 ölçülerinde gerçek parçalarla simge konumu, gündüz/gece, ilk ve tekrar açılış, dört ada ve döngüsel geçiş kontrol edildi; hata yok. Hesapla tam ana sayfa ve radyo yayını denenmedi.
+
 ## Avatar pencereleri
 - [x] Avatar değiştirme, oyun avatarları ve önizleme pencerelerini profil temasıyla eşleştir; yükleme işlemlerini koru.
 - [x] 360×640, 393×665 ve 1280×1800 ölçülerinde gerçek pencerelerle görünüm, avatar seçimi, görsel yükleme ve kapanış kontrol edildi; hata yok. Kamera/galeri yüklemesi değiştirilmedi ve cihazda denenmedi.

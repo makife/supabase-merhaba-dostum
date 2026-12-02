@@ -44,6 +44,7 @@ import Lottie from "lottie-react";
 import { useSystemMessages } from "@/hooks/useSystemMessages";
 import { SystemMessagesDialog } from "@/components/SystemMessagesDialog";
 import { HomeSoundToggle } from "@/components/home/HomeSoundToggle";
+import { HomeRadioButton } from "@/components/home/HomeRadioButton";
 
 import {
   Bot,
@@ -1082,6 +1083,11 @@ const HomePage = () => {
                 </button>
               </div>
 
+              <HomeRadioButton onClick={() => {
+                playSound("buttonClick");
+                setShowRadio(true);
+              }} />
+
               {!roleLoading && isModerator && (
                 <button
                   type="button"
@@ -1242,7 +1248,6 @@ const HomePage = () => {
                 if (key === "oyunModlari") navigate("/game-modes");
                 else if (key === "duello") navigate("/challenge");
                 else if (key === "carki") navigate("/wheel");
-                else if (key === "radyo") setShowRadio(true);
                 else if (key === "arkadaslik") navigate("/friends");
               }}
             />

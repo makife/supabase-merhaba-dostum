@@ -2866,6 +2866,10 @@ html.is-android-native .android-prize-hit-zone {
   --home-control: 205 75% 94%;
   --home-control-edge: 213 45% 54%;
   --home-shadow: 222 60% 14%;
+  --home-radio-top: 48 100% 85%;
+  --home-radio-bottom: 39 96% 58%;
+  --home-radio-edge: 36 80% 40%;
+  --home-radio-ink: 223 65% 18%;
   --background: 204 83% 94%;
   --foreground: var(--home-ink);
   --primary: 215 85% 35%;
@@ -2912,6 +2916,11 @@ html.is-android-native .android-prize-hit-zone {
   border: 1px solid hsl(var(--home-control-edge));
   box-shadow: 0 2px 4px hsl(var(--home-shadow) / 0.25);
 }
+.home-page .home-radio-button,
+.home-page .home-radio-button:hover,
+.home-page .home-radio-button:focus { --ring: var(--home-radio-edge); width: 42px; height: 42px; flex-shrink: 0; padding: 0; border-radius: 50%; border: 2px solid hsl(var(--home-radio-edge)); color: hsl(var(--home-radio-ink)); background: linear-gradient(180deg, hsl(var(--home-radio-top)), hsl(var(--home-radio-bottom))); box-shadow: inset 0 2px 0 hsl(var(--home-radio-top)), 0 3px 0 hsl(var(--home-radio-edge)), 0 5px 8px hsl(var(--home-shadow) / .25); transition: transform .15s; }
+.home-page .home-radio-button svg { width: 26px; height: 26px; }
+.home-page .home-radio-button:active { transform: translateY(2px); }
 @media (prefers-reduced-motion: reduce) {
   .home-page > .match-background::after,
   .home-profile-name,
