@@ -1,6 +1,9 @@
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 
 interface AvatarViewDialogProps {
@@ -18,8 +21,12 @@ export const AvatarViewDialog = ({
 }: AvatarViewDialogProps) => {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden rounded-full bg-transparent border-none shadow-none">
-        <div className="relative w-full aspect-square rounded-full overflow-hidden">
+      <DialogContent className="profile-theme profile-dialog profile-avatar-dialog w-[calc(100%-2rem)] max-w-[400px]">
+        <DialogHeader className="profile-avatar-header">
+          <DialogTitle className="profile-dialog-title">Avatar</DialogTitle>
+          <DialogDescription className="profile-ink text-center font-bold break-words">{username}</DialogDescription>
+        </DialogHeader>
+        <div className="profile-avatar-preview">
           <img
             src={avatarUrl}
             alt={username}

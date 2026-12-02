@@ -4327,6 +4327,31 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .profile-badge-name { font-size: .9rem; font-weight: 700; color: hsl(var(--pf-ink)); }
 .profile-badge-text { font-size: .74rem; line-height: 1.4; color: hsl(var(--pf-muted)); }
 .profile-badge-card-earned .profile-badge-text { color: hsl(var(--pf-ink) / .8); }
+.profile-avatar-dialog { --ring: var(--pf-accent); --background: var(--pf-surface); max-height: calc(100dvh - 48px); overflow-y: auto; }
+.profile-avatar-header { padding: 12px 24px 8px; }
+.profile-avatar-header .profile-dialog-title { letter-spacing: 0; font-size: 1.45rem; }
+.profile-avatar-dialog > button:last-child,
+.profile-avatar-dialog > button:last-child:hover,
+.profile-avatar-dialog > button:last-child:focus { color: hsl(var(--pf-ink)); background: hsl(var(--pf-edge)); border-radius: 8px; padding: 6px; top: 8px; right: 8px; opacity: 1; }
+.profile-theme .profile-avatar-option,
+.profile-theme .profile-avatar-option:hover,
+.profile-theme .profile-avatar-option:focus { display: flex; justify-content: flex-start; gap: 12px; height: auto; min-height: 68px; width: 100%; padding: 12px; white-space: normal; border-radius: 8px; border: 1px solid hsl(var(--pf-track)); color: hsl(var(--pf-ink)); background: hsl(var(--pf-edge)); box-shadow: 0 3px 0 hsl(var(--pf-track)); transition: transform .15s; }
+.profile-theme .profile-avatar-option:active { transform: translateY(2px); }
+.profile-theme .profile-avatar-option-camera { --avatar-tone: var(--pf-playing); }
+.profile-theme .profile-avatar-option-gallery { --avatar-tone: var(--pf-good); }
+.profile-theme .profile-avatar-option-game { --avatar-tone: var(--pf-warn); }
+.profile-theme .profile-avatar-option-danger,
+.profile-theme .profile-avatar-option-danger:hover,
+.profile-theme .profile-avatar-option-danger:focus { --avatar-tone: var(--pf-bad); color: hsl(var(--pf-bad)); border-color: hsl(var(--pf-bad) / .3); }
+.profile-avatar-option-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 8px; color: hsl(var(--avatar-tone)); background: hsl(var(--avatar-tone) / .12); }
+.profile-avatar-preview { width: min(100%, 320px, 55dvh); aspect-ratio: 1; margin: 0 auto 6px; border-radius: 50%; overflow: hidden; border: 4px solid hsl(var(--pf-gold)); background: hsl(var(--pf-edge)); box-shadow: 0 4px 0 hsl(var(--pf-gold-deep)), 0 8px 18px hsl(var(--pf-shadow) / .2); }
+.profile-theme .profile-avatar-tile,
+.profile-theme .profile-avatar-tile:hover,
+.profile-theme .profile-avatar-tile:focus { height: auto; width: 100%; aspect-ratio: 1; padding: 4px; overflow: hidden; border-radius: 8px; border: 2px solid hsl(var(--pf-track)); background: hsl(var(--pf-edge)); box-shadow: 0 3px 0 hsl(var(--pf-track)); transition: transform .15s; }
+.profile-theme .profile-avatar-tile:active { transform: scale(.95); }
+.profile-theme .profile-avatar-tile-selected,
+.profile-theme .profile-avatar-tile-selected:hover,
+.profile-theme .profile-avatar-tile-selected:focus { border-color: hsl(var(--pf-gold-deep)); background: hsl(var(--pf-gold-top)); box-shadow: 0 3px 0 hsl(var(--pf-gold-deep)); }
 @media (max-height: 700px) {
   .profile-title { font-size: 2.1rem; }
 }

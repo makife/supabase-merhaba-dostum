@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Avatar pencereleri
+- [x] Avatar değiştirme, oyun avatarları ve önizleme pencerelerini profil temasıyla eşleştir; yükleme işlemlerini koru.
+- [x] 360×640, 393×665 ve 1280×1800 ölçülerinde gerçek pencerelerle görünüm, avatar seçimi, görsel yükleme ve kapanış kontrol edildi; hata yok. Kamera/galeri yüklemesi değiştirilmedi ve cihazda denenmedi.
+
 ## Giriş yükleme ekranı
 - [x] Eski görsel arka planı harfli fıstık yeşiliyle değiştir; harfleri hızlandırmadan kendi tamamlanma sırasıyla oynat.
 - [x] Yeni arka plan ve gerçek açılış üç ekran boyutunda kontrol edildi; harfler yaklaşık üç saniyede sırayla tamamlanıyor ve yükleme bittiğinde ekran kapanıyor.
