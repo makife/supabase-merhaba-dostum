@@ -4,6 +4,8 @@ import { ensureImagesLoaded } from "./GameCountdown";
 import { preloadHomeIslands } from "@/lib/homeIslandAssets";
 import erganGif from "@/assets/ergan.gif";
 import wormAnimationData from "@/assets/ilerlemeCubugu.json";
+import kelimeleImage from "@/assets/girisKelimele.png.asset.json";
+import LoadingLetters from "./LoadingLetters";
 
 const LoadingScreen = ({ onLoadingComplete }) => {
   const [tips, setTips] = useState(["Oyun yükleniyor..."]);
@@ -15,6 +17,8 @@ const LoadingScreen = ({ onLoadingComplete }) => {
   const [showLoading, setShowLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isGifReady, setIsGifReady] = useState(false);
+  const [letterStep, setLetterStep] = useState(0);
+  const [letterDuration, setLetterDuration] = useState(1000);
 
   // GIF 5 saniye (54 frame) ve sonsuz döngüde (loop) oynuyor,
   // videoda olduğu gibi "onEnded" event'i yok, bu yüzden süresini
@@ -122,10 +126,13 @@ const LoadingScreen = ({ onLoadingComplete }) => {
       const step = loadingSteps[currentStep];
       setProgress(step.progress);
       setLoadingText(step.text);
+      setLetterStep(currentStep);
+      const stepDelay = Math.random() * 500 + 700;
+      setLetterDuration(currentStep === loadingSteps.length - 1 ? 1500 : stepDelay);
       currentStep++;
 
       if (currentStep < loadingSteps.length) {
-        timers.push(setTimeout(updateStep, Math.random() * 500 + 700));
+        timers.push(setTimeout(updateStep, stepDelay));
       } else {
         timers.push(
           setTimeout(() => {
@@ -151,125 +158,32 @@ const LoadingScreen = ({ onLoadingComplete }) => {
   }, [showLoading, onLoadingComplete]);
 
   return (
-    <div
-      className="loading-screen"
-      style={{
-        backgroundColor: "#1a1a1a",
-        height: "100vh",
-        width: "100vw",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
-        alignItems: "center",
-        overflow: "hidden",
-      }}
-    >
+    <div className="loading-screen entry-loading-screen">
+      <LoadingLetters active={showLoading} step={letterStep} duration={letterDuration} />
       {showErganImage || !mounted ? (
-        <div
-          className="ergan-image-container"
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            backgroundColor: "black",
-            zIndex: 1000,
-          }}
-        >
+        <div className="entry-loading-intro">
           <img
-  src={erganGif}
-  alt=""
-  onLoad={() => setIsGifReady(true)}
-  onError={finishIntro}
-  style={{
-    width: "100%",
-    height: "100%",
-    objectFit: "cover",
-    opacity: isGifReady ? 1 : 0, // Gif hazır olana kadar tamamen gizli
-    transition: "opacity 0.15s ease-in", // Aniden fırlamak yerine yumuşak geçiş
-  }}
-/>
+            src={erganGif}
+            alt=""
+            onLoad={() => setIsGifReady(true)}
+            onError={finishIntro}
+            className={isGifReady ? "entry-loading-intro-image is-ready" : "entry-loading-intro-image"}
+          />
         </div>
       ) : showLoading ? (
         <>
-          {/* İpucu Konteyneri */}
-          <div
-            className="tip-container"
-            style={{
-              width: "90%",
-              maxWidth: "600px",
-              margin: "0 auto 20px auto",
-              padding: "25px",
-              backgroundColor: "rgba(255, 255, 255, 0.05)",
-              borderRadius: "15px",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
-              minHeight: "100px",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <span
-              style={{
-                color: "#4ECDC4",
-                fontSize: "12px",
-                fontWeight: "bold",
-                marginBottom: "10px",
-                textTransform: "uppercase",
-              }}
-            >
-              Biliyor muydunuz?
-            </span>
-            <div
-              className="tip-text"
-              style={{
-                fontSize: "18px",
-                lineHeight: "1.5",
-                color: "#f1f1f1",
-                textAlign: "center",
-                fontWeight: "500",
-              }}
-            >
-              {currentTip}
+          <div className="entry-loading-header">
+            <div className="entry-loading-tip">
+              <span className="entry-loading-tip-label">Biliyor muydunuz?</span>
+              <div className="entry-loading-tip-text">{currentTip || tips[0]}</div>
             </div>
+            <img className="entry-loading-logo" src={kelimeleImage.url} alt="Kelimele" />
           </div>
-
-          <div className="loading-container" style={{ width: "90%", maxWidth: "600px" }}>
-            {/* Lottie Animasyon Konteyneri */}
-<div
-  style={{
-    width: "100%",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    transform: "translateY(105px)", // 👈 40px aşağı iter (örn: 60px, 80px yapabilirsin)
-    marginBottom: "50px",
-  }}
->
-  <Lottie
-    animationData={wormAnimationData}
-    loop={false}
-    autoplay={true}
-    style={{ width: "100%", height: "auto" }}
-  />
-</div>
-
-
-
-            {/* Yükleme Yazısı ve Yüzde */}
-            <div
-              className="loading-text"
-              style={{
-                color: isComplete ? "#4ade80" : "#999",
-                textAlign: "center",
-                fontSize: "15px",
-                fontWeight: "600",
-                letterSpacing: "1px",
-                marginTop: "10px",
-              }}
-            >
+          <div className="entry-loading-footer">
+            <div className="entry-loading-worm">
+              <Lottie animationData={wormAnimationData} loop={false} autoplay className="entry-loading-worm-animation" />
+            </div>
+            <div className={isComplete ? "entry-loading-status is-complete" : "entry-loading-status"} role="status">
               {loadingText} (%{progress})
             </div>
           </div>

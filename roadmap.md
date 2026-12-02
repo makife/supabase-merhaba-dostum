@@ -1,5 +1,10 @@
 # Maç ekranı düzeltmeleri
 
+## Giriş yükleme ekranı
+- [x] Bilgi kutusunun altına gönderilen Kelimele görselini ekle, alttaki solucanı koru.
+- [x] Ortada A, B, C, D, D, E, F, G, H animasyonlarını yükleme adımlarıyla sırayla oynat.
+- [x] 393×665, 360×640 ve 1280×1800 ölçülerinde görsel, harf sırası, çakışmasız yerleşim ve tamamlanma doğrulandı; gerçek açılış hatasız tamamlandı.
+
 ## Yeni hesap karşılama akışı
 - [x] Cihaza bağlı izin ve karşılama kayıtlarını hesap bazında ayır; aynı cihazdaki yeni hesapta pencerelerin atlanmasını engelle.
 - [x] Üç hesap ayrımı testi geçti; 393×665 örnek hesap kontrolünde KVKK → izin → hediye, yeni hesaba geçiş ve tamamlanan hesaba dönüş doğrulandı.
