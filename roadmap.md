@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Giriş ve kayıt görünümü
+- [x] girisKelimele görseli, mor harfli arka plan, uyumlu yazılar, kartlar ve şifre sıfırlama penceresi; giriş işlemlerini koru.
+- [x] 360×640, 393×665 ve 1280×1800 ölçülerinde giriş/kayıt geçişi, şifre görünürlüğü ve sıfırlama penceresi kontrol edildi; gerçek hesapla giriş/kayıt ve bağlantı gönderimi denenmedi.
+
 ## Ana sayfa radyo kısayolu
 - [x] Radyo adasını kaldır; gece/gündüz düğmesinin altına belirgin radyo simgesi ekle, mevcut radyo penceresini koru.
 - [x] 360×640, 393×665 ve 1280×1800 ölçülerinde gerçek parçalarla simge konumu, gündüz/gece, ilk ve tekrar açılış, dört ada ve döngüsel geçiş kontrol edildi; hata yok. Hesapla tam ana sayfa ve radyo yayını denenmedi.

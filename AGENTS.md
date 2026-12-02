@@ -1,5 +1,7 @@
 # Architecture rules
 
+- AuthPage reuses MatchBackground and the entry logo asset; scoped `auth-*` tokens/classes also theme its password-reset portal, preserving existing sign-in, registration and OAuth handlers.
+
 - Onboarding dialogs share a locally scoped semantic CSS theme so their surfaces, text and design-system controls remain consistent without changing the global app theme.
 - LoadingScreen preserves its intro and completion timing; LoadingLetters prefetches public letter animations during the intro and advances on each asset's natural completion, independent of progress steps. Entry-loading CSS owns the scoped MatchBackground theme and logo/middle-letter/bottom-worm layout.
 - Onboarding completion is account-scoped through `onboardingStorage`; `OnboardingWrapper` owns permission/intro sequencing and remounts on account changes. Never inherit legacy device-wide completion flags, because they cannot establish consent or welcome completion for a different account.
