@@ -9215,11 +9215,12 @@ const GamePage = ({
       <>
         {/* ⚠️ KRİTİK GUARD: Maç bitişi sırasında render'ı engelle */}
         {isMatchFinishing && gameMode === "tournament" && (
-          <div className="min-h-screen flex items-center justify-center" style={{ background: "#1a1a2e" }}>
-            <div className="max-w-sm mx-auto text-center p-8 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm">
-              <Loader2 className="w-12 h-12 mx-auto mb-4 animate-spin text-cyan-400" />
-              <p className="text-lg font-semibold text-white mb-2">Maç Tamamlanıyor...</p>
-              <p className="text-sm text-slate-400">Sonuçlar hesaplanıyor ve turnuva bracket'i güncelleniyor.</p>
+          <div className="match-finishing-screen" role="status" aria-live="polite" aria-busy="true">
+            <MatchBackground variant={Math.max(0, MAC_ARKA_PLANLAR.indexOf(matchBgAnim))} seed={matchBgAnim} animated />
+            <div className="match-finishing-content">
+              <Loader2 className="match-finishing-spinner" aria-hidden="true" />
+              <p className="match-finishing-title">Maç Tamamlanıyor</p>
+              <p className="match-finishing-description">Sonuçlar hesaplanıyor…</p>
             </div>
           </div>
         )}
