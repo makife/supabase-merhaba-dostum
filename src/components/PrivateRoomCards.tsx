@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Lottie from "lottie-react";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUser } from "@/contexts/UserContext";
@@ -409,6 +411,13 @@ const PrivateRoomCards = ({
   return (
     <div className="private-room-page fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-3 animate-in fade-in duration-200">
       <MatchBackground />
+      {step === "choose" && (
+        <header className="absolute left-5 top-[calc(env(safe-area-inset-top)+1rem)] z-20">
+          <Button variant="ghost" className="match-chip" onClick={onClose}>
+            <ArrowLeft strokeWidth={3} /> Geri
+          </Button>
+        </header>
+      )}
       <div className="relative z-10 flex w-full items-center justify-center">
       {/* Kart genişliğine bağlı (container) yazı ölçekleme: her telefonda konum sabit */}
       <style>{`
