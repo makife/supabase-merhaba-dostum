@@ -9269,19 +9269,9 @@ const GamePage = ({
                     Geri
                   </Button>
 
-                  {/* Orta kısım - Timer veya hedef + Turnuva bilgisi */}
+                  {/* Orta kısım - Timer veya hedef */}
                   {gameType === "timed" ? (
                     <div className="flex flex-col items-center space-y-1">
-                      {gameMode === "tournament" && tournamentMatch && (
-                        <div className="match-round-label text-[10px] text-amber-400 font-bold tracking-wide uppercase">
-                          {tournamentMatch.round === 1
-                            ? "⚔️ Çeyrek Final"
-                            : tournamentMatch.round === 2
-                              ? "🥊 Yarı Final"
-                              : "🏆 Final"}{" "}
-                          · Maç {tournamentMatch.match_number}
-                        </div>
-                      )}
                       <div className="relative">
                         <div
                           className={`match-timer flex items-center justify-center transition-opacity duration-300 ${
@@ -9312,16 +9302,6 @@ const GamePage = ({
                     </div>
                   ) : (
                     <div className="flex flex-col items-center space-y-1">
-                      {gameMode === "tournament" && tournamentMatch && (
-                        <div className="match-round-label text-[10px] text-amber-400 font-bold tracking-wide uppercase">
-                          {tournamentMatch.round === 1
-                            ? "⚔️ Çeyrek Final"
-                            : tournamentMatch.round === 2
-                              ? "🥊 Yarı Final"
-                              : "🏆 Final"}{" "}
-                          · Maç {tournamentMatch.match_number}
-                        </div>
-                      )}
                       <div className="flex items-center space-x-2 bg-white/5 border border-white/15 rounded-xl px-3 py-1.5">
                         <Target className="w-4 h-4 text-cyan-400" />
                         <span className="text-sm font-bold text-white">500 Puan</span>

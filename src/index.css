@@ -3038,7 +3038,6 @@ button.match-chip.match-chip-wide:hover {
 .match-header > :first-child { justify-self: start; }
 .match-header > :last-child { justify-self: end; }
 .match-header-tournament { align-items: start; }
-.match-header-tournament .match-round-label { order: 1; }
 .match-header-tournament > :nth-child(2) { gap: 4px; }
 .match-header.match-header-tournament > :nth-child(2) > :not([hidden]) { margin-top: 0; }
 .match-header-tournament .match-timer { height: 36px; }
