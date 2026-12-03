@@ -3332,12 +3332,21 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 }
 .match-word-feedback-tile.match-word-tile-small { font-size: 0.8rem; }
 .match-word-feedback-bonus .match-word-feedback-tile { animation-duration: 1500ms; }
+.match-word-feedback-error .match-word-feedback-tile {
+  animation-name: match-word-error-shake-slide;
+}
+@keyframes match-word-error-shake-slide {
+  0%, 40%, 55% { transform: translateX(0); opacity: 1; }
+  8%, 24% { transform: translateX(-7px) rotate(-3deg); opacity: 1; }
+  16%, 32% { transform: translateX(7px) rotate(3deg); opacity: 1; }
+  100% { transform: translateX(-320px); opacity: 0; }
+}
 @keyframes match-word-feedback-slide {
   0%, 55% { transform: translateX(0); opacity: 1; }
   100% { transform: translateX(-320px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .match-word-feedback-tile, .match-joker-feedback .match-word-feedback-tile, .match-joker-comment { animation: none; }
+  .match-word-feedback-tile, .match-word-feedback-error .match-word-feedback-tile, .match-joker-feedback .match-word-feedback-tile, .match-joker-comment { animation: none; }
 }
 .match-count {
   min-width: 44px;

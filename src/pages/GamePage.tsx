@@ -8022,6 +8022,7 @@ const GamePage = ({
     color: "red" | "green" | "white" | "blue" | "bonus" = "red",
     word?: string,
   ) => {
+    if (color === "red") triggerHapticFeedback("error");
     if (!word) {
       toast({ title, description: _description || undefined });
       return;
@@ -9309,12 +9310,9 @@ const GamePage = ({
                     </div>
                   )}
 
-                  {/* Sağ taraf - Ses efekti aç/kapa + turnuva bilgisi */}
+                  {/* Sağ taraf - Ses efekti aç/kapa */}
                   <div className="w-16 flex flex-col items-end justify-center gap-1">
                     <SoundEffectsToggle className="match-chip match-chip-icon" />
-                    {gameMode === "tournament" && (
-                      <div className="text-[10px] text-slate-400">vs {getOpponentDisplayName()}</div>
-                    )}
                   </div>
                 </div>
 

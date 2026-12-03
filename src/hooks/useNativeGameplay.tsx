@@ -1,13 +1,27 @@
 import { useEffect, useCallback } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { useToast } from '@/hooks/use-toast';
 
 export const useNativeGameplay = () => {
   const { toast } = useToast();
 
   // Native haptic feedback
-  const triggerHapticFeedback = useCallback((type: 'light' | 'medium' | 'heavy' = 'light') => {
+  const triggerHapticFeedback = useCallback((type: 'light' | 'medium' | 'heavy' | 'error' = 'light') => {
+    if (type === 'error') {
+      if (Capacitor.isNativePlatform()) {
+        void Haptics.notification({ type: NotificationType.Error }).catch((error) => {
+          console.warn('Haptic feedback not available:', error);
+        });
+      } else {
+        try {
+          navigator.vibrate?.([60, 40, 60]);
+        } catch {
+          // Unsupported browsers must not interrupt word submission.
+        }
+      }
+      return;
+    }
     if (Capacitor.isNativePlatform()) {
       const styles = {
         light: ImpactStyle.Light,

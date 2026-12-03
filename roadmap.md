@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Geçersiz kelime geri bildirimi ve turnuva üst alanı
+- [x] Turnuva maçlarında ses düğmesinin altındaki rakip adını kaldır.
+- [x] Tüm maç modlarında geçersiz kelimede cihaz titreşimi ve kelimeye sallanıp kayma animasyonu ekle.
+
 ## İfadeler düğmesi ve ızgara yerleşimi
 - [x] İfadeler düğmesini geri sayımdan önce göster; maç başlayana kadar pasif tut ve yerini koru.
 - [x] Harf satırlarını kartın mevcut yüksekliğine sığdır; düğme nedeniyle taşmayı önle.
