@@ -9253,7 +9253,7 @@ const GamePage = ({
               <MatchBackground variant={Math.max(0, MAC_ARKA_PLANLAR.indexOf(matchBgAnim))} seed={matchBgAnim} />
               <div className="h-full flex flex-col px-2 relative z-15 min-h-0">
                 {/* Header */}
-                <div className="match-header py-2 shrink-0">
+                <div className={`match-header py-2 shrink-0${gameMode === "tournament" ? " match-header-tournament" : ""}`}>
                   {/* Sol taraf - Geri butonu */}
                   <Button
                     variant="ghost"
@@ -9273,7 +9273,7 @@ const GamePage = ({
                   {gameType === "timed" ? (
                     <div className="flex flex-col items-center space-y-1">
                       {gameMode === "tournament" && tournamentMatch && (
-                        <div className="text-[10px] text-amber-400 font-bold tracking-wide uppercase">
+                        <div className="match-round-label text-[10px] text-amber-400 font-bold tracking-wide uppercase">
                           {tournamentMatch.round === 1
                             ? "⚔️ Çeyrek Final"
                             : tournamentMatch.round === 2
@@ -9313,7 +9313,7 @@ const GamePage = ({
                   ) : (
                     <div className="flex flex-col items-center space-y-1">
                       {gameMode === "tournament" && tournamentMatch && (
-                        <div className="text-[10px] text-amber-400 font-bold tracking-wide uppercase">
+                        <div className="match-round-label text-[10px] text-amber-400 font-bold tracking-wide uppercase">
                           {tournamentMatch.round === 1
                             ? "⚔️ Çeyrek Final"
                             : tournamentMatch.round === 2
