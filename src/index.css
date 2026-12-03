@@ -4254,8 +4254,10 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .leaderboard-list-avatar { width: 42px; height: 42px; border: 2px solid hsl(var(--lb-shadow) / .35); }
 .leaderboard-avatar-fallback { color: hsl(var(--lb-ink)); background: hsl(var(--lb-surface-deep)); }
 .leaderboard-name { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; font-weight: 700; cursor: pointer; color: hsl(var(--lb-ink)); }
-.leaderboard-name-online { color: hsl(var(--lb-online)); }
-.leaderboard-name-playing { color: hsl(var(--lb-playing)); }
+.leaderboard-status-dot { display: inline-block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; border: 1px solid hsl(var(--lb-edge)); }
+.leaderboard-status-online { background: hsl(var(--lb-online)); }
+.leaderboard-status-playing { background: hsl(var(--lb-playing)); }
+.leaderboard-podium-name-row { display: flex; align-items: center; justify-content: center; gap: 4px; width: 100%; min-width: 0; height: 20px; }
 .leaderboard-level { display: inline-flex; align-items: center; gap: 4px; font-size: .65rem; line-height: 1.7; font-weight: 700; color: hsl(var(--lb-muted)); white-space: nowrap; }
 .leaderboard-row-stats, .leaderboard-podium-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .62rem; color: hsl(var(--lb-muted)); }
 .leaderboard-row-stats span, .leaderboard-podium-stats span { display: flex; align-items: center; gap: 3px; }
@@ -4289,7 +4291,7 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .leaderboard-podium-3 .leaderboard-podium-block::before { clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%); }
 .leaderboard-podium-number { font-size: 1.6rem; line-height: 1.15; font-weight: 700; color: hsl(var(--lb-podium-top)); -webkit-text-stroke: 1px hsl(var(--lb-ink)); paint-order: stroke fill; text-shadow: 0 2px 0 hsl(var(--lb-ink)); }
 .leaderboard-podium-1 .leaderboard-podium-number { font-size: 2.5rem; }
-.leaderboard-podium-block .leaderboard-name { font-size: .76rem; height: 20px; }
+.leaderboard-podium-block .leaderboard-name { font-size: .76rem; }
 .leaderboard-podium-block .leaderboard-level, .leaderboard-podium-block .leaderboard-podium-stats { color: hsl(var(--lb-ink) / .8); }
 .leaderboard-podium-block .leaderboard-points { flex-basis: 100%; justify-content: center; font-size: .74rem; }
 .leaderboard-podium-stats { justify-content: center; gap: 5px; }

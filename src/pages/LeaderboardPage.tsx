@@ -346,7 +346,12 @@ const LeaderboardPage = () => {
     </span>;
   };
 
-  const playerNameClass = (id: string) => `leaderboard-name ${inGameUsers.has(id) ? "leaderboard-name-playing" : isUserOnline(id) ? "leaderboard-name-online" : ""}`;
+  const renderPlayerStatus = (id: string) => {
+    const playing = inGameUsers.has(id);
+    if (!playing && !isUserOnline(id)) return null;
+    const label = playing ? "Oyunda" : "Çevrimiçi";
+    return <span className={`leaderboard-status-dot ${playing ? "leaderboard-status-playing" : "leaderboard-status-online"}`} role="img" aria-label={label} title={label} />;
+  };
   const renderLevel = (id: string) => <span className="leaderboard-level"><Star className="w-3 h-3" />Seviye {playerLevels[id] ?? "—"}</span>;
 
   type LeaderboardTab = "season" | "monthly" | "weekly";
@@ -461,9 +466,12 @@ const LeaderboardPage = () => {
         </div>
         <div className="leaderboard-podium-block">
           <span className="leaderboard-podium-number" aria-label={`${rank}. sıra`}>{rank}</span>
-          <h3 className={playerNameClass(leader.user_id)} onClick={(e) => openUserMenu(leader, e)} title={leader.username}>
-            {leader.username}{isCurrentUser && <span className="leaderboard-you"> (Sen)</span>}
-          </h3>
+          <div className="leaderboard-podium-name-row">
+            <h3 className="leaderboard-name" onClick={(e) => openUserMenu(leader, e)} title={leader.username}>
+              {leader.username}{isCurrentUser && <span className="leaderboard-you"> (Sen)</span>}
+            </h3>
+            {renderPlayerStatus(leader.user_id)}
+          </div>
           {renderLevel(leader.user_id)}
           <div className="leaderboard-podium-stats">
             <span className="leaderboard-points"><Target />{formatCompactNumber(leader.score)}</span>
@@ -523,7 +531,8 @@ const LeaderboardPage = () => {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <h3 className={playerNameClass(leader.user_id)} title={leader.username} onClick={(e) => openUserMenu(leader, e)}>{leader.username}</h3>
+                  <h3 className="leaderboard-name" title={leader.username} onClick={(e) => openUserMenu(leader, e)}>{leader.username}</h3>
+                  {renderPlayerStatus(leader.user_id)}
                   {isCurrentUser && <Badge className="leaderboard-you-badge">Sen</Badge>}
                 </div>
                 {renderLevel(leader.user_id)}
