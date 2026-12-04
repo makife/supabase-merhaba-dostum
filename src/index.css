@@ -3958,7 +3958,7 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 }
 
 /* Sohbet sayfası — yeşil harfli zemin, açık kartlar */
-.chat-page {
+:is(.chat-page, .chat-theme) {
   --chat-background-top: 152 78% 24%;
   --chat-background-middle: 146 68% 42%;
   --chat-background-bottom: 150 70% 36%;
@@ -4193,7 +4193,7 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 .chat-bubble-own .chat-bubble-meta { color: hsl(0 0% 100% / 0.72); }
 
 /* Liderlik — turkuaz harfli zemin, profil seviyeleri ve ortak podyum. */
-.leaderboard-page {
+:is(.leaderboard-page, .leaderboard-theme) {
   --lb-bg-top: 184 83% 23%;
   --lb-bg-middle: 178 77% 41%;
   --lb-bg-bottom: 187 86% 37%;
@@ -4228,6 +4228,93 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
   --match-background-blue-center: var(--lb-bg-center);
 }
 .leaderboard-page button { font-family: inherit; }
+
+/* Portaled person menus retain their source page's scoped palette. */
+.user-action-chat {
+  --ua-surface: var(--chat-card);
+  --ua-header: var(--chat-card-own);
+  --ua-edge: var(--chat-card-edge);
+  --ua-shadow: var(--chat-deep);
+  --ua-ink: var(--chat-ink);
+  --ua-muted: var(--chat-ink-muted);
+  --ua-accent: var(--chat-accent);
+  --ua-profile: var(--chat-bot);
+  --ua-friend: var(--chat-accent);
+  --ua-pending: var(--chat-card-vip-edge);
+  --ua-message: var(--chat-deep-soft);
+  --ua-game: var(--chat-danger);
+}
+.user-action-leaderboard {
+  --ua-surface: var(--lb-surface);
+  --ua-header: var(--lb-surface-deep);
+  --ua-edge: var(--lb-shadow);
+  --ua-shadow: var(--lb-shadow);
+  --ua-ink: var(--lb-ink);
+  --ua-muted: var(--lb-muted);
+  --ua-accent: var(--lb-playing);
+  --ua-profile: var(--lb-playing);
+  --ua-friend: var(--lb-online);
+  --ua-pending: var(--lb-gold-deep);
+  --ua-message: var(--lb-shadow);
+  --ua-game: var(--lb-pink);
+}
+.user-action-menu {
+  width: 232px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  border: 2px solid hsl(var(--ua-edge) / .7);
+  border-radius: 8px;
+  background: hsl(var(--ua-surface));
+  color: hsl(var(--ua-ink));
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  letter-spacing: 0;
+  box-shadow: 0 4px 0 hsl(var(--ua-shadow) / .5), 0 12px 28px hsl(var(--ua-shadow) / .3);
+}
+.user-action-caret { background: hsl(var(--ua-surface)); border: 1px solid hsl(var(--ua-edge) / .7); }
+.user-action-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 6px 6px 0 0;
+  border-bottom: 1px solid hsl(var(--ua-edge) / .2);
+  background: hsl(var(--ua-header));
+}
+.user-action-avatar { flex: none; border: 2px solid hsl(var(--ua-surface)); box-shadow: 0 2px 0 hsl(var(--ua-shadow) / .25); }
+.user-action-name { font-size: .9rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.user-action-list { display: flex; flex-direction: column; padding: 6px; gap: 3px; max-height: calc(100dvh - 108px); overflow-y: auto; }
+.user-action-menu button.user-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 5px;
+  background: transparent;
+  color: hsl(var(--ua-ink));
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: normal;
+  text-align: left;
+  box-shadow: none;
+  transition: background-color 150ms ease;
+}
+.user-action-menu button.user-action-row:hover,
+.user-action-menu button.user-action-row:focus-visible { background: hsl(var(--ua-accent) / .12); outline: 2px solid hsl(var(--ua-accent) / .5); outline-offset: -2px; }
+.user-action-menu button.user-action-row:active { background: hsl(var(--ua-accent) / .2); }
+.user-action-menu button.user-action-row:disabled { opacity: .55; }
+.user-action-profile { --ua-tone: var(--ua-profile); }
+.user-action-friend { --ua-tone: var(--ua-friend); }
+.user-action-pending { --ua-tone: var(--ua-pending); }
+.user-action-message { --ua-tone: var(--ua-message); }
+.user-action-game { --ua-tone: var(--ua-game); }
+.user-action-icon { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; flex: none; border-radius: 6px; color: hsl(var(--ua-tone)); background: hsl(var(--ua-tone) / .13); }
+.user-action-label { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.user-action-self { padding: 16px 12px; text-align: center; font-size: .8rem; color: hsl(var(--ua-muted)); }
 .leaderboard-header { padding-top: env(safe-area-inset-top, 0px); }
 .leaderboard-content { width: 100%; max-width: 640px; margin-inline: auto; }
 .leaderboard-title {

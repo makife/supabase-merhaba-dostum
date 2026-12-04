@@ -7,6 +7,7 @@ import { useUser } from "@/contexts/UserContext";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
 import { useSounds } from "@/hooks/useSounds";
 import { UserAvatar } from "@/components/UserAvatar";
+import { Button } from "@/components/ui/button";
 import { User, UserPlus, MessageCircle, Gamepad2, Check, Clock } from "lucide-react";
 import { toast } from "sonner";
 
@@ -370,24 +371,6 @@ export function UserActionMenu({
             ? { icon: UserPlus, label: "İsteği Yanıtla", disabled: false, tone: "green" as const }
             : { icon: UserPlus, label: "Arkadaş Ekle", disabled: false, tone: "green" as const };
 
-  const toneMap: Record<string, string> = {
-    indigo: "bg-indigo-500/20 text-indigo-300",
-    green: "bg-emerald-500/20 text-emerald-300",
-    amber: "bg-amber-500/20 text-amber-300",
-    emerald: "bg-emerald-500/20 text-emerald-300",
-    cyan: "bg-cyan-500/20 text-cyan-300",
-    purple: "bg-purple-500/20 text-purple-300",
-  };
-
-  const rowTintMap: Record<string, string> = {
-    indigo: "bg-indigo-500/10 hover:bg-indigo-500/15",
-    green: "bg-emerald-500/10 hover:bg-emerald-500/15",
-    amber: "bg-amber-500/10 hover:bg-amber-500/15",
-    emerald: "bg-emerald-500/10 hover:bg-emerald-500/15",
-    cyan: "bg-cyan-500/10 hover:bg-cyan-500/15",
-    purple: "bg-purple-500/10 hover:bg-purple-500/15",
-  };
-
   if (!open) return null;
 
   return createPortal(
@@ -398,12 +381,14 @@ export function UserActionMenu({
       <div
         ref={menuRef}
         style={popStyle}
-        className="relative z-[101] w-32 max-w-[calc(100vw-16px)] rounded-xl border-0 shadow-2xl bg-[#16213e] ring-2 ring-white/80"
+        className={`user-action-menu ${fromRoute === "/leaderboard" ? "leaderboard-theme user-action-leaderboard" : "chat-theme user-action-chat"} relative z-[101]`}
+        role="dialog"
+        aria-label={`${username || "Kullanıcı"} işlemleri`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Little caret pointing at the avatar that was clicked */}
         <div
-          className="absolute w-1.5 h-1.5 bg-[#16213e] ring-2 ring-white/80 rotate-45"
+          className="user-action-caret absolute w-1.5 h-1.5 rotate-45"
           style={{
             left: arrow.left - 3,
             ...(arrow.placement === "top"
@@ -412,73 +397,53 @@ export function UserActionMenu({
           }}
         />
 
-        <div className="px-2 pt-2 pb-1.5 border-b border-white/5 flex items-center gap-1.5">
+        <div className="user-action-header">
           <UserAvatar
             src={avatarUrl || undefined}
             alt={username || "Kullanıcı"}
             fallback={(username || "?").charAt(0).toUpperCase()}
             size="sm"
-            className="!w-5 !h-5"
+            className="user-action-avatar !w-9 !h-9"
           />
           <div className="flex-1 min-w-0">
-            <p className="text-[11px] font-black text-white truncate">{username || "Kullanıcı"}</p>
-            <p className="text-[7px] text-slate-400">Ne yapmak istersin?</p>
+            <p className="user-action-name" title={username}>{username || "Kullanıcı"}</p>
           </div>
         </div>
 
         {isSelf ? (
-          <div className="px-2 py-2.5 text-center text-slate-400 text-[10px]">Bu senin profilin</div>
+          <div className="user-action-self">Bu senin profilin</div>
         ) : (
-          <div className="px-1.5 py-1.5 flex flex-col gap-1">
+          <div className="user-action-list">
             <ActionRow
-              dot="bg-indigo-400"
               icon={User}
-              iconClass={toneMap.indigo}
-              tint={rowTintMap.indigo}
+              tone="profile"
               label="Profili Görüntüle"
-              sub="Kullanıcı profiline git"
               onClick={viewProfile}
             />
 
             {friendLabel && (
               <ActionRow
-                dot={friendLabel.tone === "amber" ? "bg-amber-400" : "bg-emerald-400"}
                 icon={friendLabel.icon}
-                iconClass={toneMap[friendLabel.tone]}
-                tint={rowTintMap[friendLabel.tone]}
+                tone={friendLabel.tone === "amber" ? "pending" : "friend"}
                 label={friendLabel.label}
-                sub={
-                  status === "accepted"
-                    ? "Zaten arkadaşsınız"
-                    : status === "pending_sent"
-                      ? "Yanıt bekleniyor"
-                      : status === "pending_received"
-                        ? "Sana arkadaşlık daveti gönderdi"
-                        : "Arkadaşlık daveti gönder"
-                }
                 disabled={friendLabel.disabled || busy}
                 onClick={status === "pending_received" ? viewProfile : addFriend}
               />
             )}
 
             <ActionRow
-              dot="bg-cyan-400"
               icon={MessageCircle}
-              iconClass={toneMap.cyan}
-              tint={rowTintMap.cyan}
+              tone="message"
               label="Mesaj Gönder"
-              sub="Özel sohbet aç"
               disabled={busy}
               onClick={sendMessage}
             />
 
             <ActionRow
-              dot="bg-purple-400"
               icon={Gamepad2}
-              iconClass={toneMap.purple}
-              tint={rowTintMap.purple}
+              tone="game"
               label="Oyuna Davet Et"
-              sub={acceptsGameInvites ? "Özel odaya davet gönder" : "Oyun davetlerini kapattı"}
+              title={acceptsGameInvites ? undefined : "Oyun davetlerini kapattı"}
               disabled={busy || !acceptsGameInvites}
               onClick={inviteToGame}
             />
@@ -491,41 +456,31 @@ export function UserActionMenu({
 }
 
 function ActionRow({
-  dot,
   icon: Icon,
-  iconClass,
-  tint,
+  tone,
   label,
-  sub,
+  title,
   onClick,
   disabled,
 }: {
-  dot: string;
   icon: React.ComponentType<{ className?: string }>;
-  iconClass: string;
-  tint: string;
+  tone: "profile" | "friend" | "pending" | "message" | "game";
   label: string;
-  sub: string;
+  title?: string;
   onClick: () => void;
   disabled?: boolean;
 }) {
   return (
-    <div
-      onClick={disabled ? undefined : onClick}
-      className={`flex items-center gap-1.5 select-none rounded-lg px-1.5 py-1.5 ring-1 ring-white/10 shadow-[0_1px_6px_rgba(0,0,0,0.3)] transition-colors duration-150 ${
-        disabled
-          ? "bg-white/[0.04] opacity-60 cursor-not-allowed"
-          : `${tint} hover:ring-white/20 cursor-pointer active:scale-95`
-      }`}
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={onClick}
+      disabled={disabled}
+      title={title}
+      className={`user-action-row user-action-${tone}`}
     >
-      <span className={`w-1 h-1 rounded-full flex-shrink-0 ${dot}`} />
-      <div className="flex-1 min-w-0">
-        <p className="text-[10px] font-semibold text-white/95 truncate">{label}</p>
-        <p className="text-[7px] text-slate-400 truncate">{sub}</p>
-      </div>
-      <div className={`w-4 h-4 rounded-md flex items-center justify-center flex-shrink-0 ${iconClass}`}>
-        <Icon className="w-2 h-2" />
-      </div>
-    </div>
+      <span className="user-action-icon"><Icon className="w-4 h-4" /></span>
+      <span className="user-action-label">{label}</span>
+    </Button>
   );
 }
