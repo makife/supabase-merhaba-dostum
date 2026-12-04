@@ -1,5 +1,8 @@
 # Maç ekranı düzeltmeleri
 
+## Sohbet mesaj bildirme penceresi
+- [x] Genel ve özel sohbetteki mesaj bildirme penceresini sohbetin yeşil teması, ortak yazı tipi ve uyumlu neden/açıklama/düğmelerle güncelle; bildirim işlemlerini koru.
+
 ## Kişi mini pencereleri
 - [x] Sohbet ve liderlik kişi menülerini sayfalarına uygun renk, yazı tipi ve okunaklı eylemlerle güncelle; mevcut işlemleri koru.
 - [x] Ortak pencere yalnızca genel sohbet ve liderlikte kullanılıyor; 360×640, 393×665 ve 1280×1800 ölçülerinde örnek kişiyle taşma, dört eylem, ESC ile kapanış ve profil yönlendirmesi doğrulandı. Gerçek hesap oturumu sağlanamadığı için canlı sohbet/liderlik işlemleri denenmedi.

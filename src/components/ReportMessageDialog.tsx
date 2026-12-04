@@ -7,6 +7,7 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -105,61 +106,62 @@ export function ReportMessageDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[92vw] max-w-[400px] rounded-2xl border-destructive/10 bg-background/95 backdrop-blur-md p-0 gap-0 overflow-hidden shadow-2xl">
+      <DialogContent className="chat-theme chat-report-dialog p-0 gap-0">
         {/* Header */}
-        <DialogHeader className="px-5 pt-5 pb-3">
+        <DialogHeader className="chat-report-header">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/10 flex-shrink-0">
-              <Flag className="h-5 w-5 text-destructive" />
+            <div className="chat-report-emblem">
+              <Flag className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <DialogTitle className="text-base font-bold">Mesajı Bildir</DialogTitle>
-              <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                <span className="font-semibold text-foreground">{reportedUsername}</span> adlı kullanıcı
-              </p>
+              <DialogTitle className="chat-report-title">Mesajı Bildir</DialogTitle>
+              <DialogDescription className="chat-report-user">
+                <span className="font-semibold">{reportedUsername}</span> adlı kullanıcı
+              </DialogDescription>
             </div>
           </div>
         </DialogHeader>
 
-        <div className="px-5 pb-5 space-y-4">
+        <div className="chat-report-body space-y-4">
           {/* Reason chips */}
           <div>
-            <p className="text-xs font-medium text-muted-foreground mb-2">Bildirme Nedeni</p>
+            <p className="chat-report-label mb-2">Bildirme Nedeni</p>
             <div className="grid grid-cols-2 gap-1.5">
               {REPORT_REASONS.map((item) => (
-                <button
+                <Button
                   key={item.value}
+                  variant="ghost"
+                  aria-pressed={reason === item.value}
                   onClick={() => setReason(item.value)}
                   className={cn(
-                    "flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition-all border",
-                    reason === item.value
-                      ? "bg-destructive/10 border-destructive/30 text-destructive"
-                      : "bg-muted/50 border-transparent text-muted-foreground hover:bg-muted"
+                    "chat-report-reason",
+                    reason === item.value && "is-selected"
                   )}
                 >
                   {item.icon}
                   {item.label}
-                </button>
+                </Button>
               ))}
             </div>
           </div>
 
           {/* Description */}
           <div>
-            <p className="text-xs font-medium text-muted-foreground mb-1.5">Açıklama (Opsiyonel)</p>
+            <label htmlFor="chat-report-description" className="chat-report-label block mb-1.5">Açıklama (Opsiyonel)</label>
             <Textarea
+              id="chat-report-description"
               placeholder="Ek bilgi ekleyebilirsiniz..."
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               maxLength={500}
               rows={2}
-              className="text-sm resize-none rounded-xl border-muted-foreground/15 focus-visible:ring-destructive/30"
+              className="chat-report-field"
             />
-            <p className="text-[10px] text-muted-foreground text-right mt-1">{description.length}/500</p>
+            <p className="chat-report-count">{description.length}/500</p>
           </div>
 
           {/* Warning */}
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="chat-report-warning">
             ⚠️ Yanlış veya kötü niyetli raporlar hesabınıza yaptırım uygulanmasına sebep olabilir.
           </p>
 
@@ -169,7 +171,7 @@ export function ReportMessageDialog({
               variant="outline"
               onClick={onClose}
               disabled={isSubmitting}
-              className="flex-1 rounded-xl h-10 text-sm"
+              className="chat-report-cancel flex-1"
             >
               <X className="w-4 h-4 mr-1" />
               Vazgeç
@@ -177,8 +179,7 @@ export function ReportMessageDialog({
             <Button
               onClick={handleSubmit}
               disabled={isSubmitting}
-              variant="destructive"
-              className="flex-1 rounded-xl h-10 text-sm"
+              className="chat-report-submit flex-1"
             >
               <Send className="w-4 h-4 mr-1" />
               {isSubmitting ? 'Gönderiliyor...' : 'Bildir'}
