@@ -8022,7 +8022,13 @@ const GamePage = ({
     color: "red" | "green" | "white" | "blue" | "bonus" = "red",
     word?: string,
   ) => {
-    if (color === "red") triggerHapticFeedback("error");
+    if (color === "red") {
+      triggerHapticFeedback("error");
+      setHintEvent((previous) => ({
+        id: previous.id + 1,
+        text: title === "Kelime Zaten Kullanıldı" ? "Zaten kullandın!" : title,
+      }));
+    }
     if (!word) {
       toast({ title, description: _description || undefined });
       return;

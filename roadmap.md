@@ -1,5 +1,8 @@
 # Maç ekranı düzeltmeleri
 
+## Maç bilgi yazıları
+- [x] Joker ipuçlarını ve kelime övgülerini büyüt; geçersiz ve tekrar kullanılan kelime uyarılarını aynı alanda mevcut giriş/çıkış animasyonuyla göster, kelime titreşimini koru.
+
 ## Ortak bildirim görünümü
 - [x] Şans çarkı ve her iki bildirim sistemini belirgin, opak yüzeyler, canlı durum renkleri, okunaklı yazılar ve kapatma düğmeleriyle yenile; özel sohbet/turnuva bildirimlerini ve ödül işlemlerini koru.
 - [x] 360×640, 393×665 ve 1280×1800 ölçülerinde açık/koyu görünüm, ödül/pas/başarı/hata/uyarı/bilgi, eylem ve kapatma denendi; taşma veya ekran hatası yok. Gerçek hesapla çark çevrilmedi; ödül işlemleri değiştirilmedi.

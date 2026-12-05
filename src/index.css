@@ -3260,14 +3260,14 @@ button.match-emoji-choice:focus { background: transparent; }
   color: hsl(var(--match-gold));
   text-shadow: 0 1px 0 hsl(var(--match-purple-deep)), 0 0 6px hsl(var(--match-purple-deep));
 }
-.match-joker-header { display: flex; align-items: center; gap: 6px; height: 32px; margin-bottom: 6px; min-width: 0; }
+.match-joker-header { display: flex; align-items: center; gap: 6px; height: 36px; margin-bottom: 6px; min-width: 0; }
 .match-joker-header > img, .match-joker-title { flex-shrink: 0; }
 .match-joker-comment-slot { flex: 1; min-width: 0; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .match-joker-comment {
   margin: 0;
   width: 100%;
   font-family: "Match Letters", "Comfortaa", sans-serif;
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: 0;
