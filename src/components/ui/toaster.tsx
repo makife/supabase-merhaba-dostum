@@ -1,4 +1,5 @@
 import { useToast } from "@/hooks/use-toast"
+import { Check, Info, AlertTriangle } from "lucide-react"
 import {
   Toast,
   ToastClose,
@@ -16,7 +17,10 @@ export function Toaster() {
       {toasts.map(function ({ id, title, description, action, ...props }) {
         return (
           <Toast key={id} {...props}>
-            <div className="grid gap-1">
+            <span className="app-notice-icon" aria-hidden="true">
+              {props.variant === "success" ? <Check /> : props.variant === "destructive" ? <AlertTriangle /> : <Info />}
+            </span>
+            <div className="app-notice-content grid gap-1">
               {title && <ToastTitle>{title}</ToastTitle>}
               {description && (
                 <ToastDescription>{description}</ToastDescription>

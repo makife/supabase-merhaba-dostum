@@ -227,16 +227,11 @@ const WheelPage = () => {
         isLastSpin
           ? "😔 Bugün şansın yokmuş! Yarın tekrar dene."
           : "😔 Bu sefer pas! Hâlâ çevirme hakkın var.",
-        {
-          style: { background: "#374151", color: "white" },
-        }
       );
       return;
     }
 
-    toast.success(`🎉 Tebrikler! ${reward.text} kazandın!`, {
-      style: { background: "#10B981", color: "white" },
-    });
+    toast.success(`🎉 Tebrikler! ${reward.text} kazandın!`);
   };
 
   const consumeSpinAndSave = async (reward: WheelReward) => {

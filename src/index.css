@@ -3852,6 +3852,72 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-title] {
 body:has(.tournament-waiting-page) [data-radix-toast-viewport] > li > div > div:nth-child(2),
 body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { color: hsl(var(--tournament-card-muted)) !important; }
 
+/* Shared, opaque notices: custom JSX banners keep their own presentation. */
+.app-notice {
+  --notice-info: 204 88% 38%;
+  --notice-success: 150 80% 29%;
+  --notice-error: 354 78% 44%;
+  --notice-warning: 34 95% 34%;
+  --notice-accent: var(--notice-info);
+  --notice-surface: 197 100% 97%;
+  --notice-ink: 200 55% 13%;
+  --notice-muted: 200 25% 30%;
+  --notice-on-accent: 0 0% 100%;
+  --notice-shadow: 200 50% 10%;
+}
+.app-notice-success { --notice-accent: var(--notice-success); --notice-surface: 145 75% 96%; }
+.app-notice-error { --notice-accent: var(--notice-error); --notice-surface: 355 100% 97%; }
+.app-notice-warning { --notice-accent: var(--notice-warning); --notice-surface: 45 100% 95%; }
+.app-notice-info { --notice-accent: var(--notice-info); }
+[data-sonner-toast][data-styled="true"].app-notice,
+[data-radix-toast-viewport] > .app-notice {
+  padding: 18px 38px 18px 16px;
+  gap: 12px;
+  border: 1px solid hsl(var(--notice-accent) / .4);
+  border-left: 5px solid hsl(var(--notice-accent));
+  border-radius: 8px;
+  background: hsl(var(--notice-surface));
+  color: hsl(var(--notice-ink));
+  font-family: "Match Letters", "Comfortaa", sans-serif;
+  letter-spacing: 0;
+  box-shadow: 0 4px 0 hsl(var(--notice-accent) / .25), 0 10px 28px hsl(var(--notice-shadow) / .25);
+}
+[data-sonner-toast][data-styled="true"].app-notice [data-icon],
+.app-notice-icon {
+  display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px;
+  margin: 0; border-radius: 8px; background: hsl(var(--notice-accent)); color: hsl(var(--notice-on-accent));
+}
+.app-notice-icon svg { width: 20px; height: 20px; }
+.app-notice-content,
+[data-sonner-toast][data-styled="true"].app-notice [data-content] { min-width: 0; flex: 1; }
+.app-notice .app-notice-title {
+  color: hsl(var(--notice-ink)); font-family: inherit; font-size: .9rem; font-weight: 700;
+  line-height: 1.65; letter-spacing: 0; overflow-wrap: anywhere;
+}
+.app-notice .app-notice-description {
+  color: hsl(var(--notice-muted)); font-family: inherit; font-size: .78rem; font-weight: 500;
+  line-height: 1.7; opacity: 1; overflow-wrap: anywhere;
+}
+.app-notice button.app-notice-action,
+.app-notice button.app-notice-cancel,
+.app-notices .app-notice button[data-button] { border: 1px solid hsl(var(--notice-accent) / .35); border-radius: 6px; font-family: inherit; font-weight: 700; }
+.app-notice button.app-notice-action,
+.app-notices .app-notice button[data-button]:not([data-cancel]) { background: hsl(var(--notice-accent)); color: hsl(var(--notice-on-accent)); }
+.app-notice button.app-notice-cancel,
+.app-notices .app-notice button[data-cancel] { background: hsl(var(--notice-surface)); color: hsl(var(--notice-ink)); }
+.app-notice-close,
+[data-sonner-toast][data-styled="true"].app-notice [data-close-button] {
+  background: hsl(var(--notice-surface)); color: hsl(var(--notice-muted)); border: 1px solid hsl(var(--notice-accent) / .25);
+  border-radius: 50%; width: 26px; height: 26px; opacity: 1;
+}
+[data-sonner-toast][data-styled="true"].app-notice [data-close-button] { left: auto; right: 8px; top: 8px; transform: none; }
+.app-notice-close:hover,
+[data-sonner-toast][data-styled="true"].app-notice [data-close-button]:hover { background: hsl(var(--notice-accent)); color: hsl(var(--notice-on-accent)); }
+.app-notice button:focus-visible { outline: 2px solid hsl(var(--notice-accent)); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toast][data-styled="true"].app-notice { transition-duration: 0ms; }
+}
+
 /* ───────── Şans çarkı ───────── */
 .wheel-page,
 .wheel-page button:not(.match-chip) {
