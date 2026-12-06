@@ -3378,6 +3378,23 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 .match-word-feedback-error .match-word-feedback-tile {
   animation-name: match-word-error-shake-slide;
 }
+.match-word-feedback-wave {
+  animation: match-word-wave-exit 700ms ease-in forwards;
+}
+.match-word-feedback-wave.match-word-feedback-bonus {
+  animation-duration: 1500ms;
+}
+.match-word-feedback-wave .match-word-feedback-tile {
+  animation: match-word-mexican-wave 280ms ease-in-out both;
+}
+@keyframes match-word-mexican-wave {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-8px); }
+}
+@keyframes match-word-wave-exit {
+  0%, 68% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(-100%); opacity: 0; }
+}
 @keyframes match-word-error-shake-slide {
   0%, 40%, 55% { transform: translateX(0); opacity: 1; }
   8%, 24% { transform: translateX(-7px) rotate(-3deg); opacity: 1; }
@@ -3389,7 +3406,7 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   100% { transform: translateX(-320px); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .match-word-feedback-tile, .match-word-feedback-error .match-word-feedback-tile, .match-joker-feedback .match-word-feedback-tile, .match-joker-comment { animation: none; }
+  .match-word-feedback-wave, .match-word-feedback-wave .match-word-feedback-tile, .match-word-feedback-tile, .match-word-feedback-error .match-word-feedback-tile, .match-joker-feedback .match-word-feedback-tile, .match-joker-comment { animation: none; }
 }
 .match-count {
   min-width: 44px;
