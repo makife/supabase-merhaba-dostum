@@ -11,7 +11,7 @@ export interface RadioStation {
 // Türk internet radyo kanalları (public stream URL'leri)
 export const RADIO_STATIONS: RadioStation[] = [
   { id: "power-turk", name: "PowerTürk", url: "https://listen.powerapp.com.tr/powerturk/mpeg/icecast.audio" },
-  { id: "power-fm", name: "Power FM", url: "https://listen.powerapp.com.tr/powerfm/mpeg/icecast.audio" },
+  { id: "power-fm", name: "Power FM", url: "https://listen.powerapp.com.tr/powerfmadver/mpeg/icecast.audio" },
   { id: "metro-fm", name: "Metro FM", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/METRO_FM_SC" },
   { id: "virgin-radio", name: "Virgin Radio", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC" },
   { id: "super-fm", name: "Süper FM", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC" },
