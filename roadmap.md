@@ -1,5 +1,11 @@
 # Maç ekranı düzeltmeleri
 
+## Yeni maç sonu görselleri
+- [x] Kazanma ve kaybetmede altı görselden birini maç başına rastgele seç; beraberlikte berabere1 kullan.
+- [x] Reklam +1, Tekrar Oyna ve Ana Menü alanlarını kaynak piksel ölçüleriyle görünmez düğmelere bağla; mevcut işlemleri ve turnuva ilerlemesini koru.
+- [x] Üç seçim testi geçti; 360×640, 393×665, 412×915 ve 1280×1800 ölçülerinde 13 görsel, üç düğme, güncellemelerde görselin sabit kalması ve reklam yüklenirken kilit doğrulandı; taşma veya ekran hatası yok.
+- Canlı maç, reklam ödülü ve iki oyunculu tekrar oynama oturum erişimi sağlanamadığı için denenemedi; turnuvanın tur ilerleme/şampiyonluk kartları korundu.
+
 ## Maç bilgi yazıları
 - [x] Joker ipuçlarını ve kelime övgülerini büyüt; geçersiz ve tekrar kullanılan kelime uyarılarını aynı alanda mevcut giriş/çıkış animasyonuyla göster, kelime titreşimini koru.
 

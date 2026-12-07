@@ -8680,7 +8680,7 @@ const GamePage = ({
     gameEnded &&
     !isBotRematchTransitioning &&
     !rematchTransitionRef.current &&
-    gameMode !== "tournament" &&
+    !(gameMode === "tournament" && winner === "player" && [1, 2, 3].includes(tournamentMatch?.round ?? 0)) &&
     (winner === "player" || winner === "opponent" || winner === "tie")
   ) {
     const isMulti = gameMode === "private-room" || gameMode === "random-match";
@@ -8691,16 +8691,11 @@ const GamePage = ({
         !waitingForRematchResponse &&
         !rematchWaitingVisible &&
         !rematchSentOnce
-      : !disconnectWin;
+      : gameMode !== "tournament" && !disconnectWin;
 
     return (
       <div
-        className="fixed inset-0 flex items-center justify-center p-4 relative overflow-hidden touch-none overscroll-none"
-        style={{
-          background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)",
-          paddingTop: "env(safe-area-inset-top, 0px)",
-          paddingBottom: "env(safe-area-inset-bottom, 0px)",
-        }}
+        className="match-result-screen"
       >
         {winner === "player" && confettiAnim && (
           <div className="absolute inset-0 pointer-events-none z-20">
@@ -8708,7 +8703,7 @@ const GamePage = ({
           </div>
         )}
 
-        <div className="relative z-30 w-full -translate-y-[3%]">
+        <div className="match-result-stage">
 
           <MatchResultCard
             won={winner === "player"}
@@ -8720,13 +8715,13 @@ const GamePage = ({
             disabled={!buttonsEnabled}
             onWatchAd={!adWatched && user && !isPremium ? handleWatchAd : undefined}
             onPlayAgain={canRematch ? (isMulti ? () => { requestRematch(); } : playAgainVsComputer) : undefined}
-            onHome={goHomeAfterMatch}
+            onHome={gameMode === "tournament" ? () => navigate("/tournament") : goHomeAfterMatch}
           >
             {(waitingForRematchResponse || rematchWaitingVisible) && (
-              <div className="absolute left-[10%] right-[10%] top-[72%] rounded-xl bg-black/60 border border-white/15 p-3 text-center">
+              <div className="match-result-waiting" role="status">
                 <div className="flex items-center justify-center gap-2">
-                  <Loader2 className="w-4 h-4 animate-spin text-blue-300" />
-                  <span className="text-white text-xs font-medium">Rakibinizin yanıtı bekleniyor...</span>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Rakibinizin yanıtı bekleniyor...</span>
                 </div>
               </div>
             )}
@@ -8817,293 +8812,14 @@ const GamePage = ({
   }
 
   if (gameEnded) {
-
     return (
-      <div
-        className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
-        style={{ background: "linear-gradient(135deg, #1a1a2e 0%, #16213e 100%)" }}
-      >
-        {/* Victory animations */}
-        {winner === "player" && confettiAnim && (
-          <div className="absolute inset-0 pointer-events-none z-20">
-            <Lottie animationData={confettiAnim} loop autoplay style={{ width: "100%", height: "100%" }} />
-          </div>
-        )}
-
-        <Card className="w-full max-w-md text-center relative z-10 bg-[#16213e]/80 backdrop-blur-md border border-white/10 shadow-2xl">
-          <CardContent className="p-6">
-            <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center">
-              {winner === "player" && winAnim && (
-                <Lottie animationData={winAnim} loop autoplay style={{ width: 80, height: 80 }} />
-              )}
-              {winner === "opponent" && loseAnim && (
-                <Lottie animationData={loseAnim} loop autoplay style={{ width: 80, height: 80 }} />
-              )}
-              {winner === "tie" && gameMode !== "tournament" && tieAnim && (
-                <Lottie animationData={tieAnim} loop autoplay style={{ width: 80, height: 80 }} />
-              )}
-              {gameMode === "tournament" && !winner && (
-                <Loader2 className="w-8 h-8 animate-spin text-gray-500" aria-label="Sonuç belirleniyor" />
-              )}
-            </div>
-
-            {/* Başlık */}
-            <h2
-              className={`text-2xl font-bold mb-2 ${winner === "player" ? "text-amber-400 animate-pulse" : "text-slate-400"}`}
-            >
-              {gameMode === "tournament"
-                ? winner === "player"
-                  ? "Maçı Kazandınız!"
-                  : winner === "opponent"
-                    ? "Elendiniz!"
-                    : "Sonuç belirleniyor..."
-                : winner === "player"
-                  ? "Kazandın!"
-                  : winner === "opponent"
-                    ? "Kaybettin!"
-                    : "Berabere!"}
-            </h2>
-
-            {/* Skorlar */}
-            <div className="space-y-2 mb-6">
-              <div className="flex justify-between bg-white/5 rounded-xl px-4 py-2 border border-white/10">
-                <span className="text-slate-400 text-sm">Sizin Puanınız</span>
-                <span className="font-bold text-white">{finalPlayerScore || playerScore}</span>
-              </div>
-              <div className="flex justify-between bg-white/5 rounded-xl px-4 py-2 border border-white/10">
-                <span className="text-slate-400 text-sm">Rakip</span>
-                <span className="font-bold text-white">{finalOpponentScore || opponentScore}</span>
-              </div>
-            </div>
-
-            {/* Turnuva için otomatik yönlendirme mesajı */}
-            {gameMode === "tournament" && winner === "player" && (
-              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
-                <p className="text-yellow-800 text-sm font-medium">🏆 Turnuva sayfasına yönlendirildiniz!</p>
-                <div className="mt-2">
-                  <div className="text-yellow-600">Sonraki tur için bekleyiniz</div>
-                </div>
-              </div>
-            )}
-
-            {/* Butonlar - Sadece manuel durumlar için */}
-            <div className="space-y-2">
-              {gameMode === "tournament" ? (
-                <>
-                  {winner === "opponent" && (
-                    <Button
-                      variant="outline"
-                      disabled={!buttonsEnabled}
-                      onClick={() => {
-                        playSound("buttonClick");
-                        navigate("/tournament");
-                      }}
-                      className="w-full"
-                    >
-                      <ArrowLeft className="w-4 h-4 mr-2" />
-                      Turnuva Listesi
-                    </Button>
-                  )}
-                  {winner === "player" && (
-                    <Button
-                      variant="outline"
-                      disabled={!buttonsEnabled}
-                      onClick={() => {
-                        console.log("🚀 Manuel yönlendirme denemesi...");
-
-                        // ✅ URL'den tournament ID al
-                        const tournamentId = searchParams.get("tournament");
-
-                        if (!tournamentId) {
-                          console.error("❌ tournament ID URL parameter missing");
-                          navigate("/tournament");
-                          return;
-                        }
-
-                        console.log("🏆 Tournament ID from URL:", tournamentId);
-
-                        // ✅ React Router ile Yönlendirme
-                        navigate(`/tournament/bracket/${tournamentId}`);
-                      }}
-                      className="w-full"
-                    >
-                      <Trophy className="w-4 h-4 mr-2" />
-                      Turnuva Sayfasına Git
-                    </Button>
-                  )}
-                </>
-              ) : gameMode === "private-room" || gameMode === "random-match" ? (
-                // ✅ ÖZEL ODA VE RASTGELE EŞLEŞME BUTONLARI - YENİ
-                <div className="space-y-2">
-                  {/* Ödüllü Reklam Butonu - Premium kullanıcılara gösterme */}
-                  {!adWatched && user && !isPremium && (
-                    <button
-                      onClick={handleWatchAd}
-                      disabled={isAdLoading}
-                      className="w-full flex items-center justify-center gap-2 h-12 rounded-xl font-bold text-sm transition-all border border-amber-500/40 bg-gradient-to-r from-amber-900/50 to-yellow-900/50 hover:from-amber-800/60 hover:to-yellow-800/60 text-amber-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_16px_rgba(245,158,11,0.2)]"
-                      style={{ touchAction: "manipulation" }}
-                    >
-                      {isAdLoading ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-amber-300/30 border-t-amber-300 rounded-full animate-spin" />
-                          <span>Reklam Yükleniyor...</span>
-                        </>
-                      ) : (
-                        <>
-                          <img src="/klaketsvg.svg" alt="Reklam" className="w-5 h-5" />
-                          <span>Reklam İzle → +1 Sayfa Kazan</span>
-                          <span className="text-xs opacity-70 ml-1">({userCredits}/5)</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  {/* Disconnect durumunda (rakip ayrıldı VEYA biz arka plandan disconnect olduk) rematch butonu gösterme */}
-                  {!disconnectWin &&
-                    !backgroundDisconnected &&
-                    !rematchRequested &&
-                    !waitingForRematchResponse &&
-                    !rematchWaitingVisible &&
-                    !rematchSentOnce && (
-                    <Button
-                      disabled={!buttonsEnabled}
-                      onClick={() => {
-                        playSound("buttonClick");
-                        requestRematch();
-                      }}
-                      className="w-full bg-green-500 hover:bg-green-600"
-                    >
-                      <img src="/tekrarsvg.svg" alt="Tekrar" className="w-5 h-5 shrink-0 mr-2" />
-                      Tekrar Oyna
-                    </Button>
-                  )}
-
-                  {(waitingForRematchResponse || rematchWaitingVisible) && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                      <div className="flex items-center justify-center space-x-2">
-                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
-                        <span className="text-blue-800 font-medium">Rakibinizin yanıtı bekleniyor...</span>
-                      </div>
-                      <p className="text-blue-600 text-xs text-center mt-2">
-                        30 saniye içinde yanıt vermezse istek iptal olacak
-                      </p>
-                    </div>
-                  )}
-
-                  <Button
-                    disabled={!buttonsEnabled}
-                    onClick={async () => {
-                      playSound("buttonClick");
-                      if (currentRoom?.id) {
-                        matchBanlist.add(currentRoom.id);
-                        console.log("🚫 Oda banlist'e eklendi:", shortId(currentRoom?.id));
-                      }
-                      if (user?.id) {
-                        await supabase.from("rematch_opt_outs").upsert({
-                          user_id: user.id,
-                          opt_out_until: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
-                          updated_at: new Date().toISOString(),
-                        });
-                      }
-                      window.dispatchEvent(new CustomEvent("cleanupMatchmaking"));
-                      navigate(homeBackPath());
-                    }}
-                    variant="outline"
-                    className="w-full"
-                  >
-                    <img src="/gerisvg.svg" alt="Geri" className="w-4 h-4 mr-2" />
-                    Ana Menüye Dön
-                  </Button>
-                </div>
-              ) : (
-                // Normal mod butonları (vs-computer)
-                <>
-                  {/* Ödüllü Reklam Butonu - Premium kullanıcılara gösterme */}
-                  {!adWatched && user && !isPremium && (
-                    <button
-                      onClick={handleWatchAd}
-                      disabled={isAdLoading}
-                      className="w-full flex items-center justify-center gap-2 h-12 rounded-xl font-bold text-sm transition-all border border-amber-500/40 bg-gradient-to-r from-amber-900/50 to-yellow-900/50 hover:from-amber-800/60 hover:to-yellow-800/60 text-amber-300 disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_16px_rgba(245,158,11,0.2)]"
-                      style={{ touchAction: "manipulation" }}
-                    >
-                      {isAdLoading ? (
-                        <>
-                          <div className="w-4 h-4 border-2 border-amber-300/30 border-t-amber-300 rounded-full animate-spin" />
-                          <span>Reklam Yükleniyor...</span>
-                        </>
-                      ) : (
-                        <>
-                          <img src="/klaketsvg.svg" alt="Reklam" className="w-5 h-5" />
-                          <span>Reklam İzle → +1 Hak Kazan</span>
-                          <span className="text-xs opacity-70 ml-1">({userCredits}/5)</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-                  <Button
-                    disabled={!buttonsEnabled}
-                    onClick={async () => {
-                      playSound("buttonClick");
-                      // Oyun bitiminde matchmaking state'ini temizle ve odayı banla
-                      if (currentRoom?.id) {
-                        matchBanlist.add(currentRoom.id);
-                        console.log("🚫 Oda banlist'e eklendi:", shortId(currentRoom?.id));
-                      }
-
-                      // Kullanıcının rematch opt-out kaydını oluştur/güncelle (5 dakika geçerli)
-                      if (user?.id) {
-                        await supabase.from("rematch_opt_outs").upsert({
-                          user_id: user.id,
-                          opt_out_until: new Date(Date.now() + 5 * 60 * 1000).toISOString(), // 5 dakika sonrası
-                          updated_at: new Date().toISOString(),
-                        });
-                      }
-
-                      window.dispatchEvent(new CustomEvent("cleanupMatchmaking"));
-                      navigate(homeBackPath());
-                    }}
-                    className="w-full"
-                  >
-                    <img src="/gerisvg.svg" alt="Geri" className="w-4 h-4 mr-2" />
-                    Ana Menüye Dön
-                  </Button>
-                  {!disconnectWin && (
-                    <Button
-                      variant="outline"
-                      disabled={!buttonsEnabled}
-                      onClick={async () => {
-                        playSound("buttonClick");
-                        setButtonsEnabled(false);
-
-                        if (!isPremium && (gameMode as string) !== "tournament") {
-                          const creditConsumed = await consumeCredit();
-                          if (!creditConsumed) {
-                            toast({
-                              title: "Sayfaların tükendi",
-                              description:
-                                "Oyun oynamak için yeterli sayfan yok. Kırtasiyeden sayfa satın alabilirsiniz.",
-                              variant: "destructive",
-                            });
-                            navigate("/market");
-                            return;
-                          }
-                        }
-
-                        resetGameForRematch();
-                      }}
-                      className="w-full"
-                    >
-                      <img src="/tekrarsvg.svg" alt="Tekrar" className="w-5 h-5 shrink-0 mr-2" />
-                      Tekrar Oyna
-                    </Button>
-                  )}
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-        {/* Level Up Dialog - gameEnded bloğu içinde */}
-        <LevelUpDialog open={showLevelUp} onClose={() => setShowLevelUp(false)} newLevel={newLevel} />
+      <div className="match-finishing-screen" role="status" aria-live="polite" aria-busy="true">
+        <MatchBackground seed={matchBgAnim} animated />
+        <div className="match-finishing-content">
+          <Loader2 className="match-finishing-spinner" aria-hidden="true" />
+          <h1 className="match-finishing-title">Maç Tamamlanıyor</h1>
+          <p className="match-finishing-description">Sonuçlar hesaplanıyor…</p>
+        </div>
       </div>
     );
   }
