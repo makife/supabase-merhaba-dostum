@@ -1,5 +1,10 @@
 # Maç ekranı düzeltmeleri
 
+## iPhone açılış kapanması
+- [x] Gönderilen 6.5.8 (14) kapanma kaydında iOS 27.2.1 UIScene uyumsuzluğunu belirle; Main storyboard ile tek sahneli açılışa geç, Capacitor bağlantıları ve mevcut bildirim/ses işlemlerini koru.
+- [x] Üç iOS yapılandırma testi geçti: tek sahne/Main storyboard, derlemeye dahil SceneDelegate ve soğuk/sıcak giriş bağlantılarının Capacitor'a aktarımı; web önizlemesi hatasız.
+- [ ] Yeni iOS derlemesinde gerçek iPhone soğuk açılış, arka plandan dönüş ve Google/Apple giriş dönüşünü doğrula (bu ortamda Xcode/iPhone yok).
+
 ## Yeni maç sonu görselleri
 - [x] Kazanma ve kaybetmede altı görselden birini maç başına rastgele seç; beraberlikte berabere1 kullan.
 - [x] Reklam +1, Tekrar Oyna ve Ana Menü alanlarını kaynak piksel ölçüleriyle görünmez düğmelere bağla; mevcut işlemleri ve turnuva ilerlemesini koru.

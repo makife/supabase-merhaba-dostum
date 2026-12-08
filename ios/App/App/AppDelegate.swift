@@ -129,7 +129,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         )
     }
 
-    private func configurePlaybackAudioSession() {
+    fileprivate func configurePlaybackAudioSession() {
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
@@ -138,6 +138,58 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         } catch {
             print("⚠️ [Audio] AVAudioSession ayarlanamadı: \(error.localizedDescription)")
         }
+    }
+}
+
+// Keep this class in the existing compiled source so cloud builds include it.
+// UIKit creates the window and Capacitor controller from the scene's Main storyboard.
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession,
+               options connectionOptions: UIScene.ConnectionOptions) {
+        guard scene is UIWindowScene else { return }
+
+        // Preserve compatibility for plugins that still look up AppDelegate.window.
+        (UIApplication.shared.delegate as? AppDelegate)?.window = window
+
+        // Cold-start auth links must reach Capacitor's lastURL before the web app loads.
+        forwardURLContexts(connectionOptions.urlContexts)
+        for userActivity in connectionOptions.userActivities {
+            forwardUserActivity(userActivity)
+        }
+    }
+
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        (UIApplication.shared.delegate as? AppDelegate)?.configurePlaybackAudioSession()
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        forwardURLContexts(URLContexts)
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        forwardUserActivity(userActivity)
+    }
+
+    private func forwardURLContexts(_ contexts: Set<UIOpenURLContext>) {
+        for context in contexts {
+            var options: [UIApplication.OpenURLOptionsKey: Any] = [
+                .openInPlace: context.options.openInPlace
+            ]
+            if let sourceApplication = context.options.sourceApplication {
+                options[.sourceApplication] = sourceApplication
+            }
+            _ = ApplicationDelegateProxy.shared.application(
+                UIApplication.shared, open: context.url, options: options
+            )
+        }
+    }
+
+    private func forwardUserActivity(_ userActivity: NSUserActivity) {
+        _ = ApplicationDelegateProxy.shared.application(
+            UIApplication.shared, continue: userActivity, restorationHandler: { _ in }
+        )
     }
 }
 
