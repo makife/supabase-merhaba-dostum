@@ -5408,6 +5408,11 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
   position: relative;
   z-index: 30;
   width: min(100%, 400px, calc((100dvh - max(16px, env(safe-area-inset-top)) - max(16px, env(safe-area-inset-bottom))) * 896 / 1200));
+  animation: match-result-slide-in 650ms cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes match-result-slide-in {
+  from { transform: translate3d(calc(50vw + 50%), 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 .match-result-artwork {
   --result-ink: 28 75% 16%;
@@ -5458,4 +5463,7 @@ button.match-result-hit-zone:disabled { background: hsl(var(--result-disabled) /
 button.match-result-hit-zone:active { background: hsl(var(--result-light) / .15); }
 .match-result-ad-spinner { width: 5cqw; height: 5cqw; border: 2px solid hsl(var(--result-light) / .4); border-top-color: hsl(var(--result-light)); border-radius: 50%; animation: match-finishing-spin 1s linear infinite; }
 .match-result-waiting { position: absolute; left: 12%; right: 12%; top: 94%; padding: 8px; border-radius: 8px; background: hsl(var(--result-disabled) / .92); color: hsl(var(--result-light)); font-size: .7rem; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .match-result-ad-spinner { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .match-result-ad-spinner,
+  .match-result-stage { animation: none; }
+}
