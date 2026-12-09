@@ -3084,6 +3084,46 @@ button.match-chip.match-chip-wide:hover {
 .match-header-tournament > :nth-child(2) { gap: 4px; }
 .match-header.match-header-tournament > :nth-child(2) > :not([hidden]) { margin-top: 0; }
 .match-header-tournament .match-timer { height: 36px; }
+.match-tournament-notice {
+  position: fixed;
+  z-index: 100;
+  top: calc(var(--android-stable-safe-top, env(safe-area-inset-top, 0px)) + 12px);
+  left: max(16px, env(safe-area-inset-left, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  width: auto;
+  max-width: 440px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 2px solid hsl(var(--match-gold));
+  border-radius: 8px;
+  background: hsl(var(--match-wood));
+  color: hsl(var(--match-wood-ink));
+  box-shadow: 0 5px 16px hsl(var(--match-navy) / 0.35);
+  font-family: "Match Letters", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0;
+  pointer-events: none;
+  animation: match-tournament-notice-slide 2000ms ease both;
+}
+.match-tournament-notice svg {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  color: hsl(var(--match-gold-deep));
+}
+@keyframes match-tournament-notice-slide {
+  0% { opacity: 0; transform: translateY(calc(-100% - 80px)); }
+  14%, 86% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(calc(-100% - 80px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-tournament-notice { animation: none; }
+}
 .match-timer {
   position: relative;
   min-width: 132px;

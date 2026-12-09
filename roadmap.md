@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Turnuva maç başlangıç bildirimi
+- [x] Sabit tur yazılarını kaldır; geri sayım bitip maç başlayınca yukarıdan gelen, iki saniye sonra kaybolan maç başına tek bildirime dönüştür.
+- [ ] Süre testlerini ve telefon görünümünü doğrula.
+
 ## Native Google ve e-posta girişi
 - [x] Android dönüş bağlantısını küçük harfli OAuth adresiyle eşitle; tek görevde mevcut uygulamaya dön, Google/Apple girişini sistem tarayıcısında aç, sıcak/soğuk dönüşleri işle ve iOS tarayıcısını kapat.
 - [x] Beş dönüş testi ve üç iOS açılış testi geçti; e-posta/Google/Apple açık (canlı ayar HTTP 200), gerçek e-posta giriş hizmeti yanlış bilgilerde HTTP 400 ve okunaklı hata verdi, düğme tekrar kullanılabilir; ekran hatası yok. Android'de uzun hesap seçiminden dönünce callback'i silen yeniden başlatmayı atla.

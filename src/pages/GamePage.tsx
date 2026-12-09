@@ -111,6 +111,7 @@ import { matchBanlist } from "@/utils/matchBanlist";
 import { GameEmojiReactions } from "@/components/GameEmojiReactions";
 import { LevelUpDialog } from "@/components/LevelUpDialog";
 import MatchResultCard from "@/components/MatchResultCard";
+import TournamentStartNotice from "@/components/TournamentStartNotice";
 
 // RankUpDialog kaldırıldı: seviye/rank yükselişinde sadece LevelUpDialog animasyonu gösteriliyor
 import { getRankTier, RankTier } from "@/utils/rankSystem";
@@ -8975,6 +8976,13 @@ const GamePage = ({
             >
 
               <MatchBackground variant={Math.max(0, MAC_ARKA_PLANLAR.indexOf(matchBgAnim))} seed={matchBgAnim} />
+              {gameMode === "tournament" && tournamentMatch && tournamentMatch.round >= 1 && tournamentMatch.round <= 3 && (
+                <TournamentStartNotice
+                  key={tournamentMatch.id}
+                  started={gameStarted && !gameEnded && !showCountdown}
+                  round={tournamentMatch.round}
+                />
+              )}
               <div className="h-full flex flex-col px-2 relative z-15 min-h-0">
                 {/* Header */}
                 <div className={`match-header py-2 shrink-0${gameMode === "tournament" ? " match-header-tournament" : ""}`}>
@@ -9038,20 +9046,6 @@ const GamePage = ({
                     <SoundEffectsToggle className="match-chip match-chip-icon" />
                   </div>
                 </div>
-
-                {/* 🏆 Turnuva bilgi bandı */}
-                {gameMode === "tournament" && tournamentMatch?.round && tournamentMatch.round <= 3 && (
-                  <div className="mb-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 flex items-center space-x-2">
-                    <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span className="text-xs font-medium text-amber-200">
-                      {tournamentMatch.round === 1
-                        ? "Çeyrek final maçı! Kazanırsan sonraki tura geçeceksin."
-                        : tournamentMatch.round === 2
-                          ? "Yarı final maçı! Kazanırsan sonraki tura geçeceksin."
-                          : "Final maçı! Kazanırsan sürpriz ödülün sahibi olacaksın."}
-                    </span>
-                  </div>
-                )}
 
                 {/* Scores - Oyuncu kartları */}
                 <div ref={cardsRowRef} className="grid grid-cols-2 gap-3 relative mb-2 justify-items-center items-end">
