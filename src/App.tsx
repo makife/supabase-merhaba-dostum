@@ -65,6 +65,7 @@ import { SafeStatusBar, SafeNavigationBar, SafePushNotifications } from "@/utils
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { supabase } from "@/integrations/supabase/client";
 import { hasPlayAccess } from "@/utils/playAccess";
+import { parseNativeOAuthCallback } from "@/utils/nativeOAuth";
 import RoomAutoNavigator from "@/components/RoomAutoNavigator";
 import { RematchDialog } from "@/components/RematchDialog";
 import { UpdateDialog } from "@/components/UpdateDialog";
@@ -237,96 +238,68 @@ const AppRoutes = () => {
     };
   }, []);
 
-  // 🔥 Deep link handler - Google OAuth callback (Native)
+  // Google/Apple callbacks: handle both an already running app and cold launches.
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    let urlListener: any;
+    let disposed = false;
+    let urlListener: { remove: () => Promise<void> } | undefined;
+    const handled = new Set<string>();
+
+    const handleOAuthUrl = async (url: string) => {
+      const callback = parseNativeOAuthCallback(url);
+      if (disposed || !callback || handled.has(url)) return;
+      handled.add(url);
+      // iOS must dismiss its authentication browser; Android closes the custom tab on return.
+      const { Browser } = await import("@capacitor/browser");
+      await Browser.close().catch(() => undefined);
+      try {
+        if (callback.kind === "error") {
+          toast.error("Giriş tamamlanamadı", { description: callback.message });
+          return;
+        }
+        const { data, error } = callback.kind === "code"
+          ? await supabase.auth.exchangeCodeForSession(callback.code)
+          : await supabase.auth.setSession({
+              access_token: callback.accessToken,
+              refresh_token: callback.refreshToken,
+            });
+        if (error) throw error;
+        if (!data.session) throw new Error("Oturum oluşturulamadı. Lütfen yeniden giriş yapın.");
+
+        const session = data.session;
+        const { saveSessionToStorage, setGlobalAccessToken } = await import("@/integrations/supabase/client");
+        const { ensureProfileExists } = await import("@/utils/ensureProfileExists");
+        setGlobalAccessToken(session.access_token);
+        await saveSessionToStorage(session);
+        await ensureProfileExists(session.user);
+        window.dispatchEvent(new CustomEvent("auth-ready", {
+          detail: { userId: session.user.id, email: session.user.email, source: "oauth-callback" },
+        }));
+        window.dispatchEvent(new CustomEvent("force-presence-update", { detail: { userId: session.user.id } }));
+      } catch (error) {
+        handled.delete(url);
+        toast.error("Giriş tamamlanamadı", {
+          description: error instanceof Error ? error.message : "Lütfen yeniden giriş yapın.",
+        });
+      }
+    };
+
     const setup = async () => {
       const { App: CapApp } = await import("@capacitor/app");
-      urlListener = await CapApp.addListener("appUrlOpen", async ({ url }) => {
-        console.log("[App] 🔗 appUrlOpen:", url);
-        
-        if (!url.includes("kelimele://auth/callback")) return;
-
-        try {
-          // URL'i parse et - custom scheme sorunlarını aş
-          const urlStr = url.replace("kelimele://auth/callback", "https://placeholder.com/callback");
-          const urlObj = new URL(urlStr);
-
-          const syncOAuthSession = async (session: any) => {
-            const { saveSessionToStorage, setGlobalAccessToken } = await import("@/integrations/supabase/client");
-            const { ensureProfileExists } = await import("@/utils/ensureProfileExists");
-
-            setGlobalAccessToken(session.access_token);
-            await saveSessionToStorage(session);
-            await ensureProfileExists(session.user);
-
-            window.dispatchEvent(
-              new CustomEvent("auth-ready", {
-                detail: {
-                  userId: session.user.id,
-                  email: session.user.email,
-                  source: "oauth-callback",
-                },
-              }),
-            );
-
-            window.dispatchEvent(new CustomEvent("force-presence-update", { detail: { userId: session.user.id } }));
-            console.log("[App] ✅ OAuth session, profil ve auth-ready senkronlandı");
-          };
-          
-          // 1) PKCE flow: code parametresi
-          const code = urlObj.searchParams.get("code");
-          if (code) {
-            console.log("[App] 🔑 OAuth code bulundu, exchange yapılıyor...");
-            const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-            if (error) {
-              console.error("[App] ❌ Code exchange hatası:", error.message);
-              toast("Google giriş hatası: " + error.message);
-              return;
-            }
-            if (data?.session) {
-              console.log("[App] ✅ Session oluşturuldu:", data.session.user.email);
-              await syncOAuthSession(data.session);
-            }
-            return;
-          }
-
-          // 2) Implicit flow: hash fragment'tan token
-          const hashPart = url.split("#")[1];
-          if (hashPart) {
-            const params = new URLSearchParams(hashPart);
-            const accessToken = params.get("access_token");
-            const refreshToken = params.get("refresh_token");
-            
-            if (accessToken) {
-              console.log("[App] 🔑 Hash token bulundu, session set ediliyor...");
-              const { data, error } = await supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: refreshToken || "",
-              });
-              if (error) {
-                console.error("[App] ❌ setSession hatası:", error.message);
-                toast("Google giriş hatası: " + error.message);
-                return;
-              }
-              if (data?.session) {
-                console.log("[App] ✅ Session set edildi:", data.session.user.email);
-                await syncOAuthSession(data.session);
-              }
-              return;
-            }
-          }
-
-          console.warn("[App] ⚠️ Deep link'te ne code ne token bulundu:", url);
-        } catch (err) {
-          console.error("[App] ❌ Deep link işleme hatası:", err);
-        }
-      });
+      if (disposed) return;
+      urlListener = await CapApp.addListener("appUrlOpen", ({ url }) => { void handleOAuthUrl(url); });
+      if (disposed) {
+        await urlListener.remove();
+        return;
+      }
+      const launch = await CapApp.getLaunchUrl();
+      if (launch?.url) await handleOAuthUrl(launch.url);
     };
-    setup();
+    void setup().catch(() => { console.error("[App] Giriş dönüş dinleyicisi başlatılamadı"); });
     return () => {
-      urlListener?.remove();
+      disposed = true;
+      handled.clear();
+      void urlListener?.remove();
     };
   }, []);
   const handleLoadingComplete = () => {

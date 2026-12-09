@@ -33,7 +33,7 @@
             android:name=".MainActivity"
             android:label="@string/title_activity_main"
             android:theme="@style/AppTheme.NoActionBarLaunch"
-            android:launchMode="singleInstance"
+            android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
@@ -46,7 +46,7 @@
     <category android:name="android.intent.category.DEFAULT"/>
     <category android:name="android.intent.category.BROWSABLE"/>
     <data
-        android:scheme="Kelimele"
+        android:scheme="kelimele"
         android:host="auth"
         android:pathPrefix="/callback"/>
 </intent-filter>

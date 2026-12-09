@@ -1,5 +1,10 @@
 # Maç ekranı düzeltmeleri
 
+## Native Google ve e-posta girişi
+- [x] Android dönüş bağlantısını küçük harfli OAuth adresiyle eşitle; tek görevde mevcut uygulamaya dön, Google/Apple girişini sistem tarayıcısında aç, sıcak/soğuk dönüşleri işle ve iOS tarayıcısını kapat.
+- [x] Beş dönüş testi ve üç iOS açılış testi geçti; e-posta/Google/Apple açık (canlı ayar HTTP 200), gerçek e-posta giriş hizmeti yanlış bilgilerde HTTP 400 ve okunaklı hata verdi, düğme tekrar kullanılabilir; ekran hatası yok. Android'de uzun hesap seçiminden dönünce callback'i silen yeniden başlatmayı atla.
+- [ ] Gerçek Android/iPhone Google hesabı seçimi ve doğru e-posta/parolayla ana sayfaya giriş: bu ortamda cihaz ve hesap oturumu yok; yeni native derleme gerekir.
+
 ## iPhone açılış kapanması
 - [x] Gönderilen 6.5.8 (14) kapanma kaydında iOS 27.2.1 UIScene uyumsuzluğunu belirle; Main storyboard ile tek sahneli açılışa geç, Capacitor bağlantıları ve mevcut bildirim/ses işlemlerini koru.
 - [x] Üç iOS yapılandırma testi geçti: tek sahne/Main storyboard, derlemeye dahil SceneDelegate ve soğuk/sıcak giriş bağlantılarının Capacitor'a aktarımı; web önizlemesi hatasız.

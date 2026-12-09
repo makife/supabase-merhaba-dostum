@@ -27,6 +27,7 @@ public class MainActivity extends BridgeActivity {
     
     private static final String TAG = "MainActivity";
     private static final int NOTIFICATION_PERMISSION_REQUEST_CODE = 1235;
+    private boolean returningFromOAuth = false;
     
     // Restart türlerini belirten bayraklar
     private static final String EXTRA_RESUME_RESTART = "RESUME_RESTART";  // Soft restart (loading atlanır)
@@ -153,9 +154,27 @@ public class MainActivity extends BridgeActivity {
     }
     
     @Override
+    protected void onNewIntent(Intent intent) {
+        android.net.Uri uri = intent.getData();
+        returningFromOAuth = uri != null
+            && "kelimele".equals(uri.getScheme())
+            && "auth".equals(uri.getHost())
+            && "/callback".equals(uri.getPath());
+        super.onNewIntent(intent); // Deliver the callback to Capacitor before resume recovery.
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
         hideSystemUI();
+
+        // Even a long account-selection flow must not restart and discard its callback.
+        if (returningFromOAuth) {
+            returningFromOAuth = false;
+            clearPauseTime();
+            dispatchForegroundEvent();
+            return;
+        }
         
         // BU BİR RESTART MI? KONTROL ET
         boolean isResumeRestart = getIntent().getBooleanExtra(EXTRA_RESUME_RESTART, false);

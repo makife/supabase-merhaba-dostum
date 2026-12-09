@@ -14,6 +14,8 @@ import { useSounds } from "@/hooks/useSounds";
 import { checkUsernameAvailable, usernameErrorMessage } from "@/utils/usernameValidation";
 import kelimeleImage from "@/assets/girisKelimele.png";
 import MatchBackground from "@/components/MatchBackground";
+import { Browser } from "@capacitor/browser";
+import { NATIVE_AUTH_REDIRECT } from "@/utils/nativeOAuth";
 
 const AuthPage = () => {
   const navigate = useNavigate();
@@ -148,7 +150,7 @@ const AuthPage = () => {
     setLoading(true);
     try {
       const isNative = Capacitor.isNativePlatform();
-      const redirectUrl = isNative ? "kelimele://auth/callback" : window.location.origin;
+      const redirectUrl = isNative ? NATIVE_AUTH_REDIRECT : window.location.origin;
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -162,7 +164,7 @@ const AuthPage = () => {
         return;
       }
       if (isNative && data?.url) {
-        window.open(data.url, "_blank");
+        await Browser.open({ url: data.url });
       }
     } catch (err: any) {
       toast({ title: "Google Giriş Hatası", description: err?.message || "Bir hata oluştu", variant: "destructive" });
@@ -175,7 +177,7 @@ const AuthPage = () => {
     setLoading(true);
     try {
       const isNative = Capacitor.isNativePlatform();
-      const redirectUrl = isNative ? "kelimele://auth/callback" : window.location.origin;
+      const redirectUrl = isNative ? NATIVE_AUTH_REDIRECT : window.location.origin;
 
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "apple",
@@ -189,7 +191,7 @@ const AuthPage = () => {
         return;
       }
       if (isNative && data?.url) {
-        window.open(data.url, "_blank");
+        await Browser.open({ url: data.url });
       }
     } catch (err: any) {
       toast({ title: "Apple Giriş Hatası", description: err?.message || "Bir hata oluştu", variant: "destructive" });
