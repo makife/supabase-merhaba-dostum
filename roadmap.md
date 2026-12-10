@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Android bulut derleme uyumsuzluğu
+- [x] Gönderilen kayıtta AndroidX Browser 1.9.0 paketinin istediği minimum Android Gradle plugin 8.9.1 sürümüne yükselt; Google giriş paketini ve mevcut Gradle wrapper sürümünü koru.
+- [ ] Sürüm gereksinimi testini doğrula; tam Android derlemesi bu ortamda JDK/Android SDK olmadığı için Capawesome'da yeniden çalıştırılmalı.
+
 ## Slow Türk yayını
 - [x] 404 veren eski adresi resmî sitedeki güncel HLS yayınıyla değiştir; Android için HLS desteği ekle, iPhone yerel oynatımını ve diğer istasyonları koru.
 - [x] İki oynatıcı seçimi testi ve paket kilidi kontrolü geçti; gerçek yayında yerel HLS ve Android HLS yollarında ses zamanı ilerledi, durdurma/yeniden açma başarılı. Gerçek telefonda denenmedi.
