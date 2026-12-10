@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from "react";
 import { Capacitor } from "@capacitor/core";
+import Hls from "hls.js";
+import { needsHlsPlayback } from "@/utils/radioPlayback";
 
 export interface RadioStation {
   id: string;
@@ -16,7 +18,7 @@ export const RADIO_STATIONS: RadioStation[] = [
   { id: "virgin-radio", name: "Virgin Radio", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/VIRGIN_RADIO_SC" },
   { id: "super-fm", name: "Süper FM", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/SUPER_FM_SC" },
   { id: "joy-turk", name: "JoyTürk", url: "https://playerservices.streamtheworld.com/api/livestream-redirect/JOY_TURK_SC" },
-  { id: "slow-turk", name: "Slow Türk", url: "https://radyo.duhnet.tv/ak_dtvh_slowturk" },
+  { id: "slow-turk", name: "Slow Türk", url: "https://stream.radyotvonline.net/hls/play/slowturk.m3u8" },
   { id: "radyo-d", name: "Radyo D", url: "https://radyo.duhnet.tv/radyod" },
 ];
 
@@ -34,6 +36,8 @@ const RadioContext = createContext<RadioContextValue | undefined>(undefined);
 
 export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const hlsRef = useRef<Hls | null>(null);
+  const playbackAttemptRef = useRef(0);
   const fadeTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -106,6 +110,9 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const stop = useCallback(() => {
     clearFade();
+    playbackAttemptRef.current++;
+    hlsRef.current?.destroy();
+    hlsRef.current = null;
     const a = audioRef.current;
     if (a) {
       try { a.pause(); } catch {}
@@ -118,6 +125,9 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const play = useCallback(async (station: RadioStation) => {
     clearFade();
+    const attempt = ++playbackAttemptRef.current;
+    hlsRef.current?.destroy();
+    hlsRef.current = null;
     try {
       // Arka plan müziği çalıyorsa durdur (karşılıklı dışlama)
       try { window.dispatchEvent(new CustomEvent("radio-started")); } catch {}
@@ -128,11 +138,28 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       const a = audioRef.current;
       a.muted = false;
-      a.src = station.url;
       currentStationRef.current = station;
       setCurrentStation(station);
       setIsLoading(true);
+      if (needsHlsPlayback(station.url, Boolean(a.canPlayType("application/vnd.apple.mpegurl")))) {
+        if (!Hls.isSupported()) throw new Error("Bu cihaz HLS radyo yayınını desteklemiyor.");
+        const hls = new Hls();
+        hlsRef.current = hls;
+        hls.on(Hls.Events.ERROR, (_event, data) => {
+          if (!data.fatal || attempt !== playbackAttemptRef.current) return;
+          a.pause();
+          hls.destroy();
+          hlsRef.current = null;
+          setIsLoading(false);
+          setIsPlaying(false);
+        });
+        hls.loadSource(station.url);
+        hls.attachMedia(a);
+      } else {
+        a.src = station.url;
+      }
       await a.play();
+      if (attempt !== playbackAttemptRef.current) return;
       // Graph'i ilk play sonrası (user gesture içinde) kur
       ensureGraph(a);
       resumeCtx();
@@ -140,11 +167,20 @@ export const RadioProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       setIsPlaying(true);
       setIsLoading(false);
     } catch (e) {
+      if (attempt !== playbackAttemptRef.current) return;
+      hlsRef.current?.destroy();
+      hlsRef.current = null;
       console.warn("[Radio] play failed:", e);
       setIsLoading(false);
       setIsPlaying(false);
     }
   }, [ensureGraph, resumeCtx]);
+
+  useEffect(() => () => {
+    playbackAttemptRef.current++;
+    hlsRef.current?.destroy();
+    audioRef.current?.pause();
+  }, []);
 
 
   const savedVolumeRef = useRef<number>(BASE_VOLUME);

@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Slow Türk yayını
+- [x] 404 veren eski adresi resmî sitedeki güncel HLS yayınıyla değiştir; Android için HLS desteği ekle, iPhone yerel oynatımını ve diğer istasyonları koru.
+- [x] İki oynatıcı seçimi testi ve paket kilidi kontrolü geçti; gerçek yayında yerel HLS ve Android HLS yollarında ses zamanı ilerledi, durdurma/yeniden açma başarılı. Gerçek telefonda denenmedi.
+
 ## Turnuva maç başlangıç bildirimi
 - [x] Sabit tur yazılarını kaldır; geri sayım bitip maç başlayınca yukarıdan gelen, iki saniye sonra kaybolan maç başına tek bildirime dönüştür.
 - [x] İki süre testi geçti; 360×640, 393×665 ve 1280×1800 ölçülerinde üç tur, ortalı görünüm, iki saniye sonra kapanış ve güncellemelerde tekrar açılmama doğrulandı; ekran hatası yok.
