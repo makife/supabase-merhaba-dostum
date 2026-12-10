@@ -2,7 +2,8 @@
 
 ## Turnuva maç başlangıç bildirimi
 - [x] Sabit tur yazılarını kaldır; geri sayım bitip maç başlayınca yukarıdan gelen, iki saniye sonra kaybolan maç başına tek bildirime dönüştür.
-- [ ] Süre testlerini ve telefon görünümünü doğrula.
+- [x] İki süre testi geçti; 360×640, 393×665 ve 1280×1800 ölçülerinde üç tur, ortalı görünüm, iki saniye sonra kapanış ve güncellemelerde tekrar açılmama doğrulandı; ekran hatası yok.
+- Canlı turnuva maçı hesap oturumu sağlanamadığı için denenemedi; maç kuralları değiştirilmedi.
 
 ## Native Google ve e-posta girişi
 - [x] Android dönüş bağlantısını küçük harfli OAuth adresiyle eşitle; tek görevde mevcut uygulamaya dön, Google/Apple girişini sistem tarayıcısında aç, sıcak/soğuk dönüşleri işle ve iOS tarayıcısını kapat.
