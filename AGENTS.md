@@ -1,5 +1,9 @@
 # Architecture rules
 
+<!-- LOVABLE:BEGIN -->
+- Network matches display only the target room's persisted grid, including preparation and rematch; tournament seeds and local computer grids retain ownership so countdown cannot replace visible letters.
+<!-- LOVABLE:END -->
+
 - AuthPage reuses MatchBackground and the entry logo asset; scoped `auth-*` tokens/classes also theme its password-reset portal, preserving existing sign-in, registration and OAuth handlers.
 - LevelUpDialog owns opening/playing/ready/closing phases; its scoped full-screen MatchBackground and content scale together, and dismissal is allowed only through the close button after every animation completes.
 

@@ -27,6 +27,7 @@ import { homeBackPath } from "@/utils/challengeBackPath";
 import { useNavigate, useSearchParams, useLocation, useParams } from "react-router-dom";
 import { useToast } from "@/hooks/use-toast";
 import { useGame } from "@/contexts/GameContext";
+import { emptyMatchGrid, readMatchGrid, roomMatchesGridTarget } from "@/utils/matchGrid";
 import { useMusic } from "@/contexts/MusicContext";
 import { useWordValidation } from "@/hooks/useWordValidation";
 import { useSounds } from "@/hooks/useSounds";
@@ -952,14 +953,14 @@ const GamePage = ({
         return generateTournamentGrid(tournamentMatch.id);
       }
       // Match bilgisi gelene kadar placeholder grid (farklı grid oluşmasını engeller)
-      return Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => ""));
+      return emptyMatchGrid();
     }
 
     // ÖZEL ODA VE RANDOM MATCH: HEMEN PLACEHOLDER GRID KULLAN
     // Supabase'den senkronize edilecek
     if (gameMode === "random-match" || gameMode === "private-room") {
       console.log("🎲 Private/Random room: Waiting for server grid...");
-      return Array.from({ length: 4 }, () => Array.from({ length: 4 }, () => ""));
+      return emptyMatchGrid();
     }
 
     // Sadece vs-computer modunda random grid
@@ -983,7 +984,9 @@ const GamePage = ({
   useEffect(() => {
     if (gameMode === "tournament") return;
     if (gameMode !== "random-match" && gameMode !== "private-room") return;
-    if (!currentRoom?.current_grid) {
+    if (!currentRoom || !roomMatchesGridTarget(currentRoom, searchParams.get("room"))) return;
+    const grid = readMatchGrid(currentRoom.current_grid);
+    if (!grid) {
       console.log("⏳ Waiting for room grid data...");
       return;
     }
@@ -994,12 +997,6 @@ const GamePage = ({
       return;
     }
 
-    const flat = currentRoom.current_grid as string[];
-    const grid: string[][] = [];
-    for (let i = 0; i < 4; i++) {
-      grid.push(flat.slice(i * 4, (i + 1) * 4));
-    }
-
     console.log("✅ Grid SYNC - Both players see same grid:", {
       mode: gameMode,
       roomId: shortId(currentRoom?.id),
@@ -1007,7 +1004,7 @@ const GamePage = ({
     });
 
     setGameGrid(grid);
-  }, [gameMode, currentRoom?.current_grid, currentRoom?.id, gridSyncPaused]);
+  }, [gameMode, currentRoom?.current_grid, currentRoom?.id, gridSyncPaused, searchParams]);
 
   // Cleanup on unmount - oda ID'sini banla ve matchmaking'i temizle
   useEffect(() => {
@@ -1923,12 +1920,8 @@ const GamePage = ({
           }
 
           // Grid sync (joker koruması yoksa)
-          if (!gridSyncPaused && roomData.current_grid && Array.isArray(roomData.current_grid)) {
-            const flat = roomData.current_grid as string[];
-            const grid: string[][] = [];
-            for (let i = 0; i < 4; i++) {
-              grid.push(flat.slice(i * 4, (i + 1) * 4));
-            }
+          const grid = readMatchGrid(roomData.current_grid);
+          if (!gridSyncPaused && grid && currentRoomIdRef.current === roomData.id) {
             setGameGrid(grid);
             console.log("✅ [GamePage Resync] Grid senkronize edildi");
           }
@@ -3376,7 +3369,11 @@ const GamePage = ({
     countdownCheckDoneRef.current = false; // Countdown kontrolünü sıfırla
 
     // Oyunu sıfırla
-    setGameGrid(generateRandomGrid());
+    // Network rooms wait for their own persisted grid; tournament seed owns its grid.
+    if (gameMode !== "tournament") {
+      setGameGrid(gameMode === "vs-computer" ? generateRandomGrid() : emptyMatchGrid());
+    }
+    setGridSyncPaused(false);
     setSelectedLetters([]);
     // currentWord artık derived value, manuel set'e gerek yok
     setUsedWords(new Set());
@@ -4091,9 +4088,7 @@ const GamePage = ({
           console.log("🎮 Nakama match detected:", roomId);
           console.log("✅ Skipping Supabase matchmaking_rooms lookup");
 
-          // Nakama match için direkt grid oluştur
-          const gridToUse = generateRandomGrid();
-          setGameGrid(gridToUse);
+          // UUID rooms already own a server grid; never show a temporary random grid.
 
           // 🔥 ÖNEMLİ: joinRoom çağır ki participants yüklensin (küçük gecikmeli yeniden dene)
           console.log("🔗 Joining Nakama game room:", roomId);
@@ -4161,8 +4156,6 @@ const GamePage = ({
             gridToUse = grid;
           }
         }
-
-        setGameGrid(gridToUse);
 
         // Game room oluştur veya bul
         const { data: existingRoom } = await supabase
@@ -4285,17 +4278,10 @@ const GamePage = ({
       // Grid'i yükle
       const { data: roomData } = await supabase.from("game_rooms").select("current_grid").eq("id", roomId).single();
 
-      if (roomData?.current_grid) {
+      const roomGrid = readMatchGrid(roomData?.current_grid);
+      if (roomGrid && new URLSearchParams(window.location.search).get("room") === roomParam) {
         console.log("📊 Private room grid yüklendi");
-        const grid = [];
-        for (let i = 0; i < 4; i++) {
-          const row = [];
-          for (let j = 0; j < 4; j++) {
-            row.push(roomData.current_grid[i * 4 + j] || "A");
-          }
-          grid.push(row);
-        }
-        setGameGrid(grid);
+        setGameGrid(roomGrid);
       }
 
       // Küçük gecikmeli yeniden dene

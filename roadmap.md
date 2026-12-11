@@ -1,5 +1,10 @@
 # Maç ekranı düzeltmeleri
 
+## Hazırlıkta değişen maç ızgarası
+- [x] Rastgele maçın geçici yerel ızgarasını kaldır; özel oda ve tekrar maç sıfırlamalarında sunucu harfleri gelene kadar boş kutular kullan, önceki oda verisini reddet; turnuva seed ızgarasını koru.
+- [x] Beş ızgara testi ve iki maç başlangıç bildirimi testi geçti; rastgele/özel oda girişleri, insan ve bot tekrar maçı, yerel bot, turnuva seed'i, yeniden bağlantı, oda oluşturma ve güncel sunucu başlangıç fonksiyonları koddan kontrol edildi. Sunucu başlangıcı mevcut harfleri değiştirmiyor; önizleme hatasız.
+- [ ] Canlı maçta hazırlık → geri sayım → başlangıç kontrolü: bu projenin hesap oturumu bu ortamda sağlanamadığı için gerçek oyuncuyla denenemedi.
+
 ## Android bulut derleme uyumsuzluğu
 - [x] Gönderilen kayıtta AndroidX Browser 1.9.0 paketinin istediği minimum Android Gradle plugin 8.9.1 sürümüne yükselt; Google giriş paketini ve mevcut Gradle wrapper sürümünü koru.
 - [x] Sürüm gereksinimi testi geçti; paketin gerçek AAR kaydında minimum SDK 36 ve plugin 8.9.1 doğrulandı, Android ayarları bunları karşılıyor; önizleme hatasız.
