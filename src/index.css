@@ -5498,9 +5498,9 @@ button.match-result-hit-zone:focus {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-button.match-result-hit-zone:focus-visible { outline: 2px solid hsl(var(--result-light)); outline-offset: 2px; }
+button.match-result-hit-zone:focus-visible { outline: 2px solid hsl(var(--result-light)); outline-offset: -6px; }
 button.match-result-hit-zone:disabled { background: hsl(var(--result-disabled) / .35); }
-button.match-result-hit-zone:active { background: hsl(var(--result-light) / .15); }
+button.match-result-hit-zone:active { background: transparent; }
 .match-result-ad-spinner { width: 5cqw; height: 5cqw; border: 2px solid hsl(var(--result-light) / .4); border-top-color: hsl(var(--result-light)); border-radius: 50%; animation: match-finishing-spin 1s linear infinite; }
 .match-result-waiting { position: absolute; left: 12%; right: 12%; top: 94%; padding: 8px; border-radius: 8px; background: hsl(var(--result-disabled) / .92); color: hsl(var(--result-light)); font-size: .7rem; text-align: center; }
 @media (prefers-reduced-motion: reduce) {
