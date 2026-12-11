@@ -2,7 +2,8 @@
 
 ## Android bulut derleme uyumsuzluğu
 - [x] Gönderilen kayıtta AndroidX Browser 1.9.0 paketinin istediği minimum Android Gradle plugin 8.9.1 sürümüne yükselt; Google giriş paketini ve mevcut Gradle wrapper sürümünü koru.
-- [ ] Sürüm gereksinimi testini doğrula; tam Android derlemesi bu ortamda JDK/Android SDK olmadığı için Capawesome'da yeniden çalıştırılmalı.
+- [x] Sürüm gereksinimi testi geçti; paketin gerçek AAR kaydında minimum SDK 36 ve plugin 8.9.1 doğrulandı, Android ayarları bunları karşılıyor; önizleme hatasız.
+- [ ] Tam Android derlemesi bu ortamda JDK/Android SDK olmadığı için Capawesome'da yeniden çalıştırılmalı.
 
 ## Slow Türk yayını
 - [x] 404 veren eski adresi resmî sitedeki güncel HLS yayınıyla değiştir; Android için HLS desteği ekle, iPhone yerel oynatımını ve diğer istasyonları koru.
