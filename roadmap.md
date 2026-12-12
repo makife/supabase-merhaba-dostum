@@ -1,5 +1,10 @@
 # Maç ekranı düzeltmeleri
 
+## Erken tur turnuva mağlubiyetleri
+- [x] Profil özetinde ve ayrıntılarında çeyrek final/yarı final/final elenmesini turnuva başına bir kez say; finalin tamamlanmasını bekleme, şampiyonluk sayacını koru ve tüm maç geçmişini sayfalı oku.
+- [x] İlk açılış, yenileme, yeniden eşitleme ve anlık güncellemeler ortak hesabı kullanıyor; altı hesaplama testi geçti. Canlı kayıtlarda eski hesabın erken elemeleri atladığı doğrulandı; maç sonuçları, puanlar ve ödüller değiştirilmedi.
+- [ ] Gerçek hesapla maçtan profile dönüp sayıların okunması: kullanıcı yönetimli Supabase için bu ortamda oturum sağlanamıyor.
+
 ## Hazırlıkta değişen maç ızgarası
 - [x] Rastgele maçın geçici yerel ızgarasını kaldır; özel oda ve tekrar maç sıfırlamalarında sunucu harfleri gelene kadar boş kutular kullan, önceki oda verisini reddet; turnuva seed ızgarasını koru.
 - [x] Beş ızgara testi ve iki maç başlangıç bildirimi testi geçti; rastgele/özel oda girişleri, insan ve bot tekrar maçı, yerel bot, turnuva seed'i, yeniden bağlantı, oda oluşturma ve güncel sunucu başlangıç fonksiyonları koddan kontrol edildi. Sunucu başlangıcı mevcut harfleri değiştirmiyor; önizleme hatasız.

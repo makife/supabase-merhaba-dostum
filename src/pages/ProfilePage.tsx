@@ -18,6 +18,7 @@ import { usePendingAvatarRecovery } from "@/hooks/usePendingAvatarRecovery";
 import { usePageResync } from "@/hooks/useGlobalResync";
 import { IN_GAME_STATUS_POLL_MS, getInGameActivityThreshold } from "@/utils/playerActivityStatus";
 import { getProfileLastSeen, parseProfileTimestamp, PROFILE_DATE_TIME_ZONE } from "@/utils/profileDates";
+import { calculateTournamentStats, type TournamentStatsMatch } from "@/utils/tournamentStats";
 import { AvatarOptionsDialog } from "@/components/AvatarOptionsDialog";
 import { VipBadge } from "@/components/VipBadge";
 import { BadgesDialog } from "@/components/BadgesDialog";
@@ -194,54 +195,32 @@ const ProfilePage = () => {
     if (!viewedUserId) return { won: 0, lost: 0, played: 0, winRate: 0 };
 
     try {
-      const { data: profileStats } = await supabase
+      const { data: profileStats, error: profileError } = await supabase
         .from("profiles")
         .select("tournament_wins")
         .eq("id", viewedUserId)
         .maybeSingle();
 
-      const { data: userMatches, error } = await supabase
-        .from("tournament_matches")
-        .select("tournament_id")
-        .or(`player1_id.eq.${viewedUserId},player2_id.eq.${viewedUserId}`)
-        .eq("status", "completed");
+      if (profileError) throw profileError;
 
-      if (error) {
-        console.error("Turnuva istatistikleri hatası:", error);
-        return { won: 0, lost: 0, played: 0, winRate: 0 };
+      // Only the viewed player's completed matches are needed. Page through the
+      // history so the API row limit cannot silently drop older eliminations.
+      const userMatches: TournamentStatsMatch[] = [];
+      const pageSize = 500;
+      for (let offset = 0; ; offset += pageSize) {
+        const { data, error } = await supabase
+          .from("tournament_matches")
+          .select("id, tournament_id, player1_id, player2_id, winner_id, status")
+          .or(`player1_id.eq.${viewedUserId},player2_id.eq.${viewedUserId}`)
+          .eq("status", "completed")
+          .order("id")
+          .range(offset, offset + pageSize - 1);
+        if (error) throw error;
+        userMatches.push(...(data || []));
+        if (!data || data.length < pageSize) break;
       }
 
-      const tournamentIds = Array.from(new Set((userMatches || []).map((match) => match.tournament_id).filter(Boolean)));
-      const won = profileStats?.tournament_wins || 0;
-
-      if (tournamentIds.length === 0) {
-        return { won, lost: 0, played: won, winRate: won > 0 ? 100 : 0 };
-      }
-
-      const { data: allMatches, error: allMatchesError } = await supabase
-        .from("tournament_matches")
-        .select("winner_id, player1_id, player2_id, tournament_id, round")
-        .in("tournament_id", tournamentIds)
-        .eq("status", "completed");
-
-      if (allMatchesError) {
-        console.error("Turnuva final istatistikleri hatası:", allMatchesError);
-        return { won, lost: 0, played: won, winRate: won > 0 ? 100 : 0 };
-      }
-
-      const playedTournamentIds = new Set<string>();
-      tournamentIds.forEach((tournamentId) => {
-        const tournamentMatches = (allMatches || []).filter((match) => match.tournament_id === tournamentId);
-        const maxRound = Math.max(...tournamentMatches.map((match) => match.round || 0));
-        const finalRoundMatches = tournamentMatches.filter((match) => match.round === maxRound);
-        if (maxRound > 0 && finalRoundMatches.length === 1) playedTournamentIds.add(tournamentId);
-      });
-
-      const played = Math.max(playedTournamentIds.size, won);
-      const lost = Math.max(played - won, 0);
-      const winRate = played > 0 ? Math.round((won / played) * 100) : 0;
-
-      return { won, lost, played, winRate };
+      return calculateTournamentStats(viewedUserId, profileStats?.tournament_wins || 0, userMatches);
     } catch (error) {
       console.error("Turnuva istatistikleri fetch hatası:", error);
       return { won: 0, lost: 0, played: 0, winRate: 0 };
@@ -458,7 +437,7 @@ const ProfilePage = () => {
     if (!user || !isOwnProfile) return;
 
     const channel = supabase
-      .channel("profile-updates")
+      .channel(`profile-updates-${user.id}-${crypto.randomUUID()}`)
       .on(
         "postgres_changes",
         {
@@ -474,6 +453,8 @@ const ProfilePage = () => {
           setProfileData((prev) => {
             const baseTotalScore = newData.total_score ?? prev.totalScore ?? 0;
             const levelData = calculateLevel(baseTotalScore);
+            const tournamentsWon = newData.tournament_wins ?? prev.tournamentsWon;
+            const tournamentsPlayed = tournamentsWon + prev.tournamentsLost;
 
             if (levelData.level > prev.level) {
               toast.success(`🎉 Seviye ${levelData.level}'e ulaştınız!`, { duration: 5000 });
@@ -499,6 +480,9 @@ const ProfilePage = () => {
               rankPoints: newData.rank_points ?? prev.rankPoints,
               scoreBoostUntil: newData.score_boost_until ?? prev.scoreBoostUntil,
               scoreBoostSource: newData.score_boost_source ?? prev.scoreBoostSource,
+              tournamentsWon,
+              tournamentsPlayed,
+              tournamentWinRate: tournamentsPlayed > 0 ? Math.round(tournamentsWon / tournamentsPlayed * 100) : 0,
             };
           });
 
@@ -608,7 +592,7 @@ const ProfilePage = () => {
       .subscribe();
 
     return () => {
-      console.log("⚠️ [ProfilePage] Cleanup ATLANYOR (bağlantı koruması)");
+      supabase.removeChannel(channel);
     };
   }, [user, isOwnProfile]);
 
