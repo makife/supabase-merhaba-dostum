@@ -3152,6 +3152,34 @@ button.match-chip.match-chip-wide:hover {
   box-shadow: inset 0 0 0 2px hsl(0 60% 22%), inset 0 0 14px hsl(0 84% 58% / 0.35), 0 3px 0 hsl(222 40% 12%);
 }
 
+.match-time-warning-active > .match-timer {
+  visibility: hidden;
+  opacity: 0;
+}
+.match-time-warning {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  color: hsl(var(--match-gold));
+  animation: match-time-warning-slide 3800ms ease-in-out both;
+}
+.match-time-warning-lottie { width: 44px; height: 44px; flex-shrink: 0; }
+.match-time-warning-lottie > div { width: 100%; height: 100%; }
+.match-time-warning-label { display: flex; flex-direction: column; font-size: 1rem; line-height: 1.1; font-weight: 900; white-space: nowrap; }
+@keyframes match-time-warning-slide {
+  0% { transform: translateX(-100vw); opacity: 0; }
+  10.526315789%, 89.473684211% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(100vw); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-time-warning { animation: none; }
+}
+
 .match-final-countdown {
   position: absolute;
   inset: 0;

@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Son 30 saniye uyarısı
+- [x] Uyarıyı zaman sayacının yerine taşı; soldan girsin, merkezde üç saniye beklesin, sağa çıksın ve sayaç geri görünsün; maç süresini değiştirme.
+- [x] İki süre testi geçti; 360×640, 393×665 ve 1280×1800 ölçülerinde sayaç gizlenmesi, merkezde bekleme, Lottie görünümü ve yerleşim değişmeden sayacın dönmesi doğrulandı; önizleme hatasız. Canlı maç hesap erişimi olmadığı için denenemedi.
+
 ## Erken tur turnuva mağlubiyetleri
 - [x] Profil özetinde ve ayrıntılarında çeyrek final/yarı final/final elenmesini turnuva başına bir kez say; finalin tamamlanmasını bekleme, şampiyonluk sayacını koru ve tüm maç geçmişini sayfalı oku.
 - [x] İlk açılış, yenileme, yeniden eşitleme ve anlık güncellemeler ortak hesabı kullanıyor; altı hesaplama testi geçti. Canlı kayıtlarda eski hesabın erken elemeleri atladığı doğrulandı; maç sonuçları, puanlar ve ödüller değiştirilmedi.

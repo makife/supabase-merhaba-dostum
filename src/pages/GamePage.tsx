@@ -46,7 +46,7 @@ import MatchBackground from "@/components/MatchBackground";
 import NiceCatchText from "@/components/NiceCatchText";
 import { playNativeSound } from "@/services/nativeAudioService";
 
-import sureAzaliyorAnim from "@/assets/sureAzaliyor.json";
+import MatchTimerWarning from "@/components/MatchTimerWarning";
 import roketliAdamAnim from "@/assets/roketliAdam.json";
 import benimSkorAnim from "@/assets/benimSkor.json";
 import rakipSkorAnim from "@/assets/rakipSkor.json";
@@ -8990,7 +8990,10 @@ const GamePage = ({
                   {/* Orta kısım - Timer veya hedef */}
                   {gameType === "timed" ? (
                     <div className="flex flex-col items-center space-y-1">
-                      <div className="relative">
+                      <MatchTimerWarning
+                        key={currentRoom?.id || tournamentMatch?.id || "local-match"}
+                        triggered={timeWarningPlayed && gameStarted && !gameEnded && displayTime <= 30 && displayTime > 10}
+                      >
                         <div
                           className={`match-timer flex items-center justify-center transition-opacity duration-300 ${
                             gameStarted && !gameEnded && displayTime >= 1 && displayTime <= 10 ? "invisible opacity-0" : "visible opacity-100"
@@ -9016,7 +9019,7 @@ const GamePage = ({
                             <FinalCountdown displayTime={displayTime} onCountdownTick={handleFinalCountdownTick} />
                           </div>
                         )}
-                      </div>
+                      </MatchTimerWarning>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center space-y-1">
@@ -9036,43 +9039,6 @@ const GamePage = ({
                 {/* Scores - Oyuncu kartları */}
                 <div ref={cardsRowRef} className="grid grid-cols-2 gap-3 relative mb-2 justify-items-center items-end">
                   <img src={matchVsImg} alt="VS" className="match-vs" draggable={false} />
-                  {/* Süre Azalıyor - avatar kartlarının ortasından kayan büyük yazı */}
-                  <AnimatePresence>
-                    {timeWarningPlayed && displayTime <= 30 && displayTime >= 27 && (
-                      <motion.div
-                        className="absolute inset-0 flex items-center justify-center overflow-hidden pointer-events-none"
-                        style={{ zIndex: 50 }}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                      >
-                        <motion.div
-                          className="flex items-center gap-2 leading-none font-black text-emerald-400 whitespace-nowrap"
-                          style={{
-                            fontSize: "2.25rem",
-                            textShadow: "0 0 20px rgba(52,211,153,0.7), 0 0 40px rgba(16,185,129,0.4)",
-                          }}
-                          initial={{ x: -200, opacity: 0 }}
-                          animate={{ x: [-200, 0, 0, 300], opacity: [0, 1, 1, 0] }}
-                          transition={{ duration: 1.6, times: [0, 0.1875, 0.8125, 1], ease: "easeInOut" }}
-                        >
-                          <div style={{ width: "7rem", height: "7rem" }} className="shrink-0">
-                            <Lottie
-                              animationData={sureAzaliyorAnim}
-                              loop
-                              autoplay
-                              style={{ width: "100%", height: "100%" }}
-                            />
-                          </div>
-                          <div className="flex flex-col items-start">
-                            <span>Süre</span>
-                            <span>Azalıyor!</span>
-                          </div>
-                        </motion.div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
                   {/* Oyuncu kartı */}
                   <div className="match-shield match-shield-player">
                     <div className="match-shield-body" aria-hidden="true" />
