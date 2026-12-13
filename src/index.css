@@ -3163,14 +3163,14 @@ button.match-chip.match-chip-wide:hover {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   pointer-events: none;
   color: hsl(var(--match-gold));
   animation: match-time-warning-slide 3800ms ease-in-out both;
 }
-.match-time-warning-lottie { width: 44px; height: 44px; flex-shrink: 0; }
+.match-time-warning-lottie { width: 88px; height: 88px; flex-shrink: 0; }
 .match-time-warning-lottie > div { width: 100%; height: 100%; }
-.match-time-warning-label { display: flex; flex-direction: column; font-size: 1rem; line-height: 1.1; font-weight: 900; white-space: nowrap; }
+.match-time-warning-label { display: flex; flex-direction: column; font-size: 2rem; line-height: 1.1; font-weight: 900; white-space: nowrap; }
 @keyframes match-time-warning-slide {
   0% { transform: translateX(-100vw); opacity: 0; }
   10.526315789%, 89.473684211% { transform: translateX(0); opacity: 1; }
