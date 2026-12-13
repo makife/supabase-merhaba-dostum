@@ -5462,6 +5462,11 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 
 /* Source-sized result art; all overlays share the same 896 × 1200 coordinate system. */
 .match-result-screen {
+  --match-background-blue-top: 220 62% 8%;
+  --match-background-blue-middle: 220 58% 15%;
+  --match-background-blue-bottom: 224 60% 10%;
+  --match-background-blue-center: 216 60% 22%;
+  --match-background-letter: 210 80% 92%;
   position: fixed;
   inset: 0;
   display: flex;

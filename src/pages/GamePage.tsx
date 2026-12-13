@@ -8684,6 +8684,7 @@ const GamePage = ({
       <div
         className="match-result-screen"
       >
+        <MatchBackground seed="match-result" animated />
         {winner === "player" && confettiAnim && (
           <div className="absolute inset-0 pointer-events-none z-20">
             <Lottie animationData={confettiAnim} loop autoplay style={{ width: "100%", height: "100%" }} />
