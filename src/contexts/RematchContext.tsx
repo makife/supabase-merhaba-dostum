@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { autoReconnect } from "@/utils/supabaseAutoReconnect";
 import { setLastRoomId } from "@/utils/persistentState";
+import { rematchAcceptAction, rematchSendAction } from "@/utils/rematchOutcome";
 
 interface RematchRequest {
   id: string;
@@ -105,6 +106,16 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
       clearTimeout(incomingTimeoutRef.current);
       incomingTimeoutRef.current = null;
     }
+  }, []);
+
+  // Yanıt bekleme durumunu kapatır (maça girilirken "süre doldu" uyarısı çıkmasın)
+  const stopWaitingForResponse = useCallback(() => {
+    if (waitingTimeoutRef.current) {
+      clearTimeout(waitingTimeoutRef.current);
+      waitingTimeoutRef.current = null;
+    }
+    outgoingRequestIdRef.current = null;
+    setIsWaiting(false);
   }, []);
 
   const rejectPendingRequest = useCallback(async (requestId: string) => {
@@ -339,8 +350,8 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         console.log("🔄 Rematch gönderiliyor:", { from: userId.slice(-8), to: opponentId.slice(-8) });
 
-        // ⚡ Ön kontroller paralel: hak, opt-out, karşı istek, eski istek temizliği
-        const [senderAccess, , optOutRes, existingRes] = await Promise.all([
+        // ⚡ Ön kontroller paralel: hak ve opt-out (karşı istek kontrolü sunucuda yapılır)
+        const [senderAccess, , optOutRes] = await Promise.all([
           getFreshPlayAccess(userId),
           supabase.from("rematch_opt_outs").delete().eq("user_id", userId),
           supabase
@@ -348,21 +359,6 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
             .select("opt_out_until, updated_at")
             .eq("user_id", opponentId)
             .maybeSingle(),
-          supabase
-            .from("rematch_requests")
-            .select("id, room_code, game_type, created_at")
-            .eq("from_user_id", opponentId)
-            .eq("to_user_id", userId)
-            .eq("status", "pending")
-            .gte("created_at", new Date(Date.now() - REMATCH_REQUEST_TTL_MS).toISOString())
-            .maybeSingle(),
-          // Kendi eski bekleyen isteklerini SİL (rejected yapmak kendi dinleyicimizi tetikliyordu)
-          supabase
-            .from("rematch_requests")
-            .delete()
-            .eq("from_user_id", userId)
-            .eq("to_user_id", opponentId)
-            .eq("status", "pending"),
         ]);
 
         if (!senderAccess.hasAccess) {
@@ -391,130 +387,45 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
           return false;
         }
 
-        const existingFromOpponent = existingRes.data;
-
-        if (existingFromOpponent) {
-          const existingRequestAge = existingFromOpponent.created_at
-            ? Date.now() - new Date(existingFromOpponent.created_at).getTime()
-            : Number.POSITIVE_INFINITY;
-          const isVisibleIncomingRequest = incomingRequestRef.current?.id === existingFromOpponent.id;
-
-          if (
-            dismissedIncomingRequestIdsRef.current.has(existingFromOpponent.id) ||
-            (!isVisibleIncomingRequest && existingRequestAge > 3000)
-          ) {
-            console.log("⏭️ Süresi dolmuş/gizlenmiş rematch isteği otomatik kabul edilmiyor:", existingFromOpponent.id);
-            await rejectPendingRequest(existingFromOpponent.id);
-          } else {
-            console.log("✅ Rakip zaten istek göndermiş, otomatik kabul ediyorum:", existingFromOpponent.room_code);
-
-            // Get the room
-            const { data: room } = await supabase
-              .from("game_rooms")
-              .select("id, game_mode")
-              .eq("room_code", existingFromOpponent.room_code)
-              .maybeSingle();
-
-            if (room) {
-              // Add as participant if not exists
-              const { data: existing } = await supabase
-                .from("game_participants")
-                .select("id")
-                .eq("room_id", room.id)
-                .eq("user_id", userId)
-                .maybeSingle();
-
-              if (!existing) {
-                const { error: participantError } = await supabase.from("game_participants").insert({
-                  room_id: room.id,
-                  user_id: userId,
-                  score: 0,
-                  is_bot: false,
-                  is_ready: true,
-                });
-                if (participantError) throw participantError;
-              } else {
-                const { error: readyError } = await supabase
-                  .from("game_participants")
-                  .update({ is_ready: true })
-                  .eq("id", existing.id);
-                if (readyError) throw readyError;
-              }
-
-              const gameType = room.game_mode?.includes("score") ? "score" : "timed";
-
-              await supabase
-                .from("rematch_requests")
-                .update({ status: "accepted", responded_at: new Date().toISOString() })
-                .eq("id", existingFromOpponent.id);
-
-              toast({
-                title: "✅ Rematch Eşleşti",
-                description: "Her iki oyuncu da aynı anda istek gönderdi!",
-                duration: 1000,
-              });
-
-              await setLastRoomId(null);
-              // Her iki oyuncuyu da hazır işaretle (bekleme ekranı atlanıyor)
-              await supabase.from("game_participants").update({ is_ready: true }).eq("room_id", room.id);
-              navigate(`/game/private-room?room=${room.id}&type=${gameType}`, { replace: true });
-              return true;
-            }
-          }
-        }
-
-        // Create room
-        const roomCode = generateRoomCode();
-        const mode = `private-room-${gameType}`;
-
-        const { data: room, error: roomError } = await supabase
-          .from("game_rooms")
-          .insert({
-            game_mode: mode,
-            game_type_new: gameType,
-            host_id: userId,
-            room_code: roomCode,
-            current_grid: generateGrid(),
-            status: "waiting",
-            max_score: gameType === "score" ? 500 : 100,
-            time_limit: gameType === "timed" ? 120 : 0,
-          })
-          .select()
-          .single();
-
-        if (roomError || !room) {
-          throw new Error("Oda oluşturulamadı");
-        }
-
-        // Add sender as participant — istek gönderen zaten oynamak istiyor, hazır ekle.
-        // Böylece rakip kabul edip kendi satırını hazırladığı an geri sayım başlar.
-        const { error: senderParticipantError } = await supabase.from("game_participants").insert({
-          room_id: room.id,
-          user_id: userId,
-          score: 0,
-          is_bot: false,
-          is_ready: true,
+        // Sunucu aynı oyuncu çifti için rematch işlemlerini sırayla yapar: rakip
+        // zaten istek gönderdiyse onun odasına alınırız, yoksa yeni oda açılır.
+        // Böylece aynı anda basıldığında iki ayrı oda (iki ayrı ızgara) oluşmaz.
+        const { data: sendResult, error: sendError } = await (supabase.rpc as any)("send_rematch_request", {
+          p_opponent_id: opponentId,
+          p_game_type: gameType,
+          p_grid: generateGrid(),
+          p_visible_request_id: incomingRequestRef.current?.id ?? null,
+          p_dismissed_request_ids: Array.from(dismissedIncomingRequestIdsRef.current).slice(-50),
         });
-        if (senderParticipantError) throw senderParticipantError;
-
-        // Create rematch request
-        const { data: insertedRequest, error: requestError } = await supabase
-          .from("rematch_requests")
-          .insert({
-            room_code: roomCode,
-            from_user_id: userId,
-            to_user_id: opponentId,
-            status: "pending",
-            game_type: gameType,
-          })
-          .select("id")
-          .single();
-
-        if (requestError) throw new Error("Rematch isteği gönderilemedi");
-        outgoingRequestIdRef.current = insertedRequest?.id ?? null;
-        if (insertedRequest?.id) {
-          sentRequestsRef.current.set(insertedRequest.id, Date.now());
+        if (sendError) {
+          console.error("❌ send_rematch_request hatası:", sendError);
+          throw new Error("Rematch isteği gönderilemedi");
         }
+
+        const sendAction = rematchSendAction(sendResult);
+        if (sendAction.kind === "error") throw new Error("Rematch isteği gönderilemedi");
+
+        if (sendAction.kind === "enter-room") {
+          console.log("✅ Rakip zaten istek göndermiş, onun odasına giriliyor:", sendAction.roomId);
+          if (sendAction.requestId) dismissedIncomingRequestIdsRef.current.add(sendAction.requestId);
+          clearIncomingTimeout();
+          setIncomingRequest(null);
+          stopWaitingForResponse();
+
+          toast({
+            title: "✅ Rematch Eşleşti",
+            description: "Her iki oyuncu da aynı anda istek gönderdi!",
+            duration: 1000,
+          });
+
+          await setLastRoomId(null);
+          navigate(`/game/private-room?room=${sendAction.roomId}&type=${sendAction.gameType}`, { replace: true });
+          return true;
+        }
+
+        const roomCode = sendAction.roomCode;
+        outgoingRequestIdRef.current = sendAction.requestId;
+        sentRequestsRef.current.set(sendAction.requestId, Date.now());
 
         // Get sender profile for notification
         // Bildirim arka planda — bekleme ekranını geciktirmez
@@ -574,7 +485,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }, 2000);
       }
     },
-    [userId, toast, navigate, getFreshPlayAccess, rejectPendingRequest],
+    [userId, toast, navigate, getFreshPlayAccess, rejectPendingRequest, clearIncomingTimeout, stopWaitingForResponse],
   );
 
   // Accept rematch - HAK KONTROLÜ EKLENDİ
@@ -641,86 +552,41 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         return;
       }
 
-      // Get room
-      const { data: room } = await supabase
-        .from("game_rooms")
-        .select("id, game_mode")
-        .eq("room_code", requestToAccept.roomCode)
-        .maybeSingle();
+      // Kabul işlemi sunucuda sırayla yapılır; karşılıklı iki istek varsa
+      // sunucu tek odayı seçer ve iki oyuncu da o odaya girer.
+      const { data: acceptResult, error: acceptError } = await (supabase.rpc as any)("accept_rematch_request", {
+        p_request_id: requestToAccept.id,
+      });
+      if (acceptError) throw acceptError;
 
-      if (!room) {
-        toast({
-          title: "❗",
-          description: "Oda bulunamadı",
-          variant: "destructive",
-          duration: 1000,
-        });
-        dismissedIncomingRequestIdsRef.current.add(requestToAccept.id);
-        clearIncomingTimeout();
-        await rejectPendingRequest(requestToAccept.id);
-        setIncomingRequest(null);
+      const acceptAction = rematchAcceptAction(acceptResult);
+      dismissedIncomingRequestIdsRef.current.add(requestToAccept.id);
+      clearIncomingTimeout();
+      setIncomingRequest(null);
+
+      if (acceptAction.kind !== "enter-room") {
+        toast(
+          acceptAction.kind === "room-missing"
+            ? { title: "❗", description: "Oda bulunamadı", variant: "destructive", duration: 1000 }
+            : {
+                title: "⏰ Süre Doldu",
+                description: "Rematch isteğinin süresi doldu.",
+                variant: "destructive",
+                duration: 1500,
+              },
+        );
         return;
       }
 
-      const gameType = room.game_mode?.includes("score") ? "score" : "timed";
-
-      // 1) ÖNCE odaya katıl: gönderen "kabul edildi"yi görüp odaya girdiğinde
-      //    biz de katılımcı olarak orada olalım (yarış durumunu önler).
-      const { data: existing } = await supabase
-        .from("game_participants")
-        .select("id")
-        .eq("room_id", room.id)
-        .eq("user_id", userId)
-        .maybeSingle();
-
-      let insertedParticipantId: string | null = null;
-      if (!existing) {
-        const { data: inserted, error: participantError } = await supabase
-          .from("game_participants")
-          .insert({
-            room_id: room.id,
-            user_id: userId,
-            score: 0,
-            is_bot: false,
-            is_ready: true,
-          })
-          .select("id")
-          .single();
-        if (participantError) throw participantError;
-        insertedParticipantId = inserted?.id ?? null;
+      // Kendi bekleyen isteğimiz artık geçersiz (sunucu sildi ya da rakip kabul etti)
+      if (acceptAction.ownRequestId) {
+        handledResponseIdsRef.current.add(acceptAction.ownRequestId);
+        sentRequestsRef.current.delete(acceptAction.ownRequestId);
       }
-
-      // 2) Sonra isteği kabul et (yalnızca hâlâ bekliyorsa)
-      const { data: acceptedRequest, error: acceptError } = await supabase
-        .from("rematch_requests")
-        .update({
-          status: "accepted",
-          responded_at: new Date().toISOString(),
-        })
-        .eq("id", requestToAccept.id)
-        .eq("status", "pending")
-        .select("id")
-        .maybeSingle();
-
-      if (acceptError || !acceptedRequest) {
-        if (insertedParticipantId) {
-          await supabase.from("game_participants").delete().eq("id", insertedParticipantId);
-        }
-        throw acceptError || new Error("Rematch isteğinin süresi doldu");
-      }
-
-      setIncomingRequest(null);
+      stopWaitingForResponse();
 
       await setLastRoomId(null);
-
-      // 3) Kendi satırımızı UPDATE ile hazır yap → tetikleyici geri sayımı başlatır
-      //    (gönderen oda oluştururken zaten hazır olarak eklenir).
-      await supabase
-        .from("game_participants")
-        .update({ is_ready: true })
-        .eq("room_id", room.id)
-        .eq("user_id", userId);
-      navigate(`/game/private-room?room=${room.id}&type=${gameType}`, { replace: true });
+      navigate(`/game/private-room?room=${acceptAction.roomId}&type=${acceptAction.gameType}`, { replace: true });
     } catch (error) {
       console.error("❌ Rematch kabul hatası:", error);
         dismissedIncomingRequestIdsRef.current.add(requestToAccept.id);
@@ -733,7 +599,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         duration: 1000,
       });
     }
-  }, [userId, incomingRequest, toast, navigate, getFreshPlayAccess, clearIncomingTimeout, rejectPendingRequest]);
+  }, [userId, incomingRequest, toast, navigate, getFreshPlayAccess, clearIncomingTimeout, rejectPendingRequest, stopWaitingForResponse]);
 
   // Reject rematch
   const rejectRematch = useCallback(async () => {

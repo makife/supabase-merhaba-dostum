@@ -1981,6 +1981,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_rematch_request: { Args: { p_request_id: string }; Returns: Json }
       add_random_match_bot: { Args: { p_room_id: string }; Returns: string }
       admin_add_joker: {
         Args: { p_joker_type: string; p_quantity?: number; p_username: string }
@@ -2450,6 +2451,16 @@ export type Database = {
             }
             Returns: boolean
           }
+      send_rematch_request: {
+        Args: {
+          p_dismissed_request_ids?: string[]
+          p_game_type: string
+          p_grid: string[]
+          p_opponent_id: string
+          p_visible_request_id?: string
+        }
+        Returns: Json
+      }
       start_game_countdown: { Args: { p_room_id: string }; Returns: string }
       start_match_countdown: {
         Args: { p_idle_ms?: number; p_room_id: string }
