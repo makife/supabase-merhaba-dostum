@@ -156,16 +156,6 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
     [clearIncomingTimeout, expireIncomingRequest],
   );
 
-  // Generate room code
-  const generateRoomCode = () => {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let result = "";
-    for (let i = 0; i < 6; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-  };
-
   // Generate random grid
   const generateGrid = () => {
     const letterPool = [
@@ -390,7 +380,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         // Sunucu aynı oyuncu çifti için rematch işlemlerini sırayla yapar: rakip
         // zaten istek gönderdiyse onun odasına alınırız, yoksa yeni oda açılır.
         // Böylece aynı anda basıldığında iki ayrı oda (iki ayrı ızgara) oluşmaz.
-        const { data: sendResult, error: sendError } = await (supabase.rpc as any)("send_rematch_request", {
+        const { data: sendResult, error: sendError } = await supabase.rpc("send_rematch_request", {
           p_opponent_id: opponentId,
           p_game_type: gameType,
           p_grid: generateGrid(),
@@ -496,32 +486,6 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
     try {
       console.log("✅ Rematch kabul ediliyor:", requestToAccept.id);
 
-      const { data: freshRequest, error: requestError } = await supabase
-        .from("rematch_requests")
-        .select("id, status, created_at")
-        .eq("id", requestToAccept.id)
-        .maybeSingle();
-
-      const requestExpired = freshRequest
-        ? Date.now() - new Date(freshRequest.created_at).getTime() > REMATCH_REQUEST_TTL_MS
-        : true;
-
-      if (requestError || !freshRequest || freshRequest.status !== "pending" || requestExpired) {
-        dismissedIncomingRequestIdsRef.current.add(requestToAccept.id);
-        clearIncomingTimeout();
-        setIncomingRequest(null);
-        if (freshRequest?.status === "pending") {
-          await rejectPendingRequest(requestToAccept.id);
-        }
-        toast({
-          title: "⏰ Süre Doldu",
-          description: "Rematch isteğinin süresi doldu.",
-          variant: "destructive",
-          duration: 1500,
-        });
-        return;
-      }
-
       clearIncomingTimeout();
 
       // 🔒 HAK KONTROLÜ: Kabul etmeden önce taze profil ve aktif hakları kontrol et
@@ -554,7 +518,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
       // Kabul işlemi sunucuda sırayla yapılır; karşılıklı iki istek varsa
       // sunucu tek odayı seçer ve iki oyuncu da o odaya girer.
-      const { data: acceptResult, error: acceptError } = await (supabase.rpc as any)("accept_rematch_request", {
+      const { data: acceptResult, error: acceptError } = await supabase.rpc("accept_rematch_request", {
         p_request_id: requestToAccept.id,
       });
       if (acceptError) throw acceptError;
@@ -775,6 +739,15 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
       .select("username, avatar_url")
       .eq("id", request.from_user_id)
       .single();
+
+    // Profil isteği sürerken karşılıklı rematch zaten eşleşmiş olabilir.
+    // Güncel olmayan INSERT olayı sonradan kabul penceresini geri açmasın.
+    const { data: freshRequest } = await supabase
+      .from("rematch_requests")
+      .select("status")
+      .eq("id", request.id)
+      .maybeSingle();
+    if (freshRequest?.status !== "pending" || dismissedIncomingRequestIdsRef.current.has(request.id)) return;
 
     if (Date.now() - new Date(request.created_at).getTime() > REMATCH_REQUEST_TTL_MS) {
       await rejectPendingRequest(request.id);
