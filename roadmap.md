@@ -1,5 +1,11 @@
 # Maç ekranı düzeltmeleri
 
+## Karşılıklı rematch istekleri
+- [x] Gönderme ve kabul işlemlerini aynı oyuncu çifti için sunucuda sırala; karşılıklı istekler, gecikmiş kabul ve tekrar denemelerde tek oda/ızgara kullan.
+- [x] Hak, kimlik, karşılıklı onay ve oda üyeliğini doğrula; eski istek kimliklerini koru ve gecikmiş pencerenin geri açılmasını engelle.
+- [x] Sekiz izole PostgreSQL testi ve dört karar testi geçti; iki tarayıcı oyuncusunda eşzamanlı gönderme ve tek taraflı kabul, gerçek RematchProvider ile ve anlık olaylar kapalıyken aynı odaya yönlendi.
+- [ ] Gerçek Android/iPhone eşleşmesini doğrulama: kullanıcı yönetimli Supabase için test oturumu üretilemiyor; her iki cihaz güncel uygulama sürümünü kullanmalı.
+
 ## Son 30 saniye uyarısı
 - [x] Uyarıyı zaman sayacının yerine taşı; soldan girsin, merkezde üç saniye beklesin, sağa çıksın ve sayaç geri görünsün; maç süresini değiştirme.
 - [x] İki süre testi geçti; 360×640, 393×665 ve 1280×1800 ölçülerinde sayaç gizlenmesi, merkezde bekleme, Lottie görünümü ve yerleşim değişmeden sayacın dönmesi doğrulandı; önizleme hatasız. Canlı maç hesap erişimi olmadığı için denenemedi.
