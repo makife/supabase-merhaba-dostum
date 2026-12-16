@@ -1,5 +1,9 @@
 # Maç ekranı düzeltmeleri
 
+## Maç sırasında radyo
+- [x] Geri sayımda radyoyu otomatik susturmayı kaldır; sonuç ve maçtan çıkışta açık radyoyu yeniden başlatma veya müzikle değiştirme.
+- [ ] Radyo açık/kapalı ve açık müzik seçimi testleriyle, gerçek ses sağlayıcılarını kullanan tarayıcı kontrolünü tamamla.
+
 ## Karşılıklı rematch istekleri
 - [x] Gönderme ve kabul işlemlerini aynı oyuncu çifti için sunucuda sırala; karşılıklı istekler, gecikmiş kabul ve tekrar denemelerde tek oda/ızgara kullan.
 - [x] Hak, kimlik, karşılıklı onay ve oda üyeliğini doğrula; eski istek kimliklerini koru ve gecikmiş pencerenin geri açılmasını engelle.

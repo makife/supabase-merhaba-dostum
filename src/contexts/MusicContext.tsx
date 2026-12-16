@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { nativeStorage, STORAGE_KEYS } from "@/utils/nativeStorage";
+import { keepRadioOnMusicResume } from "@/utils/radioPlayback";
 interface MusicContextType {
   isPlaying: boolean;
   musicEnabled: boolean;
@@ -991,6 +992,11 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const fadeInBackgroundMusic = async (duration: number = 2000, opts?: { musicOnly?: boolean }) => {
     console.log(`🎵 [MusicContext] fadeInBackgroundMusic çağrıldı: ${duration}ms`, opts);
 
+    if (keepRadioOnMusicResume(!!(window as any).__radioIsPlaying, opts?.musicOnly)) {
+      preMatchAudioSourceRef.current = "none";
+      return;
+    }
+
     // 📻 Maç öncesi radyo çalıyorduysa müzik yerine radyoyu geri başlat
     // (musicOnly=true ise radyoyu görmezden gel, sadece arka plan müziğini aç)
     if (!opts?.musicOnly && preMatchAudioSourceRef.current === "radio") {
@@ -1002,8 +1008,7 @@ export const MusicProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     preMatchAudioSourceRef.current = "none";
 
-    // 🎵 Arka plan müziği maç boyunca durdurulmadıysa (yeni davranış: maç
-    // başlarken sadece radyo fade-out olur), maç sonu fadeIn'i no-op olmalı.
+    // 🎵 Arka plan müziği maç boyunca durdurulmadıysa maç sonu fadeIn'i no-op olmalı.
     // Aksi halde native'de setPack tekrar çağrılıp müzik baştan başlar.
     if (!opts?.musicOnly) {
       const musicStillPlaying = isNative

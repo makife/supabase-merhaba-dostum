@@ -4,3 +4,7 @@
 - RematchContext consumes server outcomes and rechecks pending incoming events after profile reads; retain sent-request polling across page resets because realtime can miss acceptance updates.
 - Rematch RPCs intentionally use SECURITY DEFINER for an atomic consenting-pair join; validate auth.uid, current play access, request receiver and room membership, fix search_path and revoke anonymous execution because RLS alone cannot coordinate both players.
 - The rematchOutcome utility translates server responses using the existing Bun/node:test convention; callers must not infer another room from stale incoming request data.
+
+# Match audio
+
+- GameCountdown never fades radio on match entry; MusicContext skips automatic completion/exit resume while radio is active, so matches retain the live stream without restarting it or mixing background music. Explicit music-only selection and app-background stopping keep their existing behavior.

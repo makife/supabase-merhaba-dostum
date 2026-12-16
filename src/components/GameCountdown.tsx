@@ -1,7 +1,6 @@
 import { useEffect, useRef, memo, useState } from "react";
 import { createPortal } from "react-dom";
 import { initNativeAudio, playNativeSound, isNativePlatform, isNativeAudioReady } from "@/services/nativeAudioService";
-import { useMusic } from "@/contexts/MusicContext";
 import { isSoundEffectsEnabled } from "@/utils/soundSettings";
 interface GameCountdownProps {
   onComplete: () => void;
@@ -214,7 +213,6 @@ const getCountdownPhase = (now: number, startTime: number): number | "start" | n
 const GameCountdown = memo(
   ({ onComplete, serverStartTime, serverTimeOffset = 0, countdownKey }: GameCountdownProps) => {
     const [displayValue, setDisplayValue] = useState<number | "start" | null>(null);
-    const { fadeOutBackgroundMusic } = useMusic();
 
     // Refs - tüm state management ref üzerinden
     const completedRef = useRef(false);
@@ -226,7 +224,6 @@ const GameCountdown = memo(
     const hasInitializedRef = useRef(false);
     const currentValueRef = useRef<number>(5);
     const instanceIdRef = useRef<string>(Math.random().toString(36).slice(2, 8));
-    const musicFadedRef = useRef(false);
     
     // 🔒 GEÇ MOUNT GARANTİSİ: 5'in mutlaka gösterilmesini sağla
     const hasShown5Ref = useRef(false);
@@ -335,17 +332,6 @@ const GameCountdown = memo(
       // 🎯 SERVER-ANCHORED COUNTDOWN with GUARANTEED 5 START
       const startCountdownAnchored = () => {
         console.log(`🔢 [${instanceId}] Server-anchored countdown başlıyor! startTime=${startTime}`);
-
-        // 🎵 Maça başlarken SADECE radyo fade-out edilir.
-        // Arka plan müziği (floating menüden açıksa) çalmaya devam eder.
-        // Oyuncu isterse maç ekranındaki 3 kademeli ses düğmesiyle kapatabilir.
-        if (!musicFadedRef.current) {
-          musicFadedRef.current = true;
-          const radioOn = !!(window as any).__radioIsPlaying;
-          if (radioOn) {
-            try { fadeOutBackgroundMusic(1800); } catch {}
-          }
-        }
 
         // 🔒 MUTLAKA 5'İ GÖSTER - geç mount olsa bile
         if (!hasShown5Ref.current) {
