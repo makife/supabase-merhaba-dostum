@@ -48,3 +48,18 @@ export function rematchAcceptAction(result: unknown): RematchAcceptAction {
 
   return row.status === "room_missing" ? { kind: "room-missing" } : { kind: "expired" };
 }
+
+// Reklam izleyen oyuncuya rematch penceresi gösterilmez; istek hemen kapatılır.
+export function incomingRematchAction(adBusy: boolean): "show" | "dismiss" {
+  return adBusy ? "dismiss" : "show";
+}
+
+// Reddedilen isteğin sahibine ne söyleneceği: rakip reklam izliyor ya da maçtan
+// çıktıysa (geçerli opt-out) "oyuncu ayrıldı", kendi eliyle reddettiyse "reddedildi".
+export function rematchRejectionNotice(
+  optOut: { opt_out_until?: string | null } | null | undefined,
+  nowMs: number,
+): "left" | "declined" {
+  const until = optOut?.opt_out_until ? new Date(optOut.opt_out_until).getTime() : NaN;
+  return Number.isFinite(until) && until > nowMs ? "left" : "declined";
+}

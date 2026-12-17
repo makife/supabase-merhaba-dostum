@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { autoReconnect } from "@/utils/supabaseAutoReconnect";
 import { setLastRoomId } from "@/utils/persistentState";
-import { rematchAcceptAction, rematchSendAction } from "@/utils/rematchOutcome";
+import { incomingRematchAction, rematchAcceptAction, rematchRejectionNotice, rematchSendAction } from "@/utils/rematchOutcome";
 
 interface RematchRequest {
   id: string;
@@ -69,6 +69,8 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [incomingRequest, setIncomingRequest] = useState<IncomingRequest | null>(null);
 
   const sendingRef = useRef(false);
+  // 📺 Oyuncu ödüllü reklam izliyor: gelen rematch istekleri gösterilmez
+  const adBusyRef = useRef(false);
   const processedRef = useRef<Set<string>>(new Set());
   const waitingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const incomingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -143,6 +145,24 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
     },
     [rejectPendingRequest],
   );
+
+  // 📺 Reklam başladığı an açık duran rematch penceresi de kapatılır; gönderen
+  // taraf "oyuncu ayrıldı" bildirimi alır.
+  useEffect(() => {
+    const handler = (e: Event) => {
+      adBusyRef.current = (e as CustomEvent).detail?.busy ?? false;
+      const openRequestId = incomingRequestRef.current?.id;
+      if (adBusyRef.current && openRequestId) {
+        if (incomingTimeoutRef.current) {
+          clearTimeout(incomingTimeoutRef.current);
+          incomingTimeoutRef.current = null;
+        }
+        void expireIncomingRequest(openRequestId);
+      }
+    };
+    window.addEventListener("adBusyChange", handler);
+    return () => window.removeEventListener("adBusyChange", handler);
+  }, [expireIncomingRequest]);
 
   const startIncomingExpiryTimer = useCallback(
     (request: RematchRequest) => {
@@ -677,12 +697,27 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
           rejectedOpponentsRef.current.set(request.to_user_id, Date.now());
         }
 
-        toast({
-          title: "❌ Rematch Reddedildi",
-          description: "Rakip yeniden maç isteğini reddetti.",
-          variant: "destructive",
-          duration: 3000,
-        });
+        // Rakip reklam izliyorsa ya da maçtan çıktıysa "reddetti" demek yanıltıcı olur
+        let notice: "left" | "declined" = "declined";
+        if (request.to_user_id) {
+          const { data: optOut } = await supabase
+            .from("rematch_opt_outs")
+            .select("opt_out_until")
+            .eq("user_id", request.to_user_id)
+            .maybeSingle();
+          notice = rematchRejectionNotice(optOut, Date.now());
+        }
+
+        toast(
+          notice === "left"
+            ? { title: "Oyuncu Ayrıldı", description: "Rakibiniz şu an tekrar oynayamıyor.", variant: "destructive", duration: 3000 }
+            : {
+                title: "❌ Rematch Reddedildi",
+                description: "Rakip yeniden maç isteğini reddetti.",
+                variant: "destructive",
+                duration: 3000,
+              },
+        );
       }
     },
     [userId, toast, navigate, queueNavigationAfterAnimation],
@@ -734,6 +769,11 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return;
     }
 
+    if (incomingRematchAction(adBusyRef.current) === "dismiss") {
+      await expireIncomingRequest(request.id);
+      return;
+    }
+
     const { data: sender } = await supabase
       .from("profiles")
       .select("username, avatar_url")
@@ -748,6 +788,12 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
       .eq("id", request.id)
       .maybeSingle();
     if (freshRequest?.status !== "pending" || dismissedIncomingRequestIdsRef.current.has(request.id)) return;
+
+    // Profil okunurken reklam başlamış olabilir
+    if (incomingRematchAction(adBusyRef.current) === "dismiss") {
+      await expireIncomingRequest(request.id);
+      return;
+    }
 
     if (Date.now() - new Date(request.created_at).getTime() > REMATCH_REQUEST_TTL_MS) {
       await rejectPendingRequest(request.id);

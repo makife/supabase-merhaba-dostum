@@ -341,6 +341,9 @@ const GamePage = ({
 
   const { loadRewardedAd, showRewardedAd, isAdLoading, initializeAdMob } = useAdMob();
   const [adWatched, setAdWatched] = useState(false);
+  // 📺 Reklam düğmesine basıldığı an diğer sonuç düğmeleri kilitlenir
+  const [adBusy, setAdBusy] = useState(false);
+  const adBusyRef = useRef(false);
   const [userCredits, setUserCredits] = useState<number>(0);
   const [lastClickTime, setLastClickTime] = useState(0);
   const [isNavigating, setIsNavigating] = useState(false);
@@ -1238,23 +1241,38 @@ const GamePage = ({
   }, [gameEnded, user?.id]);
 
   const handleWatchAd = async () => {
-    if (!user?.id) return;
+    if (!user?.id || adBusyRef.current) return;
 
+    // Önce kilitle (hiçbir bekleme olmadan): hızlıca Tekrar Oyna'ya basılamasın,
+    // gelen rematch isteği de gösterilmesin
+    adBusyRef.current = true;
+    setAdBusy(true);
+    window.dispatchEvent(new CustomEvent("adBusyChange", { detail: { busy: true } }));
+
+    try {
+      await runRewardedAdFlow(user.id);
+    } finally {
+      // Reklam bitti: oyuncu yeniden rematch alabilir, kilitler açılır
+      await supabase.from("rematch_opt_outs").delete().eq("user_id", user.id);
+      adBusyRef.current = false;
+      setAdBusy(false);
+      window.dispatchEvent(new CustomEvent("adBusyChange", { detail: { busy: false } }));
+    }
+  };
+
+  const runRewardedAdFlow = async (userId: string) => {
     // Reklam izlemeye başlayınca opt-out yap: karşı taraf rematch isteği gönderemesin
     await supabase.from("rematch_opt_outs").upsert({
-      user_id: user.id,
+      user_id: userId,
       opt_out_until: new Date(Date.now() + 5 * 60 * 1000).toISOString(),
       updated_at: new Date().toISOString(),
     });
-
-    // Reklam sürecinde rematch kabul butonunu kilitle
-    window.dispatchEvent(new CustomEvent("adBusyChange", { detail: { busy: true } }));
 
     // Güncel kredi sayısını kontrol et
     const { data: profileData } = await supabase
       .from("profiles")
       .select("game_credits, bonus_credits")
-      .eq("id", user.id)
+      .eq("id", userId)
       .single();
 
     const currentCredits = (profileData?.game_credits ?? 0) + (profileData?.bonus_credits ?? 0);
@@ -1280,20 +1298,19 @@ const GamePage = ({
         description: `Hata: ${errorDetail}`,
         variant: "destructive",
       });
-      window.dispatchEvent(new CustomEvent("adBusyChange", { detail: { busy: false } }));
       return;
     }
 
     // Custom reward: +1 game_credits
     const customReward = async () => {
-      const { data: freshProfile } = await supabase.from("profiles").select("game_credits").eq("id", user.id).single();
+      const { data: freshProfile } = await supabase.from("profiles").select("game_credits").eq("id", userId).single();
       const currentGameCredits = freshProfile?.game_credits ?? 0;
       const newGameCredits = currentGameCredits + 1;
 
       const { error } = await supabase
         .from("profiles")
         .update({ game_credits: newGameCredits, updated_at: new Date().toISOString() })
-        .eq("id", user.id);
+        .eq("id", userId);
 
       if (error) {
         console.error("[Ad Reward] Kredi verme hatası:", error);
@@ -1309,8 +1326,6 @@ const GamePage = ({
       setAdWatched(true);
       setUserCredits((prev) => prev + 1);
     }
-    // Reklam süreci bitti, rematch kilidini aç
-    window.dispatchEvent(new CustomEvent("adBusyChange", { detail: { busy: false } }));
   };
 
   // 🎵 Oyun bitince müziği geri başlat
@@ -8699,11 +8714,11 @@ const GamePage = ({
 
             playerScore={finalPlayerScore || playerScore}
             opponentScore={finalOpponentScore || opponentScore}
-            adLoading={isAdLoading}
+            adLoading={isAdLoading || adBusy}
             disabled={!buttonsEnabled}
             onWatchAd={!adWatched && user && !isPremium ? handleWatchAd : undefined}
-            onPlayAgain={canRematch ? (isMulti ? () => { requestRematch(); } : playAgainVsComputer) : undefined}
-            onHome={gameMode === "tournament" ? () => navigate("/tournament") : goHomeAfterMatch}
+            onPlayAgain={canRematch && !adBusy ? (isMulti ? () => { requestRematch(); } : playAgainVsComputer) : undefined}
+            onHome={adBusy ? undefined : gameMode === "tournament" ? () => navigate("/tournament") : goHomeAfterMatch}
           >
             {(waitingForRematchResponse || rematchWaitingVisible) && (
               <div className="match-result-waiting" role="status">

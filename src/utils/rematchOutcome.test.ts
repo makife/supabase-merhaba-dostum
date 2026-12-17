@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { rematchAcceptAction, rematchSendAction } from "./rematchOutcome";
+import { incomingRematchAction, rematchAcceptAction, rematchRejectionNotice, rematchSendAction } from "./rematchOutcome";
 
 describe("aynı anda gönderilen rematch istekleri", () => {
   it("rakip önce istek gönderdiyse yeni oda açılmaz, rakibin odasına girilir", () => {
@@ -28,5 +28,23 @@ describe("aynı anda gönderilen rematch istekleri", () => {
     assert.deepEqual(rematchSendAction({ matched: true }), { kind: "error" });
     assert.deepEqual(rematchAcceptAction({ status: "accepted" }), { kind: "expired" });
     assert.deepEqual(rematchAcceptAction({ status: "room_missing" }), { kind: "room-missing" });
+  });
+});
+
+describe("reklam izlerken gelen rematch isteği", () => {
+  it("reklam izleyen oyuncuya istek gösterilmez, izlemeyene gösterilir", () => {
+    assert.equal(incomingRematchAction(true), "dismiss");
+    assert.equal(incomingRematchAction(false), "show");
+  });
+
+  it("rakip reklamdayken kapanan istek gönderene 'oyuncu ayrıldı' olarak bildirilir", () => {
+    const now = Date.parse("2026-12-17T14:00:00Z");
+    assert.equal(rematchRejectionNotice({ opt_out_until: "2026-12-17T14:04:00Z" }, now), "left");
+  });
+
+  it("rakip kendi eliyle reddettiyse 'reddedildi' bildirimi kalır", () => {
+    const now = Date.parse("2026-12-17T14:00:00Z");
+    assert.equal(rematchRejectionNotice(null, now), "declined");
+    assert.equal(rematchRejectionNotice({ opt_out_until: "2026-12-17T13:59:00Z" }, now), "declined");
   });
 });
