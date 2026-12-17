@@ -2,7 +2,8 @@
 
 ## Maç sırasında radyo
 - [x] Geri sayımda radyoyu otomatik susturmayı kaldır; sonuç ve maçtan çıkışta açık radyoyu yeniden başlatma veya müzikle değiştirme.
-- [ ] Radyo açık/kapalı ve açık müzik seçimi testleriyle, gerçek ses sağlayıcılarını kullanan tarayıcı kontrolünü tamamla.
+- [x] Beş radyo testi geçti; gerçek radyo/müzik sağlayıcıları ve geri sayımla ayrı tarayıcı ekranında ses zamanı kesintisiz ilerledi, sonuç/çıkışta yayın yeniden başlamadı. Elle kapatma ve arka plana geçince durma korundu.
+- Gerçek Android/iPhone ve hesapla canlı maç bu ortamda denenemedi; test yayını olarak uygulamanın yerel ses dosyası kullanıldı.
 
 ## Karşılıklı rematch istekleri
 - [x] Gönderme ve kabul işlemlerini aynı oyuncu çifti için sunucuda sırala; karşılıklı istekler, gecikmiş kabul ve tekrar denemelerde tek oda/ızgara kullan.
