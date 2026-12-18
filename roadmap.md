@@ -254,3 +254,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 ## Karma görünümü
 - [x] Pembe harfli arka plan, uyumlu yazılar ve kartlar; renkli 3 boyutlu harf kutuları, birleşme/belirme animasyonları, uçan puan, yeni yön tuşları.
+
+## Sıralama botları
+- [ ] 200-250 sabit bot (gerçekçi isim, karışık avatar), puan/oyun sayıları zamanla artar
+- [ ] Haftalık, aylık ve sezon listelerinde botlar gerçek oyuncularla birlikte sıralanır
+- [ ] Bot ilk üçteyse o sıranın ödülü verilmez
