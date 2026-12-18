@@ -42,6 +42,7 @@ import { autoReconnect } from "@/utils/supabaseAutoReconnect";
 import { usePageResync } from "@/hooks/useGlobalResync";
 import { useMessageCooldown } from "@/hooks/useMessageCooldown";
 import { IN_GAME_STATUS_POLL_MS, getInGameActivityThreshold } from "@/utils/playerActivityStatus";
+import { GLOBAL_CHAT_MESSAGE_LIMIT, globalChatCutoff, visibleGlobalChatMessages } from "@/utils/globalChatHistory";
 
 interface ChatMessage {
   id: string;
@@ -85,6 +86,8 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const messagesRef = useRef<ChatMessage[]>([]);
   messagesRef.current = messages;
+  const serverClockRef = useRef({ time: Date.now(), tick: performance.now() });
+  const chatNow = () => serverClockRef.current.time + performance.now() - serverClockRef.current.tick;
   const [newMessage, setNewMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isAiTyping, setIsAiTyping] = useState(false);
@@ -143,6 +146,18 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prune = () => setMessages((prev) => visibleGlobalChatMessages(prev, chatNow()));
+    // Local-only expiry: no polling requests or changes to stored messages.
+    const interval = window.setInterval(prune, 1000);
+    document.addEventListener("visibilitychange", prune);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", prune);
+    };
+  }, [isOpen]);
 
   const fetchReactions = async () => {
     try {
@@ -382,9 +397,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                 msg.message === newMessage.message,
             );
             const base = tempIdx >= 0 ? prev.filter((_, i) => i !== tempIdx) : prev;
-            return [...base, newMessage].sort(
-              (a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
-            );
+            return visibleGlobalChatMessages([...base, newMessage], chatNow());
           });
           if (newMessage.user_id !== user?.id) {
             playSound("correctWord");
@@ -428,16 +441,21 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
 
   const fetchMessages = async () => {
     try {
+      const { data: serverTime } = await supabase.rpc("get_server_time");
+      const time = Date.parse(serverTime as string);
+      if (Number.isFinite(time)) serverClockRef.current = { time, tick: performance.now() };
       const { data, error } = await supabase
         .from("global_chat")
         .select("*")
+        .gte("created_at", globalChatCutoff(chatNow()))
         .order("created_at", { ascending: false })
-        .limit(100);
+        .order("id", { ascending: false })
+        .limit(GLOBAL_CHAT_MESSAGE_LIMIT);
 
       if (error) throw error;
 
       const reversedData = data ? [...data].reverse() : [];
-      setMessages(reversedData as ChatMessage[]);
+      setMessages(visibleGlobalChatMessages(reversedData as ChatMessage[], chatNow()));
     } catch (error) {
       console.error("❌ Error fetching global messages:", error);
     }
@@ -565,11 +583,11 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
       user_id: user.id,
       username,
       message: trimmedMessage,
-      created_at: new Date().toISOString(),
+      created_at: new Date(chatNow()).toISOString(),
       avatar_url: profile.avatar_url,
     };
 
-    setMessages((prev) => [...prev, tempMessage]);
+    setMessages((prev) => visibleGlobalChatMessages([...prev, tempMessage], chatNow()));
     setNewMessage("");
     setIsLoading(true);
 
@@ -587,10 +605,10 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
 
       if (insertError) throw insertError;
 
-      setMessages((prev) =>
+      setMessages((prev) => visibleGlobalChatMessages(
         prev.some((msg) => msg.id === insertData.id)
           ? prev.filter((msg) => msg.id !== tempMessage.id)
-          : prev.map((msg) => (msg.id === tempMessage.id ? { ...insertData, id: insertData.id } : msg)),
+          : [...prev.filter((msg) => msg.id !== tempMessage.id), insertData], chatNow()),
       );
 
       const mentionRegex = /@([\p{L}\p{N}_.-]+)/gu;
