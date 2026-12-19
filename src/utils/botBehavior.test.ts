@@ -4,6 +4,7 @@ import {
   BOT_OUTGOING_INVITE_GAP_MS,
   botInviteDecision,
   planBotInvite,
+  chatOnlineCount,
   botInviteDelayMs,
   botLastSeenIso,
   isBotOnline,
@@ -80,4 +81,11 @@ test("online bots retain their existing response rules", () => {
   assert.equal(planBotInvite(false,0.99,0.99,1).decision,"reject");
   assert.equal(planBotInvite(false,0,0,0).delayMs,4000);
   assert.equal(planBotInvite(false,0,0,1).delayMs,13000);
+});
+
+test("chat count combines real players and only active bots without duplicates", () => {
+  const ids=Array.from({length:225},(_,i)=>`b07b07b0-0000-4000-8000-${String(i).padStart(12,"0")}`);
+  const active=ids.filter(id=>isBotOnline(id,NOW));
+  assert.equal(chatOnlineCount(["real-player","real-player",...ids], [...ids,...ids], NOW), 1+active.length);
+  assert.equal(chatOnlineCount(["real-player"], ids, NOW+180000), 1+ids.filter(id=>isBotOnline(id,NOW+180000)).length);
 });

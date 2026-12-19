@@ -18,6 +18,7 @@ import { useUserBlocking } from "@/hooks/useUserBlocking";
 import { usePageResync } from "@/hooks/useGlobalResync";
 import { IN_GAME_STATUS_POLL_MS, getInGameActivityThreshold } from "@/utils/playerActivityStatus";
 import { toast } from "sonner";
+import { chatOnlineCount } from "@/utils/botBehavior";
 import { isUserPremium } from "@/components/VipBadge";
 import {
   AlertDialog,
@@ -51,6 +52,24 @@ export default function ChatPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { user } = useAuth();
   const { profile, onlineUsers, isUserOnline, isSystemConnected } = useUser();
+
+  const [botIds, setBotIds] = useState<string[]>([]);
+  const [presenceNow, setPresenceNow] = useState(Date.now);
+  useEffect(() => {
+    let cancelled = false;
+    (supabase as any).from("leaderboard_bots").select("id").then(({ data, error }) => {
+      if (!cancelled && !error) setBotIds((data || []).map((bot: { id: string }) => bot.id));
+    });
+    const update = () => setPresenceNow(Date.now());
+    const timer = window.setInterval(update, IN_GAME_STATUS_POLL_MS);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+  const totalOnline = chatOnlineCount(onlineUsers.map(player => player.id), botIds, presenceNow);
 
   const { playSound } = useSounds();
   const [viewMode, setViewMode] = useState<ViewMode>("global");
@@ -595,7 +614,7 @@ export default function ChatPage() {
       return (
         <div className="h-full flex flex-col">
           {/* Header — blur almaz */}
-          {renderHeader("Özel Sohbet", `${onlineUsers.length} kişi çevrimiçi`, true)}
+          {renderHeader("Özel Sohbet", `${totalOnline} kişi çevrimiçi`, true)}
           <div className="flex-1 min-h-0">
             {renderUsersList()}
           </div>
@@ -619,7 +638,7 @@ export default function ChatPage() {
     return (
       <div className="h-full flex flex-col">
         {/* Header — ChatMiniMenu burada, blur almaz */}
-        {renderHeader("Sohbet", `${onlineUsers.length} kişi çevrimiçi`)}
+        {renderHeader("Sohbet", `${totalOnline} kişi çevrimiçi`)}
         <div className="flex-1 min-h-0">
           <GlobalChat isOpen={true} onClose={() => {}} isFullPage={true} onStartPrivateChat={startPrivateChat} />
         </div>

@@ -73,3 +73,10 @@ export const botLastSeenIso = (id: string, nowMs: number): string => {
   const minutesAgo = 12 + (hashText(`${id}:seen:${hour}`) % 600);
   return new Date(hour * HOUR_MS - minutesAgo * 60 * 1000).toISOString();
 };
+
+/** Sohbet başlığında gerçek çevrimiçi oyuncular ve aktif hazır oyuncuların benzersiz toplamı. */
+export const chatOnlineCount = (onlineIds: string[], botIds: string[], nowMs: number): number => {
+  const ids = new Set(onlineIds.filter(id => !isLeaderboardBotId(id)));
+  for (const id of botIds) if (isBotOnline(id, nowMs)) ids.add(id);
+  return ids.size;
+};
