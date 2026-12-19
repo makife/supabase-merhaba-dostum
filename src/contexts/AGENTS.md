@@ -8,3 +8,5 @@
 # Match audio
 
 - GameCountdown never fades radio on match entry; MusicContext skips automatic completion/exit resume while radio is active, so matches retain the live stream without restarting it or mixing background music. Explicit music-only selection and app-background stopping keep their existing behavior.
+
+- Offline bot pushes use server-owned daily claims and single-use scheduler tickets; NotificationContext only displays/accepts stored bot invites, preventing public scheduler spoofing and duplicate daily sends.

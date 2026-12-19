@@ -1,0 +1,1 @@
+CREATE POLICY bot_push_invites_service ON public.bot_push_invites FOR ALL TO service_role USING(true) WITH CHECK(true); CREATE POLICY bot_push_tickets_service ON public.bot_push_tickets FOR ALL TO service_role USING(true) WITH CHECK(true);

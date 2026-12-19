@@ -273,3 +273,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Çevrimdışı oyun davetleri
 - [x] Başarılı çevrimdışı davet bilgisi ve botlar için %20 yanıt / %80 sessizlik, 30–90 saniye yanıt süresi.
 - [x] 74 kural testi geçti; derleme hatasız. Gerçek hesapla davet gönderme ve 90 saniyelik bekleme odası akışı burada denenmedi.
+
+## Çevrimdışı oyuncuya bot push daveti
+- [x] Güvenli gönderim, günlük kayıt ve tek kullanımlık bilet; günde en fazla bir, Türkiye 09:00–22:00 dışında kapalı, günlük %15 seyrek seçimi.
+- [ ] Zamanlamayı etkinleştir ve canlı hizmeti bildirim göndermeden kontrol et.
+- [ ] Bildirimden uygulamaya dönünce bot davetini kabul/ret penceresi ve testler.

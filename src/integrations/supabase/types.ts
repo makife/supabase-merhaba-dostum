@@ -129,6 +129,50 @@ export type Database = {
         }
         Relationships: []
       }
+      bot_push_invites: {
+        Row: {
+          bot_id: string
+          created_at: string
+          invite_date: string
+          notification_id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          bot_id: string
+          created_at?: string
+          invite_date: string
+          notification_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          bot_id?: string
+          created_at?: string
+          invite_date?: string
+          notification_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bot_push_tickets: {
+        Row: {
+          created_at: string
+          ticket_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ticket_hash: string
+        }
+        Update: {
+          created_at?: string
+          ticket_hash?: string
+        }
+        Relationships: []
+      }
       challenge_scores: {
         Row: {
           avatar_url: string | null
@@ -2226,6 +2270,7 @@ export type Database = {
             }
             Returns: Json
           }
+      consume_bot_push_ticket: { Args: { ticket: string }; Returns: boolean }
       consume_leaderboard_award_ticket: {
         Args: { ticket: string }
         Returns: boolean
@@ -2268,6 +2313,10 @@ export type Database = {
           p_player2_score: number
         }
         Returns: string
+      }
+      dispatch_bot_push_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       dispatch_leaderboard_awards: {
         Args: Record<PropertyKey, never>
@@ -2505,6 +2554,15 @@ export type Database = {
           p_winner_name: string
         }
         Returns: undefined
+      }
+      prepare_bot_push_invites: {
+        Args: { p_now?: string }
+        Returns: {
+          bot_id: string
+          bot_name: string
+          notification_id: string
+          receiver_id: string
+        }[]
       }
       recalculate_user_stats: {
         Args: { p_user_id: string }

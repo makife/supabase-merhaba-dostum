@@ -10,6 +10,7 @@ import { shouldBotSendInvite } from "@/utils/botBehavior";
 import {
   BOT_FRIEND_EVENT,
   fetchRandomBot,
+  fetchBotSummaries,
   resolveBotFriendRequests,
   savePendingBotInvite,
 } from "@/utils/leaderboardBots";
@@ -82,6 +83,15 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   const openInviteCard = async (notification: any) => {
     if (!notification?.related_id) return;
     try {
+      if (notification.related_id.startsWith("bot:")) {
+        if (Date.parse(notification.created_at) < Date.now() - 24 * 60 * 60 * 1000) return;
+        const botId = notification.related_id.slice(4);
+        const bot = (await fetchBotSummaries([botId])).get(botId);
+        if (!bot) return;
+        setInviteCard({ open: true, notification: { ...notification, botInviter: bot },
+          hostUsername: bot.username, hostAvatarUrl: bot.avatar_url || null });
+        return;
+      }
       const { data: roomData } = await supabase
         .from("game_rooms")
         .select("host_id")
@@ -139,6 +149,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
       }
 
       if (notification.botInviter) {
+        if (notification.related_id?.startsWith("bot:")) await supabase.from("notifications").update({ is_read: true }).eq("id", notification.id);
         const bot = notification.botInviter;
         const { roomCode: botRoomCode } = await getOrCreateInviteRoom(user.id);
         savePendingBotInvite(botRoomCode, {
@@ -187,6 +198,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     const notification = inviteCard.notification;
     if (!notification || !user || inviteBusy) return;
     if (notification.botInviter) {
+      if (notification.related_id?.startsWith("bot:")) await supabase.from("notifications").update({ is_read: true }).eq("id", notification.id);
       toast.info("Davet reddedildi", { duration: 2000 });
       closeInviteCard();
       return;
@@ -379,7 +391,7 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     const fetchPendingInvites = async () => {
       try {
         hasLoadedInvites.current = true;
-        const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+        const thirtyMinAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
         const { data: pendingInvites } = await supabase
           .from("notifications")
           .select("*")
@@ -399,7 +411,10 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
 
           // Aynı anda tek bir davet kartı gösterebiliriz: en güncel olanı seçip aç,
           // geri kalanlar zaten okundu işaretlendi.
-          const toShow = pendingInvites.find((n) => n.related_id && !shownNotifications.current.has(n.id));
+          const requested = sessionStorage.getItem("pendingBotPushNotification");
+          sessionStorage.removeItem("pendingBotPushNotification");
+          const eligible = pendingInvites.filter(n => n.related_id?.startsWith("bot:") || Date.parse(n.created_at) >= Date.now() - 30 * 60 * 1000);
+          const toShow = eligible.find(n => n.id === requested) || eligible.find((n) => n.related_id && !shownNotifications.current.has(n.id));
           if (toShow) {
             shownNotifications.current.add(toShow.id);
             openInviteCard(toShow);

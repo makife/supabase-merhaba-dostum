@@ -371,7 +371,12 @@ export const useMobileNotifications = () => {
   // Handle notification tap
   const handleNotificationAction = (notification: any) => {
     try {
-      const notificationData = notification.notification?.extra || notification.actionId;
+      const notificationData = notification.notification?.data || notification.notification?.extra || notification.actionId;
+      if (notificationData?.type === "bot_game_invite" && /^[0-9a-f-]{36}$/i.test(notificationData.notificationId || "")) {
+        sessionStorage.setItem("pendingBotPushNotification", notificationData.notificationId);
+        window.location.href = "/index";
+        return;
+      }
       if (notificationData?.type === "game_invite") {
         window.location.href = `/game?room=${notificationData.roomCode}`;
       } else if (notificationData?.type === "private_message") {
