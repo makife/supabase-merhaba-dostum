@@ -665,6 +665,37 @@ export type Database = {
           },
         ]
       }
+      leaderboard_bots: {
+        Row: {
+          avatar_url: string
+          created_at: string
+          id: string
+          seed: number
+          simulation_start: string
+          updated_at: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url: string
+          created_at?: string
+          id: string
+          seed: number
+          simulation_start?: string
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          avatar_url?: string
+          created_at?: string
+          id?: string
+          seed?: number
+          simulation_start?: string
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
       matchmaking_rooms: {
         Row: {
           created_at: string
@@ -2133,6 +2164,24 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      competitive_leaderboard: {
+        Args: {
+          as_of?: string
+          limit_count?: number
+          period_start: string
+          period_type: string
+        }
+        Returns: {
+          avatar_url: string
+          games_played: number
+          games_won: number
+          is_bot: boolean
+          rank_position: number
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
       complete_tournament_match: {
         Args: {
           p_match_id: string
@@ -2355,6 +2404,24 @@ export type Database = {
       join_tournament_replacing_bot: {
         Args: { p_tournament_id: string }
         Returns: Json
+      }
+      leaderboard_bot_totals: {
+        Args: { as_of?: string; period_end: string; period_start: string }
+        Returns: {
+          avatar_url: string
+          games_played: number
+          games_won: number
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
+      leaderboard_prize_slots: {
+        Args: { period_start: string; period_type: string }
+        Returns: {
+          rank_position: number
+          user_id: string
+        }[]
       }
       leave_tournament_with_transfer: {
         Args: { p_tournament_id: string; p_user_id: string }
