@@ -42,6 +42,7 @@ class LeaderboardBotTests(unittest.TestCase):
         cls.sql(own_source)
         cls.sql("CREATE TABLE friendships(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL,friend_id uuid NOT NULL,status text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(user_id,friend_id)); CREATE TABLE notifications(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,type text NOT NULL,message text NOT NULL,is_read boolean,related_id text,created_at timestamptz DEFAULT now());")
         cls.sql(next(p.read_text() for p in reversed(files) if 'CREATE FUNCTION public.resolve_bot_friend_requests' in p.read_text()))
+        cls.sql(next(p.read_text() for p in reversed(files) if 'FUNCTION public.leaderboard_bot_lifetime' in p.read_text()))
 
     @classmethod
     def tearDownClass(cls):
@@ -56,7 +57,24 @@ class LeaderboardBotTests(unittest.TestCase):
     def setUp(self):
         self.sql('TRUNCATE profiles,weekly_stats,monthly_stats;')
     def test_fixed_225_unique_bots(self):
-        self.assertEqual(self.sql("SELECT count(*)||','||count(DISTINCT username)||','||count(DISTINCT avatar_url) FROM leaderboard_bots;"),'225,225,70')
+        self.assertEqual(self.sql("SELECT count(*)||','||count(DISTINCT username)||','||count(DISTINCT avatar_url) FROM leaderboard_bots;"),'225,225,144')
+    def test_no_photo_is_shared_by_two_bots(self):
+        self.assertEqual(self.sql("SELECT count(*)||','||count(DISTINCT avatar_url) FROM leaderboard_bots WHERE avatar_url LIKE '/leaderboard-bot-photos/%';"),'90,90')
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.sql("UPDATE leaderboard_bots SET avatar_url='/leaderboard-bot-photos/1.webp' WHERE avatar_url='/leaderboard-bot-photos/2.webp';")
+    def test_bots_leave_room_for_real_players_in_top_100(self):
+        # Most bots play only now and then, so a real player with a modest score is still listed.
+        for period,start in [('weekly','2026-12-14'),('monthly','2026-12-01'),('season','2026-09-01')]:
+            self.sql("TRUNCATE profiles,weekly_stats,monthly_stats; INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000001','Human',NULL);")
+            top=int(self.sql(f"SELECT max(score) FROM competitive_leaderboard('{period}','{start}','2026-12-19T10:00:00Z',1000);"))
+            table='weekly_stats' if period=='weekly' else 'monthly_stats'
+            self.sql(f"INSERT INTO {table} VALUES('00000000-0000-0000-0000-000000000001','{start}',{top//3},10,5);")
+            rank=int(self.sql(f"SELECT rank_position FROM competitive_leaderboard('{period}','{start}','2026-12-19T10:00:00Z',1000) WHERE NOT is_bot;"))
+            self.assertLessEqual(rank,100,period)
+    def test_every_bot_has_a_level_score_matching_its_profile(self):
+        self.assertEqual(self.sql("SELECT count(*)||','||count(*) FILTER(WHERE total_score>0 AND wins<=total_games) FROM leaderboard_bot_lifetime((SELECT array_agg(id) FROM leaderboard_bots));"),'225,225')
+        self.assertEqual(self.as_user(A,"SELECT bool_and((get_leaderboard_bot_profile(l.id)->>'total_score')::bigint=l.total_score) FROM leaderboard_bot_lifetime((SELECT array_agg(id) FROM (SELECT id FROM leaderboard_bots ORDER BY seed LIMIT 5) x)) l;"),'t')
+        self.assertEqual(self.sql("SELECT has_function_privilege('anon','leaderboard_bot_lifetime(uuid[])','EXECUTE')::text||has_function_privilege('authenticated','leaderboard_bot_lifetime(uuid[])','EXECUTE')::text;"),'falsetrue')
     def seed_ranked_humans(self):
         self.sql("INSERT INTO profiles SELECT ('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'Player '||i,NULL FROM generate_series(1,1200) i; INSERT INTO weekly_stats SELECT id,date_trunc('week',now() AT TIME ZONE 'Europe/Istanbul')::date,10000000-(row_number() OVER(ORDER BY id))::int,20,10 FROM profiles; INSERT INTO monthly_stats SELECT user_id,date_trunc('month',now() AT TIME ZONE 'Europe/Istanbul')::date,total_score,games_played,games_won FROM weekly_stats;")
     def test_personal_rank_110_in_all_periods(self):

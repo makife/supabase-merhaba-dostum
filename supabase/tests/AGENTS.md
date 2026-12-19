@@ -5,3 +5,4 @@
 
 - Leaderboard bots remain outside auth/profiles; `competitive_leaderboard` ranks real stats and deterministic server-time bot events for both live lists and closed-period prizes, preserving NULL bot prize slots rather than promoting humans.
 - Run `python3 supabase/tests/test_leaderboard_bots.py` to exercise actual migrations in isolated PostgreSQL; production data must never be changed for tests.
+- Bot period totals, lifetime totals (levels/profile) and personal rank all apply `leaderboard_bot_activity(seed)`; changing bot strength in one place only makes list, profile and level disagree.

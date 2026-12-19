@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { prefetch, getCached, setCached, LB_KEYS } from "@/utils/pageDataCache";
 import { usePageSwipeNav } from "@/hooks/usePageSwipeNav";
 import Lottie from "lottie-react";
@@ -33,6 +33,7 @@ import { leaderboardLevel } from "@/utils/leaderboardLevel";
 import LeaderboardPrizeReveal from "@/components/LeaderboardPrizeReveal";
 import { leaderboardWindow } from "@/utils/leaderboardWindow";
 import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { fetchBotTotalScores } from "@/utils/leaderboardBots";
 
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
 import liderArmaLoadingAnim from "@/assets/liderArmaLoading.json";
@@ -92,6 +93,7 @@ const LeaderboardPage = () => {
 
 
   const [playerLevels, setPlayerLevels] = useState<Record<string, number | null>>({});
+  const [botLevels, setBotLevels] = useState<Record<string, number | null>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [premiumUsers, setPremiumUsers] = useState<Set<string>>(new Set());
   const [inGameUsers, setInGameUsers] = useState<Set<string>>(new Set());
@@ -311,6 +313,21 @@ const LeaderboardPage = () => {
     return () => clearInterval(interval);
   }, [allTimeLeaders, weeklyLeaders, monthlyLeaders, userStats]);
 
+  // Hazır oyuncuların profil satırı yok; seviyeleri sunucudaki toplam puanlarından gelir.
+  const botIdsKey = useMemo(() => [...new Set([
+    ...allTimeLeaders, ...weeklyLeaders, ...monthlyLeaders,
+  ].map((l) => l.user_id).filter(isLeaderboardBotId))].sort().join(","), [allTimeLeaders, weeklyLeaders, monthlyLeaders]);
+
+  useEffect(() => {
+    if (!botIdsKey) return;
+    let cancelled = false;
+    fetchBotTotalScores(botIdsKey.split(",")).then((scores) => {
+      if (cancelled) return;
+      setBotLevels(Object.fromEntries(Object.entries(scores).map(([id, score]) => [id, leaderboardLevel(score)])));
+    });
+    return () => { cancelled = true; };
+  }, [botIdsKey]);
+
   usePageResync(() => handleLeaderboardResync(true), "LeaderboardPage", false);
 
   useEffect(() => {
@@ -367,7 +384,7 @@ const LeaderboardPage = () => {
     const label = playing ? "Oyunda" : "Çevrimiçi";
     return <span className={`leaderboard-status-dot ${playing ? "leaderboard-status-playing" : "leaderboard-status-online"}`} role="img" aria-label={label} title={label} />;
   };
-  const renderLevel = (id: string) => <span className="leaderboard-level"><Star className="w-3 h-3" />Seviye {playerLevels[id] ?? "—"}</span>;
+  const renderLevel = (id: string) => <span className="leaderboard-level"><Star className="w-3 h-3" />Seviye {playerLevels[id] ?? botLevels[id] ?? "—"}</span>;
 
   type LeaderboardTab = "season" | "monthly" | "weekly";
 

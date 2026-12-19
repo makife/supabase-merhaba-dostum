@@ -2442,6 +2442,16 @@ export type Database = {
         Args: { p_tournament_id: string }
         Returns: Json
       }
+      leaderboard_bot_activity: { Args: { p_seed: number }; Returns: number }
+      leaderboard_bot_lifetime: {
+        Args: { p_ids: string[] }
+        Returns: {
+          id: string
+          total_games: number
+          total_score: number
+          wins: number
+        }[]
+      }
       leaderboard_bot_totals: {
         Args: { as_of?: string; period_end: string; period_start: string }
         Returns: {

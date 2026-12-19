@@ -27,6 +27,15 @@ export const fetchBotSummaries = async (ids: string[]): Promise<Map<string, BotS
   return new Map(((data || []) as BotSummary[]).map((b) => [b.id, b]));
 };
 
+/** Hazır oyuncuların ömür boyu toplam puanı; seviyeleri gerçek oyuncularla aynı formülden hesaplanır. */
+export const fetchBotTotalScores = async (ids: string[]): Promise<Record<string, number>> => {
+  const botIds = [...new Set(ids.filter(isLeaderboardBotId))];
+  if (botIds.length === 0) return {};
+  const { data, error } = await (supabase as any).rpc("leaderboard_bot_lifetime", { p_ids: botIds });
+  if (error || !Array.isArray(data)) return {};
+  return Object.fromEntries(data.map((row: any) => [row.id, Number(row.total_score) || 0]));
+};
+
 export const fetchRandomBot = async (): Promise<BotSummary | null> => {
   const offset = Math.floor(Math.random() * 225);
   const { data } = await (supabase as any)
