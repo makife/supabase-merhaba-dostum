@@ -259,3 +259,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] 200-250 sabit bot (gerçekçi isim, karışık avatar), puan/oyun sayıları zamanla artar
 - [x] Haftalık, aylık ve sezon listelerinde botlar gerçek oyuncularla birlikte sıralanır
 - [x] Bot ilk üçteyse o sıranın ödülü verilmez
+
+## İlk 100 sıralama ve bot profil kartı
+- [ ] Üç listede ilk 100 ve ilk 100 dışındaki oyuncunun gerçek sıralı son kartı.
+- [ ] Çeşitli takma adlar ve açık simülasyon bilgili, incelenebilir profil kartı.
+- [ ] Kişisel sıra güvenliği, görünüm kuralları ve ekran kontrolü.

@@ -2338,6 +2338,18 @@ export type Database = {
           username: string
         }[]
       }
+      get_my_leaderboard_entry: {
+        Args: { period_type: string }
+        Returns: {
+          avatar_url: string
+          games_played: number
+          games_won: number
+          rank_position: number
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
       get_or_create_private_chat: {
         Args: { other_user_id: string }
         Returns: string
