@@ -391,14 +391,15 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
     const fetchPendingInvites = async () => {
       try {
         hasLoadedInvites.current = true;
-        const thirtyMinAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+        const thirtyMinAgo = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+        const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
         const { data: pendingInvites } = await supabase
           .from("notifications")
           .select("*")
           .eq("user_id", user.id)
           .eq("type", "room_invite")
           .eq("is_read", false)
-          .gte("created_at", thirtyMinAgo)
+          .or(`created_at.gte.${thirtyMinAgo},and(related_id.like.bot:%,created_at.gte.${dayAgo})`)
           .order("created_at", { ascending: false })
           .limit(5);
 

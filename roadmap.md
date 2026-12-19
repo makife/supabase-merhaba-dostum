@@ -276,5 +276,6 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 ## Çevrimdışı oyuncuya bot push daveti
 - [x] Güvenli gönderim, günlük kayıt ve tek kullanımlık bilet; günde en fazla bir, Türkiye 09:00–22:00 dışında kapalı, günlük %15 seyrek seçimi.
-- [ ] Zamanlamayı etkinleştir ve canlı hizmeti bildirim göndermeden kontrol et.
-- [ ] Bildirimden uygulamaya dönünce bot davetini kabul/ret penceresi ve testler.
+- [x] Saatlik zamanlama etkin; gerçek gönderim yapmadan canlı biletli kontrol 200, izinsiz çağrı 401.
+- [x] Bot bildirimi mevcut kabul/ret penceresine bağlandı; 7 izole PostgreSQL testi, 75 uygulama kural testi geçti.
+- [ ] Gerçek Android/iPhone push alımı ve bildirime dokunup maça giriş: cihaz ve gerçek hesapla bu ortamda denenemiyor.
