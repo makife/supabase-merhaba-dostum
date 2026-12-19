@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   BOT_OUTGOING_INVITE_GAP_MS,
   botInviteDecision,
+  planBotInvite,
   botInviteDelayMs,
   botLastSeenIso,
   isBotOnline,
@@ -60,4 +61,23 @@ test("a blue-dot bot cannot receive an invite, other states can", () => {
     const id = "b07b07b0-0000-4000-8000-000000000001";
     assert.equal(canInviteBot(id, now), botPresence(id, now) !== "playing");
   }
+});
+
+test("offline bots respond to exactly 20 percent of rolls; 80 percent stay silent", () => {
+  const plans = Array.from({length:100}, (_,i) => planBotInvite(true, i/100, 0, 0));
+  assert.equal(plans.filter(p=>p.decision !== "no-response").length,20);
+  assert.equal(plans.filter(p=>p.decision === "no-response").length,80);
+  assert.equal(planBotInvite(true,0.2,0,0).decision,"no-response");
+});
+test("offline responses take 30 to 90 seconds and can accept or reject", () => {
+  assert.equal(planBotInvite(true,0,0,0).delayMs,30000);
+  assert.equal(planBotInvite(true,0,0,1).delayMs,90000);
+  assert.equal(planBotInvite(true,0,0,0).decision,"accept");
+  assert.equal(planBotInvite(true,0,0.99,0).decision,"reject");
+});
+test("online bots retain their existing response rules", () => {
+  assert.equal(planBotInvite(false,0.99,0,0).decision,"accept");
+  assert.equal(planBotInvite(false,0.99,0.99,1).decision,"reject");
+  assert.equal(planBotInvite(false,0,0,0).delayMs,4000);
+  assert.equal(planBotInvite(false,0,0,1).delayMs,13000);
 });

@@ -412,7 +412,7 @@ const PrivateRoomCards = ({
       clearPendingBotInvite(roomCode);
       return;
     }
-    if (hasBotParticipant) return;
+    if (hasBotParticipant || botInvite.decision === "no-response") return;
     let readyTimer: number | undefined;
     const decideTimer = window.setTimeout(() => {
       if (botInvite.decision === "reject") {

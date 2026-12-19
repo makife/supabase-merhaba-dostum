@@ -11,7 +11,7 @@ export interface PendingBotInvite {
   botId: string;
   name: string;
   avatar: string | null;
-  decision: "accept" | "reject";
+  decision: "accept" | "reject" | "no-response";
   decideAt: number;
 }
 

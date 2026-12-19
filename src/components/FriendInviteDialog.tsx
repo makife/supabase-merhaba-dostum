@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { botInviteDecision, botInviteDelayMs, isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
+import { planBotInvite, OFFLINE_INVITE_NOTICE, isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
 import { fetchBotSummaries, savePendingBotInvite } from "@/utils/leaderboardBots";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
@@ -116,16 +116,19 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
     }
     setSendingId(friend.id);
 
+    const offline = isLeaderboardBotId(friend.id) ? !isBotOnline(friend.id, Date.now()) : !friend.is_online;
     if (isLeaderboardBotId(friend.id)) {
+      const plan = planBotInvite(offline, Math.random(), Math.random(), Math.random());
       savePendingBotInvite(roomCode, {
         botId: friend.id,
         name: friend.username,
         avatar: friend.avatar_url || null,
-        decision: botInviteDecision(Math.random()),
-        decideAt: Date.now() + botInviteDelayMs(Math.random()),
+        decision: plan.decision,
+        decideAt: Date.now() + plan.delayMs,
       });
       setInvitedIds((prev) => new Set(prev).add(friend.id));
-      toast.success(`${friend.username} adlı arkadaşına davet gönderildi!`);
+      if (offline) toast.info(OFFLINE_INVITE_NOTICE);
+      else toast.success(`${friend.username} adlı arkadaşına davet gönderildi!`);
       setSendingId(null);
       return;
     }
@@ -160,7 +163,7 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
 
       const senderName = myProfile?.username || "Bir oyuncu";
 
-      await supabase.from("notifications").insert({
+      const { error: inviteError } = await supabase.from("notifications").insert({
         user_id: friend.id,
         type: "room_invite",
         message: `${senderName} seni özel odaya davet ediyor! Kod: ${roomCode}`,
@@ -168,11 +171,14 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
         is_read: false,
       });
 
+      if (inviteError) throw inviteError;
+
       // Push bildirim gönder (offline kullanıcılar için)
       await sendGameInviteNotification(friend.id, senderName, roomCode);
 
       setInvitedIds((prev) => new Set(prev).add(friend.id));
-      toast.success(`${friend.username} adlı arkadaşına davet gönderildi!`);
+      if (offline) toast.info(OFFLINE_INVITE_NOTICE);
+      else toast.success(`${friend.username} adlı arkadaşına davet gönderildi!`);
     } catch (err) {
       console.error("Davet gönderme hatası:", err);
       toast.error("Davet gönderilemedi");

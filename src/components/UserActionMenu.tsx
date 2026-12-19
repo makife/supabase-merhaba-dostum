@@ -10,7 +10,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { User, UserPlus, MessageCircle, Gamepad2, Check, Clock } from "lucide-react";
 import { toast } from "sonner";
-import { botInviteDecision, botInviteDelayMs, isBotPlaying, canInviteBot, isLeaderboardBotId } from "@/utils/botBehavior";
+import { planBotInvite, OFFLINE_INVITE_NOTICE, isBotOnline, isBotPlaying, canInviteBot, isLeaderboardBotId } from "@/utils/botBehavior";
 import {
   BOT_MESSAGE_NOTICE,
   requestBotFriendResolution,
@@ -284,17 +284,31 @@ export function UserActionMenu({
     playSound("buttonClick");
     setBusy(true);
     try {
+      const now = Date.now();
+      let offline = false;
+      if (isLeaderboardBotId(userId)) offline = !isBotOnline(userId, now);
+      else {
+        const { data: presence, error } = await supabase.from("user_presence")
+          .select("is_online, last_seen").eq("user_id", userId).maybeSingle();
+        if (!error) {
+          const lastSeen = presence?.last_seen;
+          const seenAt = lastSeen ? Date.parse(/Z$|[+-]\d{2}:?\d{2}$/.test(lastSeen) ? lastSeen : `${lastSeen}Z`) : NaN;
+          offline = !presence?.is_online || !Number.isFinite(seenAt) || seenAt < now - 120000;
+        }
+      }
       const { roomCode: shortCode } = await getOrCreateInviteRoom(user.id);
 
       if (isLeaderboardBotId(userId)) {
+        const plan = planBotInvite(offline, Math.random(), Math.random(), Math.random());
         savePendingBotInvite(shortCode, {
           botId: userId,
           name: username || "Oyuncu",
           avatar: avatarUrl || null,
-          decision: botInviteDecision(Math.random()),
-          decideAt: Date.now() + botInviteDelayMs(Math.random()),
+          decision: plan.decision,
+          decideAt: Date.now() + plan.delayMs,
         });
-        toast.success("Oyun daveti gönderildi! 🎮");
+        if (offline) toast.info(OFFLINE_INVITE_NOTICE);
+        else toast.success("Oyun daveti gönderildi! 🎮");
         close();
         navigate(`/private-room/waiting/${shortCode}`);
         return;
@@ -331,7 +345,8 @@ export function UserActionMenu({
         toast.error("Davet gönderildi ama push bildirimi başarısız oldu");
       }
 
-      toast.success("Oyun daveti gönderildi! 🎮");
+      if (offline) toast.info(OFFLINE_INVITE_NOTICE);
+      else toast.success("Oyun daveti gönderildi! 🎮");
       close();
       navigate(`/private-room/waiting/${shortCode}`);
     } catch (error) {

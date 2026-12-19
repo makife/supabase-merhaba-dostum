@@ -269,3 +269,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Değişken bot durumları
 - [x] Açık yeşil/mavi sıralama noktaları, zamana göre değişen bot durumları ve oyundaki bota davet kilidi.
 - [x] 71 ortak kural testi ve tarayıcıda gerçek renk/durum yardımcıları kontrolü geçti; derleme hatasız. Gerçek hesapla liderlik ve davet akışı bu ortamda denenmedi.
+
+## Çevrimdışı oyun davetleri
+- [x] Başarılı çevrimdışı davet bilgisi ve botlar için %20 yanıt / %80 sessizlik, 30–90 saniye yanıt süresi.
+- [x] 74 kural testi geçti; derleme hatasız. Gerçek hesapla davet gönderme ve 90 saniyelik bekleme odası akışı burada denenmedi.

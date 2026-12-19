@@ -32,6 +32,15 @@ export const botInviteDecision = (roll: number): "accept" | "reject" =>
 export const botInviteDelayMs = (roll: number): number =>
   Math.round(BOT_INVITE_MIN_DELAY_MS + clampRoll(roll) * (BOT_INVITE_MAX_DELAY_MS - BOT_INVITE_MIN_DELAY_MS));
 
+export const OFFLINE_INVITE_NOTICE = "Oyuncu çevrimdışı gözüküyor, yine de davetini gönderdik.";
+export const planBotInvite = (offline: boolean, responseRoll: number, decisionRoll: number, delayRoll: number): {
+  decision: "accept" | "reject" | "no-response";
+  delayMs: number;
+} => ({
+  decision: offline && clampRoll(responseRoll) >= 0.2 ? "no-response" : botInviteDecision(decisionRoll),
+  delayMs: offline ? Math.round(30000 + clampRoll(delayRoll) * 60000) : botInviteDelayMs(delayRoll),
+});
+
 export const botReadyDelayMs = (roll: number): number =>
   Math.round(BOT_READY_MIN_DELAY_MS + clampRoll(roll) * (BOT_READY_MAX_DELAY_MS - BOT_READY_MIN_DELAY_MS));
 
