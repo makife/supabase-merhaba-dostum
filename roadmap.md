@@ -265,3 +265,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] 225 benzersiz takma ad, 157 sayısız ad, başta sayı/alt çizgi/ünlem çeşitleri; bot etiketi korunarak incelenebilir profil kartı.
 - [x] Dört görünüm kuralı ve 12 izole PostgreSQL testi geçti. Üç sekme, 110 sıralı son kart ve profil açılış/kapanışı 393×665 ve 1280×1800 ölçülerinde örnek oturumla doğrulandı; gerçek telefon/hesap denenmedi.
 - Kişisel sıra sorgusu yalnız auth.uid() sahibini döndürür; anonim erişim yoktur. Yetkili fonksiyon uyarısı bu hesap için bilinçlidir, oturum yetkisi izole testte doğrulandı. Önceden mevcut güvenlik bulguları bu istekte değiştirilmedi.
+
+## Değişken bot durumları
+- [x] Açık yeşil/mavi sıralama noktaları, zamana göre değişen bot durumları ve oyundaki bota davet kilidi.
+- [x] 71 ortak kural testi ve tarayıcıda gerçek renk/durum yardımcıları kontrolü geçti; derleme hatasız. Gerçek hesapla liderlik ve davet akışı bu ortamda denenmedi.

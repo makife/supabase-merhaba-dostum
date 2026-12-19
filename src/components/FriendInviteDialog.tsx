@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { botInviteDecision, botInviteDelayMs, isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { botInviteDecision, botInviteDelayMs, isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
 import { fetchBotSummaries, savePendingBotInvite } from "@/utils/leaderboardBots";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
@@ -81,7 +81,7 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
           username: p.username || "Oyuncu",
           avatar_url: p.avatar_url,
           is_online: onlineSet.has(p.id),
-          in_game: inGameSet.has(p.id),
+          in_game: isLeaderboardBotId(p.id) ? isBotPlaying(p.id, Date.now()) : inGameSet.has(p.id),
         };
       });
 
@@ -110,7 +110,7 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
 
   const handleInvite = async (friend: Friend) => {
     if (!user || sendingId) return;
-    if (friend.in_game) {
+    if (friend.in_game || (isLeaderboardBotId(friend.id) && isBotPlaying(friend.id, Date.now()))) {
       toast.error(`${friend.username} şu anda maçta, davet edilemez.`);
       return;
     }

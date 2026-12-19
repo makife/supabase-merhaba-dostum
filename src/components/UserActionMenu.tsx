@@ -10,7 +10,7 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { User, UserPlus, MessageCircle, Gamepad2, Check, Clock } from "lucide-react";
 import { toast } from "sonner";
-import { botInviteDecision, botInviteDelayMs, isLeaderboardBotId } from "@/utils/botBehavior";
+import { botInviteDecision, botInviteDelayMs, isBotPlaying, canInviteBot, isLeaderboardBotId } from "@/utils/botBehavior";
 import {
   BOT_MESSAGE_NOTICE,
   requestBotFriendResolution,
@@ -59,6 +59,7 @@ export function UserActionMenu({
     useSmartNotifications();
   const [status, setStatus] = useState<FriendshipStatus>("none");
   const [busy, setBusy] = useState(false);
+  const [targetPlaying, setTargetPlaying] = useState(false);
   const [acceptsGameInvites, setAcceptsGameInvites] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
   const [popStyle, setPopStyle] = useState<React.CSSProperties>({
@@ -170,17 +171,21 @@ export function UserActionMenu({
     if (!open || !userId || isSelf) return;
     if (isLeaderboardBotId(userId)) {
       setAcceptsGameInvites(true);
-      return;
+      const update = () => setTargetPlaying(isBotPlaying(userId, Date.now()));
+      update();
+      const timer = window.setInterval(update, 3000);
+      return () => window.clearInterval(timer);
     }
     let cancelled = false;
     (async () => {
       const { data } = await supabase
         .from("profiles")
-        .select("accepts_game_invites")
+        .select("accepts_game_invites, in_game, last_seen")
         .eq("id", userId)
         .single();
       if (cancelled) return;
       setAcceptsGameInvites(data?.accepts_game_invites !== false);
+      setTargetPlaying(!!data?.in_game && Date.parse(data.last_seen || "") > Date.now() - 120000);
     })();
     return () => {
       cancelled = true;
@@ -265,7 +270,8 @@ export function UserActionMenu({
   };
 
   const inviteToGame = async () => {
-    if (!user || !userId || busy || !acceptsGameInvites) return;
+    if (!user || !userId || busy || !acceptsGameInvites || targetPlaying) return;
+    if (isLeaderboardBotId(userId) && !canInviteBot(userId, Date.now())) return;
 
     if (!isPremium && (profile?.game_credits || 0) + (profile?.bonus_credits || 0) <= 0) {
       playSound("buttonClick");
@@ -419,8 +425,8 @@ export function UserActionMenu({
               icon={Gamepad2}
               tone="game"
               label="Oyuna Davet Et"
-              title={acceptsGameInvites ? undefined : "Oyun davetlerini kapattı"}
-              disabled={busy || !acceptsGameInvites}
+              title={targetPlaying ? "Şu anda oyunda" : acceptsGameInvites ? undefined : "Oyun davetlerini kapattı"}
+              disabled={busy || !acceptsGameInvites || targetPlaying}
               onClick={inviteToGame}
             />
           </div>

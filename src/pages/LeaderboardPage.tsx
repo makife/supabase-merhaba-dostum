@@ -32,7 +32,7 @@ import MatchBackground from "@/components/MatchBackground";
 import { leaderboardLevel } from "@/utils/leaderboardLevel";
 import LeaderboardPrizeReveal from "@/components/LeaderboardPrizeReveal";
 import { leaderboardWindow } from "@/utils/leaderboardWindow";
-import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
 import { fetchBotTotalScores } from "@/utils/leaderboardBots";
 
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
@@ -379,7 +379,7 @@ const LeaderboardPage = () => {
   };
 
   const renderPlayerStatus = (id: string) => {
-    const playing = inGameUsers.has(id);
+    const playing = isLeaderboardBotId(id) ? isBotPlaying(id, Date.now()) : inGameUsers.has(id);
     if (!playing && !isUserOnline(id) && !(isLeaderboardBotId(id) && isBotOnline(id, Date.now()))) return null;
     const label = playing ? "Oyunda" : "Çevrimiçi";
     return <span className={`leaderboard-status-dot ${playing ? "leaderboard-status-playing" : "leaderboard-status-online"}`} role="img" aria-label={label} title={label} />;

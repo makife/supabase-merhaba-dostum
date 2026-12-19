@@ -9,7 +9,7 @@ export const BOT_READY_MAX_DELAY_MS = 5000;
 export const BOT_OUTGOING_INVITE_GAP_MS = 6 * 60 * 60 * 1000;
 export const BOT_OUTGOING_INVITE_CHANCE = 0.3;
 export const BOT_ONLINE_PERCENT = 22;
-const ONLINE_WINDOW_MS = 10 * 60 * 1000;
+const ONLINE_WINDOW_MS = 3 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
 
 export const isLeaderboardBotId = (id: string | null | undefined): boolean =>
@@ -47,9 +47,16 @@ export const shouldBotSendInvite = (input: {
   return clampRoll(input.roll) < BOT_OUTGOING_INVITE_CHANCE;
 };
 
-/** 10 dakikalık dilimlerde sabit kalan çevrimiçi durumu; herkes aynı anda aynı sonucu görür. */
-export const isBotOnline = (id: string, nowMs: number): boolean =>
-  hashText(`${id}:${Math.floor(nowMs / ONLINE_WINDOW_MS)}`) % 100 < BOT_ONLINE_PERCENT;
+/** Kimliğe göre kaydırılan zaman dilimleri: durumlar birlikte değil, ayrı ayrı değişir. */
+export const botPresence = (id: string, nowMs: number): "offline" | "online" | "playing" => {
+  const offset = hashText(`${id}:offset`) % ONLINE_WINDOW_MS;
+  const window = Math.floor((nowMs + offset) / ONLINE_WINDOW_MS);
+  const roll = hashText(`presence:${window}:${id}:state`) % 100;
+  return roll < 8 ? "playing" : roll < BOT_ONLINE_PERCENT ? "online" : "offline";
+};
+export const isBotOnline = (id: string, nowMs: number): boolean => botPresence(id, nowMs) !== "offline";
+export const isBotPlaying = (id: string, nowMs: number): boolean => botPresence(id, nowMs) === "playing";
+export const canInviteBot = (id: string, nowMs: number): boolean => !isBotPlaying(id, nowMs);
 
 export const botLastSeenIso = (id: string, nowMs: number): string => {
   if (isBotOnline(id, nowMs)) return new Date(nowMs).toISOString();

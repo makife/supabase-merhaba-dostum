@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
-import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
 import { fetchProfileRow, requestBotFriendResolution } from "@/utils/leaderboardBots";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -331,7 +331,7 @@ const ProfilePage = () => {
         .maybeSingle();
 
       if (data) {
-        setProfileInGame(!!activityData);
+        setProfileInGame(isLeaderboardBotId(viewedUserId) ? isBotPlaying(viewedUserId, Date.now()) : !!activityData);
         const levelData = calculateLevel(data.total_score || 0);
         const username = data.username || user?.email?.split("@")[0] || "Oyuncu";
 
@@ -631,7 +631,8 @@ const ProfilePage = () => {
       const { data } = profileResult;
 
       if (data) {
-        setProfileInGame(!!activityResult.data);
+        setProfileInGame(isLeaderboardBotId(viewedUserId) ? isBotPlaying(viewedUserId, Date.now()) : !!activityResult.data);
+        if (isLeaderboardBotId(viewedUserId)) setIsUserOnline(isBotOnline(viewedUserId, Date.now()));
         const levelData = calculateLevel(data.total_score || 0);
         const username = data.username || user?.email?.split("@")[0] || "Oyuncu";
 

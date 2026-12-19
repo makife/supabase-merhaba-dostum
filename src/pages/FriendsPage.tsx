@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
 import { BOT_MESSAGE_NOTICE, fetchBotSummaries, requestBotFriendResolution } from "@/utils/leaderboardBots";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -149,6 +149,7 @@ const FriendsPage = () => {
       botMap.forEach((bot, id) => {
         profileMap.set(id, bot);
         if (isBotOnline(id, Date.now())) onlineSet.add(id);
+        if (isBotPlaying(id, Date.now())) inGameSet.add(id);
       });
       if (data.some((f) => f.status === "pending" && f.user_id === user.id && isLeaderboardBotId(f.friend_id))) {
         requestBotFriendResolution();

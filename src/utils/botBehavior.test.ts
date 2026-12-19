@@ -6,6 +6,8 @@ import {
   botInviteDelayMs,
   botLastSeenIso,
   isBotOnline,
+  botPresence,
+  canInviteBot,
   isLeaderboardBotId,
   shouldBotSendInvite,
 } from "./botBehavior";
@@ -43,7 +45,19 @@ describe("leaderboard bot behaviour", () => {
     const ids = Array.from({ length: 225 }, (_, i) => `b07b07b0-0000-4000-8000-${String(i).padStart(12, "0")}`);
     const online = ids.filter((id) => isBotOnline(id, NOW)).length;
     assert.ok(online > 20 && online < 90, `online=${online}`);
-    assert.equal(isBotOnline(ids[0], NOW), isBotOnline(ids[0], NOW + 60_000));
+
     for (const id of ids) assert.ok(Date.parse(botLastSeenIso(id, NOW)) <= NOW);
   });
+});
+
+test("bot states vary over time and include playing, online and offline", () => {
+  const states = new Set(Array.from({ length: 120 }, (_, i) => botPresence("b07b07b0-0000-4000-8000-000000000001", NOW + i * 180000)));
+  assert.deepEqual([...states].sort(), ["offline", "online", "playing"]);
+});
+test("a blue-dot bot cannot receive an invite, other states can", () => {
+  for (let i = 0; i < 120; i++) {
+    const now = NOW + i * 180000;
+    const id = "b07b07b0-0000-4000-8000-000000000001";
+    assert.equal(canInviteBot(id, now), botPresence(id, now) !== "playing");
+  }
 });
