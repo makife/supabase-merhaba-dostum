@@ -40,6 +40,8 @@ class LeaderboardBotTests(unittest.TestCase):
         cls.sql("CREATE SCHEMA auth; CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;")
         own_source=next(p.read_text() for p in reversed(files) if 'CREATE FUNCTION public.get_my_leaderboard_entry' in p.read_text())
         cls.sql(own_source)
+        cls.sql("CREATE TABLE friendships(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL,friend_id uuid NOT NULL,status text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT now(),UNIQUE(user_id,friend_id)); CREATE TABLE notifications(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid,type text NOT NULL,message text NOT NULL,is_read boolean,related_id text,created_at timestamptz DEFAULT now());")
+        cls.sql(next(p.read_text() for p in reversed(files) if 'CREATE FUNCTION public.resolve_bot_friend_requests' in p.read_text()))
 
     @classmethod
     def tearDownClass(cls):
@@ -86,7 +88,29 @@ class LeaderboardBotTests(unittest.TestCase):
     def test_privileges_and_public_labels(self):
         self.assertEqual(self.sql("SELECT has_table_privilege('authenticated','leaderboard_bots','UPDATE');"),'f')
         self.assertEqual(self.sql("SELECT has_function_privilege('anon','leaderboard_prize_slots(text,date)','EXECUTE');"),'f')
-        self.assertEqual(self.sql("SELECT count(*) FROM competitive_leaderboard('weekly','2026-12-14','2026-12-19',300) WHERE is_bot AND username NOT LIKE '% · Bot';"),'0')
+        self.assertEqual(self.sql("SELECT count(*) FROM competitive_leaderboard('weekly','2026-12-14','2026-12-19',300) WHERE is_bot AND username ILIKE '%bot%';"),'0')
+        self.assertEqual(self.sql("SELECT has_function_privilege('anon','resolve_bot_friend_requests()','EXECUTE')::text||has_function_privilege('anon','get_leaderboard_bot_profile(uuid)','EXECUTE')::text;"),'falsefalse')
+
+    def as_user(self,user,query):
+        return self.sql(f"SET request.jwt.claim.sub='{user}'; {query}")
+    def test_bot_profile_matches_leaderboard_progress(self):
+        bot=self.sql("SELECT id FROM leaderboard_bots ORDER BY seed LIMIT 1;")
+        self.assertEqual(self.sql(f"SELECT get_leaderboard_bot_profile('{bot}') IS NULL;"),'t')
+        row=self.as_user(A,f"SELECT (p->>'total_score')::bigint>=t.score, (p->>'total_games')::bigint>=t.games_played, (p->>'wins')::bigint+(p->>'losses')::bigint=(p->>'total_games')::bigint, p->>'username'=b.username FROM leaderboard_bots b, get_leaderboard_bot_profile(b.id) p, leaderboard_bot_totals(b.simulation_start,((now() AT TIME ZONE 'Europe/Istanbul')::date+1),now()) t WHERE b.id='{bot}' AND t.user_id=b.id;")
+        self.assertEqual(row,'t|t|t|t')
+        base=self.as_user(A,f"SELECT ((p->>'total_games')::bigint-t.games_played) BETWEEN 0 AND 419 FROM get_leaderboard_bot_profile('{bot}') p, leaderboard_bot_totals('2026-01-01',((now() AT TIME ZONE 'Europe/Istanbul')::date+1),now()) t WHERE t.user_id='{bot}';")
+        self.assertEqual(base,'t')
+    def test_bot_friend_requests_are_answered_only_for_the_sender_after_a_wait(self):
+        self.sql("TRUNCATE friendships,notifications;")
+        self.sql(f"INSERT INTO friendships(user_id,friend_id,status,created_at) SELECT '{A}',id,'pending',now()-interval '10 minutes' FROM leaderboard_bots ORDER BY seed LIMIT 60; INSERT INTO friendships(user_id,friend_id,status,created_at) SELECT '{B}',id,'pending',now()-interval '10 minutes' FROM leaderboard_bots ORDER BY seed LIMIT 1; INSERT INTO friendships(user_id,friend_id,status,created_at) VALUES('{A}','{C}','pending',now()-interval '10 minutes'); INSERT INTO friendships(user_id,friend_id,status) SELECT '{A}',id,'pending' FROM leaderboard_bots ORDER BY seed DESC LIMIT 1;")
+        self.assertEqual(self.as_user(A,"SELECT resolve_bot_friend_requests()::text;"),'{"pending": 1, "resolved": 60}')
+        accepted=int(self.sql(f"SELECT count(*) FROM friendships WHERE user_id='{A}' AND status='accepted';"))
+        self.assertTrue(25<=accepted<=55,accepted)
+        self.assertEqual(self.sql(f"SELECT count(*) FROM notifications WHERE user_id='{A}' AND type='friend_request_accepted';"),str(accepted))
+        self.assertEqual(self.sql(f"SELECT count(*) FROM friendships WHERE user_id='{A}' AND status='pending';"),'2')
+        self.assertEqual(self.sql(f"SELECT status FROM friendships WHERE user_id='{B}';"),'pending')
+        self.assertEqual(self.sql(f"SELECT status FROM friendships WHERE user_id='{A}' AND friend_id='{C}';"),'pending')
+        self.assertEqual(self.as_user(A,"SELECT resolve_bot_friend_requests()::text;"),'{"pending": 1, "resolved": 0}')
 
     def test_scheduler_ticket_is_single_use_fresh_and_private(self):
         self.sql("INSERT INTO leaderboard_award_tickets(ticket_hash) VALUES(md5('one-use')); INSERT INTO leaderboard_award_tickets(ticket_hash,created_at) VALUES(md5('old'),now()-interval '6 minutes');")

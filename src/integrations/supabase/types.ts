@@ -2321,6 +2321,7 @@ export type Database = {
           win_count: number
         }[]
       }
+      get_leaderboard_bot_profile: { Args: { p_bot_id: string }; Returns: Json }
       get_message_report_count: {
         Args: { p_message_id: string; p_message_type: string }
         Returns: number
@@ -2506,6 +2507,10 @@ export type Database = {
       reset_daily_games: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      resolve_bot_friend_requests: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
       }
       save_memory_game_play: {
         Args: { p_joker_given: string; p_moves: number; p_user_id: string }

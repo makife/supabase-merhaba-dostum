@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
+import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { fetchProfileRow, requestBotFriendResolution } from "@/utils/leaderboardBots";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -304,7 +306,7 @@ const ProfilePage = () => {
       if (!viewedUserId) return;
 
       const [{ data }, tournamentStats] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", viewedUserId).maybeSingle(),
+        fetchProfileRow(viewedUserId),
         fetchTournamentStats(),
       ]);
 
@@ -317,7 +319,7 @@ const ProfilePage = () => {
 
       const presenceLastSeen = parseProfileTimestamp(presenceData?.last_seen);
       const isOnlineNow = !!presenceData?.is_online && presenceLastSeen !== null && presenceLastSeen >= oneMinuteAgo;
-      setIsUserOnline(isOnlineNow);
+      setIsUserOnline(isLeaderboardBotId(viewedUserId) ? isBotOnline(viewedUserId, Date.now()) : isOnlineNow);
 
       // 🔵 In-game freshness check via player_activities; profiles.in_game tek başına stale kalabiliyor
       const inGameThreshold = getInGameActivityThreshold();
@@ -616,7 +618,7 @@ const ProfilePage = () => {
     try {
       const inGameThreshold = getInGameActivityThreshold();
       const [profileResult, tournamentStats, activityResult] = await Promise.all([
-        supabase.from("profiles").select("*").eq("id", viewedUserId).maybeSingle(),
+        fetchProfileRow(viewedUserId),
         fetchTournamentStats(),
         supabase
           .from("player_activities")
@@ -916,7 +918,7 @@ const ProfilePage = () => {
     if (!viewedUserId) return;
 
     try {
-      const { data } = await supabase.from("profiles").select("*").eq("id", viewedUserId).single();
+      const { data } = await fetchProfileRow(viewedUserId);
 
       const tournamentStats = await fetchTournamentStats();
 
@@ -1550,8 +1552,10 @@ const FriendRequestSection = ({
         setFriendshipId(data.id);
         console.log("✅ friendshipId set:", data.id, "status:", data.status);
         if (data.status === "accepted") setFriendshipStatus("accepted");
-        else if (data.status === "pending" && data.user_id === userId) setFriendshipStatus("pending_sent");
-        else if (data.status === "pending") setFriendshipStatus("pending_received");
+        else if (data.status === "pending" && data.user_id === userId) {
+          setFriendshipStatus("pending_sent");
+          if (isLeaderboardBotId(viewedUserId)) requestBotFriendResolution();
+        } else if (data.status === "pending") setFriendshipStatus("pending_received");
       } else {
         console.log("❌ Friendship bulunamadı");
         setFriendshipStatus("none");
@@ -1592,6 +1596,12 @@ const FriendRequestSection = ({
       else toast.error("Davet gönderilemedi");
     } else {
       toast.success("Arkadaşlık daveti gönderildi! 🤝");
+
+      if (isLeaderboardBotId(viewedUserId)) {
+        setFriendshipStatus("pending_sent");
+        requestBotFriendResolution();
+        return;
+      }
 
       const { data: myProfile } = await supabase.from("profiles").select("username").eq("id", userId).single();
       const senderName = myProfile?.username || "Bir oyuncu";

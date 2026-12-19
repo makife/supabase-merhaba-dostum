@@ -10,6 +10,14 @@ import { UserAvatar } from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { User, UserPlus, MessageCircle, Gamepad2, Check, Clock } from "lucide-react";
 import { toast } from "sonner";
+import { botInviteDecision, botInviteDelayMs, isLeaderboardBotId } from "@/utils/botBehavior";
+import {
+  BOT_MESSAGE_NOTICE,
+  requestBotFriendResolution,
+  resolveBotFriendRequests,
+  savePendingBotInvite,
+} from "@/utils/leaderboardBots";
+import { getOrCreateInviteRoom } from "@/utils/privateInviteRoom";
 
 export interface AnchorRect {
   top: number;
@@ -139,6 +147,7 @@ export function UserActionMenu({
     }
     let cancelled = false;
     (async () => {
+      if (isLeaderboardBotId(userId)) await resolveBotFriendRequests();
       const { data } = await supabase
         .from("friendships")
         .select("id, user_id, friend_id, status")
@@ -159,6 +168,10 @@ export function UserActionMenu({
 
   useEffect(() => {
     if (!open || !userId || isSelf) return;
+    if (isLeaderboardBotId(userId)) {
+      setAcceptsGameInvites(true);
+      return;
+    }
     let cancelled = false;
     (async () => {
       const { data } = await supabase
@@ -195,6 +208,10 @@ export function UserActionMenu({
     if (error) {
       if (error.code === "23505") toast.error("Zaten bir davet mevcut");
       else toast.error("Davet gönderilemedi");
+    } else if (isLeaderboardBotId(userId)) {
+      toast.success("Arkadaşlık daveti gönderildi! 🤝");
+      setStatus("pending_sent");
+      requestBotFriendResolution();
     } else {
       const { data: myProfile } = await supabase
         .from("profiles")
@@ -218,6 +235,11 @@ export function UserActionMenu({
   const sendMessage = async () => {
     if (!user || !userId || busy) return;
     playSound("buttonClick");
+    if (isLeaderboardBotId(userId)) {
+      toast.info(BOT_MESSAGE_NOTICE);
+      close();
+      return;
+    }
     setBusy(true);
     try {
       const participants = [user.id, userId].sort();
@@ -242,15 +264,6 @@ export function UserActionMenu({
     setBusy(false);
   };
 
-  const generateRoomCode = () => {
-    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-    let result = "";
-    for (let i = 0; i < 6; i++) {
-      result += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
-    return result;
-  };
-
   const inviteToGame = async () => {
     if (!user || !userId || busy || !acceptsGameInvites) return;
 
@@ -265,57 +278,20 @@ export function UserActionMenu({
     playSound("buttonClick");
     setBusy(true);
     try {
-      // Zaten bekleyen (waiting) bir odan varsa yeni oda açmak yerine ona davet gönder,
-      // böylece art arda birden fazla kişiye davet gönderince sahipsiz odalar birikmez.
-      const { data: existingRoom } = await supabase
-        .from("game_rooms")
-        .select("id, room_code")
-        .eq("host_id", user.id)
-        .eq("status", "waiting")
-        .eq("game_mode", "private-room")
-        .gte("created_at", new Date(Date.now() - 30 * 60 * 1000).toISOString())
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const { roomCode: shortCode } = await getOrCreateInviteRoom(user.id);
 
-      let shortCode: string;
-
-      if (existingRoom?.room_code) {
-        shortCode = existingRoom.room_code;
-      } else {
-        const roomId = crypto.randomUUID();
-        shortCode = generateRoomCode();
-
-        localStorage.setItem(`room_${shortCode}`, roomId);
-        localStorage.setItem(`room_type_${shortCode}`, "timed");
-
-        const letterPool = [
-          "A", "A", "E", "E", "İ", "İ", "I", "O", "U", "L", "L", "N", "R", "K", "M",
-          "T", "S", "D", "Y", "B", "C", "Ç", "F", "G", "Ğ", "H", "P", "Ş", "V", "Z",
-        ];
-        const grid: string[] = [];
-        for (let i = 0; i < 16; i++) {
-          grid.push(letterPool[Math.floor(Math.random() * letterPool.length)]);
-        }
-
-        const { error: roomError } = await supabase.from("game_rooms").insert({
-          id: roomId,
-          room_code: shortCode,
-          host_id: user.id,
-          game_mode: "private-room",
-          game_type_new: "timed",
-          status: "waiting",
-          max_players: 2,
-          time_limit: 120,
-          max_score: 0,
-          current_grid: grid,
+      if (isLeaderboardBotId(userId)) {
+        savePendingBotInvite(shortCode, {
+          botId: userId,
+          name: username || "Oyuncu",
+          avatar: avatarUrl || null,
+          decision: botInviteDecision(Math.random()),
+          decideAt: Date.now() + botInviteDelayMs(Math.random()),
         });
-        if (roomError) throw roomError;
-
-        await supabase.from("game_participants").insert({
-          room_id: roomId,
-          user_id: user.id,
-        });
+        toast.success("Oyun daveti gönderildi! 🎮");
+        close();
+        navigate(`/private-room/waiting/${shortCode}`);
+        return;
       }
 
       const { data: myProfile } = await supabase

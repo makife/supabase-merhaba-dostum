@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { botInviteDecision, botInviteDelayMs, isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { fetchBotSummaries, savePendingBotInvite } from "@/utils/leaderboardBots";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSmartNotifications } from "@/hooks/useSmartNotifications";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -58,18 +60,22 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
 
       const twoMinutesAgo = new Date(Date.now() - 120 * 1000).toISOString();
       const activeSince = getInGameActivityThreshold();
-      const [{ data: profiles }, { data: presenceData }, { data: activityData }] = await Promise.all([
+      const [{ data: profiles }, { data: presenceData }, { data: activityData }, botMap] = await Promise.all([
         supabase.from("profiles").select("id, username, avatar_url, in_game").in("id", friendIds),
         supabase.from("user_presence").select("user_id").in("user_id", friendIds).gte("last_seen", twoMinutesAgo),
         supabase.from("player_activities").select("player_id").in("player_id", friendIds).gte("last_action_time", activeSince),
+        fetchBotSummaries(friendIds),
       ]);
 
       const onlineSet = new Set(presenceData?.map((p) => p.user_id) || []);
+      botMap.forEach((_bot, id) => {
+        if (isBotOnline(id, Date.now())) onlineSet.add(id);
+      });
       const inGameSet = new Set<string>([
         ...((activityData || []).map((a) => a.player_id).filter(Boolean) as string[]),
       ]);
 
-      const items: Friend[] = (profiles || []).map((p) => {
+      const items: Friend[] = [...(profiles || []), ...Array.from(botMap.values())].map((p) => {
         return {
           id: p.id,
           username: p.username || "Oyuncu",
@@ -109,6 +115,20 @@ const FriendInviteDialog = ({ open, onOpenChange, roomCode, gameType, variant = 
       return;
     }
     setSendingId(friend.id);
+
+    if (isLeaderboardBotId(friend.id)) {
+      savePendingBotInvite(roomCode, {
+        botId: friend.id,
+        name: friend.username,
+        avatar: friend.avatar_url || null,
+        decision: botInviteDecision(Math.random()),
+        decideAt: Date.now() + botInviteDelayMs(Math.random()),
+      });
+      setInvitedIds((prev) => new Set(prev).add(friend.id));
+      toast.success(`${friend.username} adlı arkadaşına davet gönderildi!`);
+      setSendingId(null);
+      return;
+    }
 
     try {
       // Check if this friend has rejected an invite for this room code recently (within 10 minutes)

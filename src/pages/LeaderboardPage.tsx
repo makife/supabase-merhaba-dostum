@@ -32,7 +32,7 @@ import MatchBackground from "@/components/MatchBackground";
 import { leaderboardLevel } from "@/utils/leaderboardLevel";
 import LeaderboardPrizeReveal from "@/components/LeaderboardPrizeReveal";
 import { leaderboardWindow } from "@/utils/leaderboardWindow";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
 
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
 import liderArmaLoadingAnim from "@/assets/liderArmaLoading.json";
@@ -98,14 +98,8 @@ const LeaderboardPage = () => {
   const [liderLoadingAnim, setLiderLoadingAnim] = useState<any>(null);
   const [menuTarget, setMenuTarget] = useState<LeaderboardEntry | null>(null);
   const [menuAnchorRect, setMenuAnchorRect] = useState<AnchorRect | null>(null);
-  const [botProfile, setBotProfile] = useState<LeaderboardEntry | null>(null);
 
   const openUserMenu = (leader: LeaderboardEntry, e: React.MouseEvent<HTMLElement>) => {
-    if (leader.user_id.startsWith("b07b07b0-")) {
-      playSound("buttonClick");
-      setBotProfile(leader);
-      return;
-    }
     playSound("buttonClick");
     setMenuAnchorRect(e.currentTarget.getBoundingClientRect());
     setMenuTarget(leader);
@@ -369,7 +363,7 @@ const LeaderboardPage = () => {
 
   const renderPlayerStatus = (id: string) => {
     const playing = inGameUsers.has(id);
-    if (!playing && !isUserOnline(id)) return null;
+    if (!playing && !isUserOnline(id) && !(isLeaderboardBotId(id) && isBotOnline(id, Date.now()))) return null;
     const label = playing ? "Oyunda" : "Çevrimiçi";
     return <span className={`leaderboard-status-dot ${playing ? "leaderboard-status-playing" : "leaderboard-status-online"}`} role="img" aria-label={label} title={label} />;
   };
@@ -639,7 +633,6 @@ const LeaderboardPage = () => {
           </div>
 
 
-          <p className="leaderboard-muted mt-3 text-center text-xs">Botlar simülasyondur. İlk üçte bot varsa o sıranın ödülü verilmez.</p>
 
           {/* Tabs */}
           <div className="mt-3">
@@ -815,26 +808,6 @@ const LeaderboardPage = () => {
         anchorRect={menuAnchorRect}
         fromRoute="/leaderboard"
       />
-      <Dialog open={!!botProfile} onOpenChange={(open) => { if (!open) setBotProfile(null); }}>
-        <DialogContent className="profile-theme profile-dialog w-[calc(100%-2rem)] max-w-sm">
-          <DialogTitle className="profile-dialog-title">Profil</DialogTitle>
-          <DialogDescription>Simülasyon oyuncusu · {activeTab === "weekly" ? "Bu hafta" : activeTab === "monthly" ? "Bu ay" : "Sezon"}</DialogDescription>
-          {botProfile && <div className="flex flex-col items-center gap-4">
-            <Avatar className="h-24 w-24">
-              <AvatarImage src={botProfile.avatar_url || undefined} alt={botProfile.username} />
-              <AvatarFallback>{botProfile.username.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <h2 className="text-xl font-bold">{botProfile.username}</h2>
-            <div className="grid grid-cols-2 gap-4 w-full text-center">
-              <div><strong>{botProfile.rank}</strong><p>Sıra</p></div>
-              <div><strong>{formatCompactNumber(botProfile.score)}</strong><p>Puan</p></div>
-              <div><strong>{botProfile.games_played}</strong><p>Oyun</p></div>
-              <div><strong>{botProfile.wins}</strong><p>Zafer</p></div>
-            </div>
-            <p className="text-sm text-center">Bu profilin puan ve oyunları simülasyondur. Mesaj ve oyun daveti alamaz.</p>
-          </div>}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };

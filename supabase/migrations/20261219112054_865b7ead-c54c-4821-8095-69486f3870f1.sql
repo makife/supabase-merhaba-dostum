@@ -1,0 +1,1 @@
+ALTER FUNCTION public.get_leaderboard_bot_profile(uuid) SECURITY INVOKER;

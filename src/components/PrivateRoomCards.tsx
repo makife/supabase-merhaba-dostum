@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { botReadyDelayMs } from "@/utils/botBehavior";
+import {
+  BOT_INVITE_EVENT,
+  clearPendingBotInvite,
+  readPendingBotInvite,
+  saveBotMatchIdentity,
+  type PendingBotInvite,
+} from "@/utils/leaderboardBots";
 import Lottie from "lottie-react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -108,6 +116,19 @@ const PrivateRoomCards = ({
   const [friendLeftAnim, setFriendLeftAnim] = useState(false);
   const navigatedRef = useRef(false);
   const prevOpponentJoinedRef = useRef(false);
+  // Davet edilen hazır oyuncu: yanıtı gecikmeyle gelir, kabul ederse odaya katılıp hazır olur
+  const [botInvite, setBotInvite] = useState<PendingBotInvite | null>(null);
+  const [botArrived, setBotArrived] = useState(false);
+  const botInviteRef = useRef<PendingBotInvite | null>(null);
+  botInviteRef.current = botInvite;
+
+  useEffect(() => {
+    if (!roomCode) return;
+    const load = () => setBotInvite(readPendingBotInvite(roomCode));
+    load();
+    window.addEventListener(BOT_INVITE_EVENT, load);
+    return () => window.removeEventListener(BOT_INVITE_EVENT, load);
+  }, [roomCode]);
 
 
   // --- Bekleyen oda kontrolü ---
@@ -322,7 +343,7 @@ const PrivateRoomCards = ({
       setParticipants(data);
       const real = data.filter((p) => !p.is_bot);
       const hasReadyBot = data.some((p) => p.is_bot && p.is_ready);
-      const allReady = botRematch
+      const allReady = botRematch || (botInviteRef.current && hasReadyBot && real.length < 2)
         ? real.length >= 1 && hasReadyBot && real.every((p) => p.is_ready)
         : real.length >= 2 && real.every((p) => p.is_ready);
       if (allReady && !navigatedRef.current) {
@@ -364,6 +385,7 @@ const PrivateRoomCards = ({
   };
 
   const handleLeave = async () => {
+    if (roomCode) clearPendingBotInvite(roomCode);
     if (roomId && user) {
       await supabase.from("game_participants").delete().eq("room_id", roomId).eq("user_id", user.id);
     }
@@ -373,10 +395,52 @@ const PrivateRoomCards = ({
   const real = participants.filter((p) => !p.is_bot);
   const bot = participants.find((p) => p.is_bot);
   const humanOpponent = real.find((p) => p.user_id !== user?.id);
-  const opponent = humanOpponent || (botRematch ? bot : undefined);
+  const invitedBotHere = Boolean(botInvite) && !humanOpponent && (botArrived || Boolean(bot));
+  const botMode = botRematch || invitedBotHere;
+  const opponent =
+    humanOpponent ||
+    (botMode ? bot || (invitedBotHere ? { user_id: null, is_ready: false, is_bot: true } : undefined) : undefined);
   const opponentJoined = Boolean(opponent);
-  const opponentReady = Boolean(opponent?.is_ready) || Boolean(botRematch && bot);
+  const opponentReady = Boolean(opponent?.is_ready) || Boolean(botMode && bot);
   const opponentUserId = humanOpponent?.user_id || null;
+  const hasHumanOpponent = Boolean(humanOpponent);
+  const hasBotParticipant = Boolean(bot);
+
+  useEffect(() => {
+    if (!botInvite || !roomId || !roomCode || step !== "waiting") return;
+    if (hasHumanOpponent) {
+      clearPendingBotInvite(roomCode);
+      return;
+    }
+    if (hasBotParticipant) return;
+    let readyTimer: number | undefined;
+    const decideTimer = window.setTimeout(() => {
+      if (botInvite.decision === "reject") {
+        sonnerToast("❌ Davet Reddedildi", { description: `❌ ${botInvite.name} davetini reddetti.`, duration: 5000 });
+        clearPendingBotInvite(roomCode);
+        return;
+      }
+      sonnerToast("✅ Davet Kabul Edildi", { description: `✅ ${botInvite.name} davetini kabul etti!`, duration: 5000 });
+      setBotArrived(true);
+      readyTimer = window.setTimeout(async () => {
+        saveBotMatchIdentity(roomId, botInvite);
+        await supabase
+          .from("game_participants")
+          .insert({ room_id: roomId, user_id: null, score: 0, is_bot: true, is_ready: true });
+      }, botReadyDelayMs(Math.random()));
+    }, Math.max(0, botInvite.decideAt - Date.now()));
+    return () => {
+      window.clearTimeout(decideTimer);
+      if (readyTimer) window.clearTimeout(readyTimer);
+    };
+  }, [botInvite, roomId, roomCode, step, hasHumanOpponent, hasBotParticipant]);
+
+  useEffect(() => {
+    if (!botInvite) setBotArrived(false);
+  }, [botInvite]);
+
+  const shownOpponent =
+    invitedBotHere && botInvite ? { avatar_url: botInvite.avatar, username: botInvite.name } : opponentProfile;
 
   useEffect(() => {
     if (opponentJoined && !prevOpponentJoinedRef.current) {
@@ -574,10 +638,10 @@ const PrivateRoomCards = ({
             {opponentJoined ? (
               <div className="relative w-full h-full flex items-center justify-center">
                 <div className="relative w-full h-full rounded-2xl overflow-hidden bg-white">
-                  {opponentProfile?.avatar_url ? (
+                  {shownOpponent?.avatar_url ? (
                     <img
-                      src={opponentProfile.avatar_url}
-                      alt={opponentProfile.username || "Rakip"}
+                      src={shownOpponent.avatar_url}
+                      alt={shownOpponent.username || "Rakip"}
                       className={`w-full h-full object-cover select-none pointer-events-none transition-all duration-300 ${
                         opponentReady ? "opacity-40 saturate-50" : ""
                       }`}
@@ -588,7 +652,7 @@ const PrivateRoomCards = ({
                         opponentReady ? "opacity-40 saturate-50" : ""
                       }`}
                     >
-                      {(opponentProfile?.username || "R").charAt(0).toUpperCase()}
+                      {(shownOpponent?.username || "R").charAt(0).toUpperCase()}
                     </div>
                   )}
                 </div>

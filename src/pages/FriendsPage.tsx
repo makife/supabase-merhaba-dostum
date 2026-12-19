@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { isBotOnline, isLeaderboardBotId } from "@/utils/botBehavior";
+import { BOT_MESSAGE_NOTICE, fetchBotSummaries, requestBotFriendResolution } from "@/utils/leaderboardBots";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -134,15 +136,23 @@ const FriendsPage = () => {
 
       const oneMinuteAgo = new Date(Date.now() - 120 * 1000).toISOString();
       const activeSince = getInGameActivityThreshold();
-      const [{ data: profiles }, { data: presenceData }, { data: activityData }] = await Promise.all([
+      const [{ data: profiles }, { data: presenceData }, { data: activityData }, botMap] = await Promise.all([
         supabase.from("profiles").select("id, username, avatar_url, premium_until").in("id", friendIds),
         supabase.from("user_presence").select("user_id, last_seen").in("user_id", friendIds).gte("last_seen", oneMinuteAgo),
         supabase.from("player_activities").select("player_id").in("player_id", friendIds).gte("last_action_time", activeSince),
+        fetchBotSummaries(friendIds),
       ]);
 
       const onlineSet = new Set(presenceData?.map((p) => p.user_id) || []);
       const inGameSet = new Set((activityData || []).map((a) => a.player_id).filter(Boolean));
-      const profileMap = new Map(profiles?.map((p) => [p.id, p]) || []);
+      const profileMap = new Map<string, any>(profiles?.map((p) => [p.id, p]) || []);
+      botMap.forEach((bot, id) => {
+        profileMap.set(id, bot);
+        if (isBotOnline(id, Date.now())) onlineSet.add(id);
+      });
+      if (data.some((f) => f.status === "pending" && f.user_id === user.id && isLeaderboardBotId(f.friend_id))) {
+        requestBotFriendResolution();
+      }
 
       const items: FriendItem[] = data.map((f) => {
         const friendId = f.user_id === user.id ? f.friend_id : f.user_id;
@@ -272,6 +282,10 @@ const FriendsPage = () => {
 
   const handleMessage = async (friendId: string) => {
     if (!user) return;
+    if (isLeaderboardBotId(friendId)) {
+      toast.info(BOT_MESSAGE_NOTICE);
+      return;
+    }
     const participants = [user.id, friendId].sort();
     const chatId = `chat_${participants.join("_")}`;
 

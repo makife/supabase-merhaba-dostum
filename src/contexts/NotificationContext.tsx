@@ -6,6 +6,16 @@ import { toast } from "sonner";
 import { useNavigate } from "react-router-dom";
 import { PremiumGiftDialog } from "@/components/PremiumGiftDialog";
 import { GameInviteCard } from "@/components/GameInviteCard";
+import { shouldBotSendInvite } from "@/utils/botBehavior";
+import {
+  BOT_FRIEND_EVENT,
+  fetchRandomBot,
+  resolveBotFriendRequests,
+  savePendingBotInvite,
+} from "@/utils/leaderboardBots";
+import { getOrCreateInviteRoom } from "@/utils/privateInviteRoom";
+
+const BOT_INVITE_BUSY_ROUTES = ["/game", "/private-room", "/tournament", "/auth", "/market"];
 
 import { autoReconnect } from "@/utils/supabaseAutoReconnect";
 
@@ -128,6 +138,21 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
         return;
       }
 
+      if (notification.botInviter) {
+        const bot = notification.botInviter;
+        const { roomCode: botRoomCode } = await getOrCreateInviteRoom(user.id);
+        savePendingBotInvite(botRoomCode, {
+          botId: bot.id,
+          name: bot.username,
+          avatar: bot.avatar_url,
+          decision: "accept",
+          decideAt: Date.now() + 1200,
+        });
+        closeInviteCard();
+        navigate(`/private-room/waiting/${botRoomCode}`);
+        return;
+      }
+
       await supabase.from("notifications").update({ is_read: true }).eq("id", notification.id);
 
       // Davet edene kabul bildirimi gönder
@@ -161,6 +186,11 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
   const handleRejectInvite = async () => {
     const notification = inviteCard.notification;
     if (!notification || !user || inviteBusy) return;
+    if (notification.botInviter) {
+      toast.info("Davet reddedildi", { duration: 2000 });
+      closeInviteCard();
+      return;
+    }
     setInviteBusy(true);
     try {
       const { data: roomData } = await supabase
@@ -194,6 +224,81 @@ export const NotificationProvider = ({ children }: NotificationProviderProps) =>
       setInviteBusy(false);
     }
   };
+
+  // Hazır oyunculara gönderilen arkadaşlık istekleri: yanıt süresi dolunca sunucuda sonuçlandırılır.
+  // Yalnızca bekleyen istek varken yoklanır; istek kalmayınca durur.
+  useEffect(() => {
+    if (!user) return;
+    let timer: number | undefined;
+    let stopped = false;
+    let running = false;
+    const run = async () => {
+      if (stopped || running) return;
+      running = true;
+      window.clearTimeout(timer);
+      const { pending } = await resolveBotFriendRequests();
+      running = false;
+      if (!stopped && pending > 0) timer = window.setTimeout(run, 20000);
+    };
+    const start = window.setTimeout(run, 6000);
+    window.addEventListener(BOT_FRIEND_EVENT, run);
+    return () => {
+      stopped = true;
+      window.clearTimeout(start);
+      window.clearTimeout(timer);
+      window.removeEventListener(BOT_FRIEND_EVENT, run);
+    };
+  }, [user]);
+
+  // Hazır oyuncular nadiren oyun daveti gönderir (oyuncu maçta/davet kartındayken veya davetleri kapalıyken göndermez).
+  const inviteCardOpenRef = useRef(false);
+  inviteCardOpenRef.current = inviteCard.open;
+  useEffect(() => {
+    if (!user) return;
+    let timer: number | undefined;
+    let stopped = false;
+    const lastKey = `botInviteLastAt:${user.id}`;
+    const attempt = async () => {
+      if (stopped) return;
+      try {
+        const path = window.location.pathname;
+        const busy = inviteCardOpenRef.current || document.hidden || BOT_INVITE_BUSY_ROUTES.some((r) => path.startsWith(r));
+        const lastRaw = Number(localStorage.getItem(lastKey));
+        const { data: me } = await supabase
+          .from("profiles")
+          .select("accepts_game_invites, in_game")
+          .eq("id", user.id)
+          .maybeSingle();
+        const send = shouldBotSendInvite({
+          nowMs: Date.now(),
+          lastInviteAtMs: Number.isFinite(lastRaw) && lastRaw > 0 ? lastRaw : null,
+          roll: Math.random(),
+          acceptsInvites: me?.accepts_game_invites !== false,
+          busy: busy || me?.in_game === true,
+        });
+        if (send && !stopped) {
+          const bot = await fetchRandomBot();
+          if (bot && !stopped && !inviteCardOpenRef.current) {
+            localStorage.setItem(lastKey, String(Date.now()));
+            setInviteCard({
+              open: true,
+              notification: { id: `bot-invite-${Date.now()}`, botInviter: bot },
+              hostUsername: bot.username,
+              hostAvatarUrl: bot.avatar_url,
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Davet denemesi hatası:", err);
+      }
+      if (!stopped) timer = window.setTimeout(attempt, (12 + Math.random() * 13) * 60 * 1000);
+    };
+    timer = window.setTimeout(attempt, (2 + Math.random() * 4) * 60 * 1000);
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [user]);
 
   // Satın alma sırasında toast'u bastırmak için global event dinle
   useEffect(() => {
