@@ -37,6 +37,9 @@ class LeaderboardBotTests(unittest.TestCase):
         ticket_source=next(p.read_text() for p in reversed(files) if 'CREATE TABLE public.leaderboard_award_tickets' in p.read_text())
         cls.sql(ticket_source[:ticket_source.index('CREATE FUNCTION public.dispatch_leaderboard_awards')])
         cls.sql("UPDATE leaderboard_bots SET created_at='2026-01-01',simulation_start='2026-01-01';")
+        cls.sql("CREATE SCHEMA auth; CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;")
+        own_source=next(p.read_text() for p in reversed(files) if 'CREATE FUNCTION public.get_my_leaderboard_entry' in p.read_text())
+        cls.sql(own_source)
 
     @classmethod
     def tearDownClass(cls):
@@ -52,6 +55,20 @@ class LeaderboardBotTests(unittest.TestCase):
         self.sql('TRUNCATE profiles,weekly_stats,monthly_stats;')
     def test_fixed_225_unique_bots(self):
         self.assertEqual(self.sql("SELECT count(*)||','||count(DISTINCT username)||','||count(DISTINCT avatar_url) FROM leaderboard_bots;"),'225,225,70')
+    def seed_ranked_humans(self):
+        self.sql("INSERT INTO profiles SELECT ('00000000-0000-0000-0000-'||lpad(i::text,12,'0'))::uuid,'Player '||i,NULL FROM generate_series(1,1200) i; INSERT INTO weekly_stats SELECT id,date_trunc('week',now() AT TIME ZONE 'Europe/Istanbul')::date,10000000-(row_number() OVER(ORDER BY id))::int,20,10 FROM profiles; INSERT INTO monthly_stats SELECT user_id,date_trunc('month',now() AT TIME ZONE 'Europe/Istanbul')::date,total_score,games_played,games_won FROM weekly_stats;")
+    def test_personal_rank_110_in_all_periods(self):
+        self.seed_ranked_humans()
+        for period in ['weekly','monthly','season']:
+            self.assertEqual(self.sql(f"SET request.jwt.claim.sub='00000000-0000-0000-0000-000000000110'; SELECT rank_position FROM get_my_leaderboard_entry('{period}');"),'110')
+    def test_personal_rank_beyond_1000(self):
+        self.seed_ranked_humans()
+        self.assertEqual(self.sql("SET request.jwt.claim.sub='00000000-0000-0000-0000-000000001100'; SELECT rank_position FROM get_my_leaderboard_entry('weekly');"),'1100')
+    def test_personal_rank_authorization(self):
+        self.seed_ranked_humans()
+        self.assertEqual(self.sql("SELECT count(*) FROM get_my_leaderboard_entry('weekly');"),'0')
+        self.assertEqual(self.sql("SELECT has_function_privilege('anon','get_my_leaderboard_entry(text)','EXECUTE');"),'f')
+        self.assertEqual(self.sql("SET ROLE authenticated; SET request.jwt.claim.sub='00000000-0000-0000-0000-000000000110'; SELECT user_id::text||':'||rank_position FROM get_my_leaderboard_entry('weekly');"),'00000000-0000-0000-0000-000000000110:110')
     def test_monotonic_and_identical_device_results(self):
         self.assertEqual(self.sql("WITH a AS(SELECT * FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-18T10:00:00Z')),b AS(SELECT * FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z')) SELECT count(*) FROM a JOIN b USING(user_id) WHERE b.score<a.score OR b.games_played<a.games_played OR b.games_won<b.games_won OR b.games_won>b.games_played;"),'0')
         self.assertEqual(self.sql("SELECT sum(score) FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z');"),self.sql("SELECT sum(score) FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z');"))

@@ -31,6 +31,8 @@ import {
 import MatchBackground from "@/components/MatchBackground";
 import { leaderboardLevel } from "@/utils/leaderboardLevel";
 import LeaderboardPrizeReveal from "@/components/LeaderboardPrizeReveal";
+import { leaderboardWindow } from "@/utils/leaderboardWindow";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
 import liderArmaLoadingAnim from "@/assets/liderArmaLoading.json";
@@ -96,15 +98,29 @@ const LeaderboardPage = () => {
   const [liderLoadingAnim, setLiderLoadingAnim] = useState<any>(null);
   const [menuTarget, setMenuTarget] = useState<LeaderboardEntry | null>(null);
   const [menuAnchorRect, setMenuAnchorRect] = useState<AnchorRect | null>(null);
+  const [botProfile, setBotProfile] = useState<LeaderboardEntry | null>(null);
 
   const openUserMenu = (leader: LeaderboardEntry, e: React.MouseEvent<HTMLElement>) => {
     if (leader.user_id.startsWith("b07b07b0-")) {
-      toast({ title: "Sıralama Botu", description: "Bu bir simülasyon botudur; mesaj ve oyun daveti alamaz." });
+      playSound("buttonClick");
+      setBotProfile(leader);
       return;
     }
     playSound("buttonClick");
     setMenuAnchorRect(e.currentTarget.getBoundingClientRect());
     setMenuTarget(leader);
+  };
+
+  const fetchOwnEntry = async (period: "season" | "weekly" | "monthly"): Promise<LeaderboardEntry | null> => {
+    if (!user) return null;
+    const { data, error } = await supabase.rpc("get_my_leaderboard_entry", { period_type: period });
+    if (error) throw error;
+    const entry = data?.[0];
+    return entry ? {
+      user_id: entry.user_id, username: entry.username || "Anonim", avatar_url: entry.avatar_url,
+      score: Number(entry.score), games_played: Number(entry.games_played), wins: Number(entry.games_won),
+      rank: Number(entry.rank_position), best_word: null, best_word_score: 0, change: 0,
+    } : null;
   };
 
   // Fetch premium status + in_game status for a list of user IDs
@@ -164,7 +180,7 @@ const LeaderboardPage = () => {
   const fetchAllTimeLeaders = async (force = false) => {
     try {
       const fetcher = async () => {
-        const { data, error } = await supabase.rpc("get_season_leaderboard", { limit_count: 300 });
+        const { data, error } = await supabase.rpc("get_season_leaderboard", { limit_count: 100 });
         if (error) throw error;
         return Array.isArray(data) ? data : [];
       };
@@ -190,7 +206,7 @@ const LeaderboardPage = () => {
       setAllTimeLeaders(allTimeData);
 
       if (user) {
-        const userEntry = allTimeData.find((entry: LeaderboardEntry) => entry.user_id === user.id);
+        const userEntry = allTimeData.find((entry: LeaderboardEntry) => entry.user_id === user.id) || await fetchOwnEntry("season");
         setUserStats((prev) => ({ ...prev, allTime: userEntry || null }));
       }
     } catch (error) {
@@ -203,7 +219,7 @@ const LeaderboardPage = () => {
   const fetchWeeklyLeaders = async (force = false) => {
     try {
       const fetcher = async () => {
-        const { data, error } = await supabase.rpc("get_weekly_leaderboard", { limit_count: 300 });
+        const { data, error } = await supabase.rpc("get_weekly_leaderboard", { limit_count: 100 });
         if (error) throw error;
         return Array.isArray(data) ? data : [];
       };
@@ -229,7 +245,7 @@ const LeaderboardPage = () => {
       setWeeklyLeaders(weeklyData);
 
       if (user) {
-        const userEntry = weeklyData.find((entry: LeaderboardEntry) => entry.user_id === user.id);
+        const userEntry = weeklyData.find((entry: LeaderboardEntry) => entry.user_id === user.id) || await fetchOwnEntry("weekly");
         setUserStats((prev) => ({ ...prev, weekly: userEntry || null }));
       }
     } catch (error) {
@@ -242,7 +258,7 @@ const LeaderboardPage = () => {
   const fetchMonthlyLeaders = async (force = false) => {
     try {
       const fetcher = async () => {
-        const { data, error } = await supabase.rpc("get_monthly_leaderboard", { limit_count: 300 });
+        const { data, error } = await supabase.rpc("get_monthly_leaderboard", { limit_count: 100 });
         if (error) throw error;
         return Array.isArray(data) ? data : [];
       };
@@ -268,7 +284,7 @@ const LeaderboardPage = () => {
       setMonthlyLeaders(monthlyData);
 
       if (user) {
-        const userEntry = monthlyData.find((entry: LeaderboardEntry) => entry.user_id === user.id);
+        const userEntry = monthlyData.find((entry: LeaderboardEntry) => entry.user_id === user.id) || await fetchOwnEntry("monthly");
         setUserStats((prev) => ({ ...prev, monthly: userEntry || null }));
       }
     } catch (error) {
@@ -284,7 +300,7 @@ const LeaderboardPage = () => {
       fetchWeeklyLeaders(force),
       fetchMonthlyLeaders(force),
     ]);
-  }, []);
+  }, [user?.id]);
 
   // Fetch premium status whenever leaders change + poll every 15s for in_game updates
   useEffect(() => {
@@ -292,13 +308,14 @@ const LeaderboardPage = () => {
       ...allTimeLeaders.map(l => l.user_id),
       ...weeklyLeaders.map(l => l.user_id),
       ...monthlyLeaders.map(l => l.user_id),
+      ...Object.values(userStats).filter(Boolean).map(l => l.user_id),
     ];
     const uniqueIds = [...new Set(allUserIds)];
     if (uniqueIds.length === 0) return;
     fetchPremiumStatus(uniqueIds);
     const interval = setInterval(() => fetchPremiumStatus(uniqueIds), IN_GAME_STATUS_POLL_MS);
     return () => clearInterval(interval);
-  }, [allTimeLeaders, weeklyLeaders, monthlyLeaders]);
+  }, [allTimeLeaders, weeklyLeaders, monthlyLeaders, userStats]);
 
   usePageResync(() => handleLeaderboardResync(true), "LeaderboardPage", false);
 
@@ -490,6 +507,8 @@ const LeaderboardPage = () => {
 
 
   const renderLeaderboard = (leaders: LeaderboardEntry[], showChange: boolean, tab: LeaderboardTab) => {
+    const own = tab === "weekly" ? userStats.weekly : tab === "monthly" ? userStats.monthly : userStats.allTime;
+    leaders = leaderboardWindow(leaders, own);
     if (leaders.length === 0) {
       return (
         <div className="text-center py-12">
@@ -524,7 +543,7 @@ const LeaderboardPage = () => {
           const isCurrentUser = leader.user_id === user?.id;
 
           return (
-            <div key={leader.user_id} className={`leaderboard-row ${isCurrentUser ? "leaderboard-row-own" : ""}`}>
+            <div key={leader.user_id} data-testid="leaderboard-row" className={`leaderboard-row ${isCurrentUser ? "leaderboard-row-own" : ""}`}>
               {getRankIcon(leader.rank, tab)}
               <div className="relative flex-shrink-0">
                 <Avatar className="leaderboard-avatar leaderboard-list-avatar cursor-pointer active:scale-95" onClick={(e) => openUserMenu(leader, e)}>
@@ -796,6 +815,26 @@ const LeaderboardPage = () => {
         anchorRect={menuAnchorRect}
         fromRoute="/leaderboard"
       />
+      <Dialog open={!!botProfile} onOpenChange={(open) => { if (!open) setBotProfile(null); }}>
+        <DialogContent className="profile-theme profile-dialog w-[calc(100%-2rem)] max-w-sm">
+          <DialogTitle className="profile-dialog-title">Profil</DialogTitle>
+          <DialogDescription>Simülasyon oyuncusu · {activeTab === "weekly" ? "Bu hafta" : activeTab === "monthly" ? "Bu ay" : "Sezon"}</DialogDescription>
+          {botProfile && <div className="flex flex-col items-center gap-4">
+            <Avatar className="h-24 w-24">
+              <AvatarImage src={botProfile.avatar_url || undefined} alt={botProfile.username} />
+              <AvatarFallback>{botProfile.username.charAt(0)}</AvatarFallback>
+            </Avatar>
+            <h2 className="text-xl font-bold">{botProfile.username}</h2>
+            <div className="grid grid-cols-2 gap-4 w-full text-center">
+              <div><strong>{botProfile.rank}</strong><p>Sıra</p></div>
+              <div><strong>{formatCompactNumber(botProfile.score)}</strong><p>Puan</p></div>
+              <div><strong>{botProfile.games_played}</strong><p>Oyun</p></div>
+              <div><strong>{botProfile.wins}</strong><p>Zafer</p></div>
+            </div>
+            <p className="text-sm text-center">Bu profilin puan ve oyunları simülasyondur. Mesaj ve oyun daveti alamaz.</p>
+          </div>}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

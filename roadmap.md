@@ -261,6 +261,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Bot ilk üçteyse o sıranın ödülü verilmez
 
 ## İlk 100 sıralama ve bot profil kartı
-- [ ] Üç listede ilk 100 ve ilk 100 dışındaki oyuncunun gerçek sıralı son kartı.
-- [ ] Çeşitli takma adlar ve açık simülasyon bilgili, incelenebilir profil kartı.
-- [ ] Kişisel sıra güvenliği, görünüm kuralları ve ekran kontrolü.
+- [x] Üç listede ilk 100 ve ilk 100 dışındaki oyuncunun gerçek sıralı son kartı; kişisel sıra 1000 sınırının ötesinde de hesaplanır.
+- [x] 225 benzersiz takma ad, 157 sayısız ad, başta sayı/alt çizgi/ünlem çeşitleri; bot etiketi korunarak incelenebilir profil kartı.
+- [x] Dört görünüm kuralı ve 12 izole PostgreSQL testi geçti. Üç sekme, 110 sıralı son kart ve profil açılış/kapanışı 393×665 ve 1280×1800 ölçülerinde örnek oturumla doğrulandı; gerçek telefon/hesap denenmedi.
+- Kişisel sıra sorgusu yalnız auth.uid() sahibini döndürür; anonim erişim yoktur. Yetkili fonksiyon uyarısı bu hesap için bilinçlidir, oturum yetkisi izole testte doğrulandı. Önceden mevcut güvenlik bulguları bu istekte değiştirilmedi.

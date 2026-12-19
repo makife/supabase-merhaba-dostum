@@ -57,15 +57,15 @@ export const LB_KEYS = {
 
 export const prefetchLeaderboard = () => {
   prefetch(LB_KEYS.season, async () => {
-    const { data } = await supabase.rpc("get_season_leaderboard", { limit_count: 300 });
+    const { data } = await supabase.rpc("get_season_leaderboard", { limit_count: 100 });
     return Array.isArray(data) ? data : [];
   });
   prefetch(LB_KEYS.weekly, async () => {
-    const { data } = await supabase.rpc("get_weekly_leaderboard", { limit_count: 300 });
+    const { data } = await supabase.rpc("get_weekly_leaderboard", { limit_count: 100 });
     return Array.isArray(data) ? data : [];
   });
   prefetch(LB_KEYS.monthly, async () => {
-    const { data } = await supabase.rpc("get_monthly_leaderboard", { limit_count: 300 });
+    const { data } = await supabase.rpc("get_monthly_leaderboard", { limit_count: 100 });
     return Array.isArray(data) ? data : [];
   });
 };
