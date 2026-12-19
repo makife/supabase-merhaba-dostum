@@ -98,6 +98,10 @@ const LeaderboardPage = () => {
   const [menuAnchorRect, setMenuAnchorRect] = useState<AnchorRect | null>(null);
 
   const openUserMenu = (leader: LeaderboardEntry, e: React.MouseEvent<HTMLElement>) => {
+    if (leader.user_id.startsWith("b07b07b0-")) {
+      toast({ title: "Sıralama Botu", description: "Bu bir simülasyon botudur; mesaj ve oyun daveti alamaz." });
+      return;
+    }
     playSound("buttonClick");
     setMenuAnchorRect(e.currentTarget.getBoundingClientRect());
     setMenuTarget(leader);
@@ -160,7 +164,7 @@ const LeaderboardPage = () => {
   const fetchAllTimeLeaders = async (force = false) => {
     try {
       const fetcher = async () => {
-        const { data, error } = await supabase.rpc("get_season_leaderboard", { limit_count: 50 });
+        const { data, error } = await supabase.rpc("get_season_leaderboard", { limit_count: 300 });
         if (error) throw error;
         return Array.isArray(data) ? data : [];
       };
@@ -199,7 +203,7 @@ const LeaderboardPage = () => {
   const fetchWeeklyLeaders = async (force = false) => {
     try {
       const fetcher = async () => {
-        const { data, error } = await supabase.rpc("get_weekly_leaderboard", { limit_count: 100 });
+        const { data, error } = await supabase.rpc("get_weekly_leaderboard", { limit_count: 300 });
         if (error) throw error;
         return Array.isArray(data) ? data : [];
       };
@@ -238,7 +242,7 @@ const LeaderboardPage = () => {
   const fetchMonthlyLeaders = async (force = false) => {
     try {
       const fetcher = async () => {
-        const { data, error } = await supabase.rpc("get_monthly_leaderboard", { limit_count: 100 });
+        const { data, error } = await supabase.rpc("get_monthly_leaderboard", { limit_count: 300 });
         if (error) throw error;
         return Array.isArray(data) ? data : [];
       };
@@ -615,6 +619,8 @@ const LeaderboardPage = () => {
             <LeaderboardPrizeReveal tab={activeTab as "all-time" | "weekly" | "monthly"} />
           </div>
 
+
+          <p className="leaderboard-muted mt-3 text-center text-xs">Botlar simülasyondur. İlk üçte bot varsa o sıranın ödülü verilmez.</p>
 
           {/* Tabs */}
           <div className="mt-3">

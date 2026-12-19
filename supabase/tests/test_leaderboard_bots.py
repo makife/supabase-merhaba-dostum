@@ -1,0 +1,87 @@
+"""Run the actual rematch migration in an isolated local PostgreSQL cluster.
+No production connection or real player rows are used.
+Usage: python3 supabase/tests/test_rematch_concurrency.py
+"""
+import concurrent.futures
+import json
+import os
+from pathlib import Path
+import pwd
+import shutil
+import subprocess
+import tempfile
+import threading
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+A = '00000000-0000-0000-0000-000000000001'
+B = '00000000-0000-0000-0000-000000000002'
+C = '00000000-0000-0000-0000-000000000003'
+
+class LeaderboardBotTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.folder = Path(tempfile.mkdtemp(prefix='leaderboard-pg-'))
+        cls.prefix=[]
+        if os.geteuid()==0:
+            account=pwd.getpwnam('nobody'); os.chown(cls.folder,account.pw_uid,account.pw_gid)
+            cls.prefix=['runuser','-u','nobody','--']
+        cls.data=cls.folder/'data'
+        cls.execute(['initdb','-D',str(cls.data),'-A','trust','-U','leader_test','--no-locale','--encoding=UTF8'])
+        cls.execute(['pg_ctl','-D',str(cls.data),'-l',str(cls.folder/'server.log'),'-o',f'-k {cls.folder} -p 55440 -h ""','start'])
+        cls.sql("CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role; CREATE TABLE profiles(id uuid PRIMARY KEY,username text,avatar_url text); CREATE TABLE weekly_stats(user_id uuid,week_start date,total_score integer,games_played integer,games_won integer); CREATE TABLE monthly_stats(user_id uuid,month_start date,total_score integer,games_played integer,games_won integer);")
+        files=sorted((ROOT/'supabase/migrations').glob('*.sql'))
+        source=next(p.read_text() for p in reversed(files) if 'CREATE TABLE public.leaderboard_bots' in p.read_text())
+        cls.sql(source)
+        cls.sql("REVOKE ALL ON FUNCTION leaderboard_bot_totals(date,date,timestamptz),leaderboard_prize_slots(text,date) FROM anon,authenticated;")
+        ticket_source=next(p.read_text() for p in reversed(files) if 'CREATE TABLE public.leaderboard_award_tickets' in p.read_text())
+        cls.sql(ticket_source[:ticket_source.index('CREATE FUNCTION public.dispatch_leaderboard_awards')])
+        cls.sql("UPDATE leaderboard_bots SET created_at='2026-01-01',simulation_start='2026-01-01';")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.execute(['pg_ctl','-D',str(cls.data),'stop','-m','fast']);shutil.rmtree(cls.folder)
+    @classmethod
+    def execute(cls,command,**kwargs):
+        command[0]=str(Path(shutil.which(command[0])).resolve())
+        return subprocess.run(cls.prefix+command,check=True,text=True,capture_output=True,**kwargs)
+    @classmethod
+    def sql(cls,query):
+        return cls.execute(['psql','-X','-qAt','-v','ON_ERROR_STOP=1','-h',str(cls.folder),'-p','55440','-U','leader_test','-d','postgres'],input=query).stdout.strip()
+    def setUp(self):
+        self.sql('TRUNCATE profiles,weekly_stats,monthly_stats;')
+    def test_fixed_225_unique_bots(self):
+        self.assertEqual(self.sql("SELECT count(*)||','||count(DISTINCT username)||','||count(DISTINCT avatar_url) FROM leaderboard_bots;"),'225,225,70')
+    def test_monotonic_and_identical_device_results(self):
+        self.assertEqual(self.sql("WITH a AS(SELECT * FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-18T10:00:00Z')),b AS(SELECT * FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z')) SELECT count(*) FROM a JOIN b USING(user_id) WHERE b.score<a.score OR b.games_played<a.games_played OR b.games_won<b.games_won OR b.games_won>b.games_played;"),'0')
+        self.assertEqual(self.sql("SELECT sum(score) FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z');"),self.sql("SELECT sum(score) FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z');"))
+        self.assertEqual(self.sql("WITH a AS(SELECT sum(score) s FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-18T10:00:00Z')),b AS(SELECT sum(score) s FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-19T10:00:00Z')) SELECT b.s>a.s FROM a,b;"),'t')
+    def test_closed_period_stops_growing(self):
+        self.assertEqual(self.sql("SELECT sum(score) FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2026-12-21T00:00:00Z');"),self.sql("SELECT sum(score) FROM leaderboard_bot_totals('2026-12-14','2026-12-21','2027-01-10T00:00:00Z');"))
+    def test_historical_period_has_no_new_bots(self):
+        self.assertEqual(self.sql("SELECT count(*) FROM leaderboard_bot_totals('2025-12-01','2026-01-01','2025-12-31T21:00:00Z');"),'0')
+    def test_season_has_exclusive_upper_bound(self):
+        self.sql("INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000001','Human',NULL); INSERT INTO monthly_stats VALUES('00000000-0000-0000-0000-000000000001','2026-09-01',500000,100,50),('00000000-0000-0000-0000-000000000001','2027-01-01',900000,100,50);")
+        self.assertEqual(self.sql("SELECT score FROM competitive_leaderboard('season','2026-09-01','2027-02-01',300) WHERE NOT is_bot;"),'500000')
+    def test_bot_prize_slot_is_null_and_human_keeps_second(self):
+        self.sql("INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000001','Human',NULL); INSERT INTO weekly_stats SELECT '00000000-0000-0000-0000-000000000001','2026-12-14',(max(score)+min(score))/2,999,0 FROM competitive_leaderboard('weekly','2026-12-14','2026-12-20T21:00:00Z',2);")
+        self.assertEqual(self.sql("SELECT coalesce(user_id::text,'BOT')||':'||rank_position FROM leaderboard_prize_slots('weekly','2026-12-14');").splitlines(),['BOT:1','00000000-0000-0000-0000-000000000001:2','BOT:3'])
+    def test_privileges_and_public_labels(self):
+        self.assertEqual(self.sql("SELECT has_table_privilege('authenticated','leaderboard_bots','UPDATE');"),'f')
+        self.assertEqual(self.sql("SELECT has_function_privilege('anon','leaderboard_prize_slots(text,date)','EXECUTE');"),'f')
+        self.assertEqual(self.sql("SELECT count(*) FROM competitive_leaderboard('weekly','2026-12-14','2026-12-19',300) WHERE is_bot AND username NOT LIKE '% · Bot';"),'0')
+
+    def test_scheduler_ticket_is_single_use_fresh_and_private(self):
+        self.sql("INSERT INTO leaderboard_award_tickets(ticket_hash) VALUES(md5('one-use')); INSERT INTO leaderboard_award_tickets(ticket_hash,created_at) VALUES(md5('old'),now()-interval '6 minutes');")
+        self.assertEqual(self.sql("SELECT consume_leaderboard_award_ticket('unknown');"),'f')
+        self.assertEqual(self.sql("SELECT consume_leaderboard_award_ticket('old');"),'f')
+        self.assertEqual(self.sql("SELECT consume_leaderboard_award_ticket('one-use');"),'t')
+        self.assertEqual(self.sql("SELECT consume_leaderboard_award_ticket('one-use');"),'f')
+        self.assertEqual(self.sql("SELECT has_function_privilege('anon','consume_leaderboard_award_ticket(text)','EXECUTE');"),'f')
+
+    def test_equal_scores_rank_by_wins_then_fewer_games_for_awards(self):
+        self.sql("INSERT INTO profiles VALUES('00000000-0000-0000-0000-000000000001','A',NULL),('00000000-0000-0000-0000-000000000002','B',NULL),('00000000-0000-0000-0000-000000000003','C',NULL); INSERT INTO weekly_stats VALUES('00000000-0000-0000-0000-000000000001','2026-12-14',1000000,20,5),('00000000-0000-0000-0000-000000000002','2026-12-14',1000000,15,6),('00000000-0000-0000-0000-000000000003','2026-12-14',1000000,10,6);")
+        self.assertEqual(self.sql("SELECT username FROM competitive_leaderboard('weekly','2026-12-14','2026-12-20T21:00:00Z',3);").splitlines(),['C','B','A'])
+        self.assertEqual(self.sql("SELECT right(user_id::text,1) FROM leaderboard_prize_slots('weekly','2026-12-14');").splitlines(),['3','2','1'])
+
+if __name__=='__main__': unittest.main(verbosity=2)

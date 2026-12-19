@@ -665,6 +665,22 @@ export type Database = {
           },
         ]
       }
+      leaderboard_award_tickets: {
+        Row: {
+          created_at: string
+          ticket_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ticket_hash: string
+        }
+        Update: {
+          created_at?: string
+          ticket_hash?: string
+        }
+        Relationships: []
+      }
       leaderboard_bots: {
         Row: {
           avatar_url: string
@@ -2210,6 +2226,10 @@ export type Database = {
             }
             Returns: Json
           }
+      consume_leaderboard_award_ticket: {
+        Args: { ticket: string }
+        Returns: boolean
+      }
       create_matches_for_active_tournament: {
         Args: { p_tournament_id: string }
         Returns: undefined
@@ -2248,6 +2268,10 @@ export type Database = {
           p_player2_score: number
         }
         Returns: string
+      }
+      dispatch_leaderboard_awards: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       ensure_bot_tournament_pool: {
         Args: Record<PropertyKey, never>

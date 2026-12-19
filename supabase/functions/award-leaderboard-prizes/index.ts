@@ -1,9 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { awardedPrizeSlots } from "./prizeSlots.ts";
 
 interface PrizeTier {
   degistir: number;
@@ -65,12 +63,21 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
-
-    const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+    if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: corsHeaders });
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const supabase = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey!);
+    const serviceCaller = !!serviceKey && req.headers.get("Authorization") === `Bearer ${serviceKey}`;
+    if (!serviceCaller) {
+      const ticket = req.headers.get("X-Scheduler-Ticket");
+      if (!ticket || !/^[0-9a-f-]{36}$/i.test(ticket)) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
+      const { data: verified, error } = await supabase.rpc("consume_leaderboard_award_ticket", { ticket });
+      if (error || !verified) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
+    }
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body) ||
+        (body.force_type !== undefined && (!serviceCaller || !["weekly", "monthly", "season"].includes(body.force_type)))) {
+      return new Response("Invalid request", { status: 400, headers: corsHeaders });
+    }
 
     // force_type: "weekly" | "monthly" | "season" — manuel tetikleme
     const forceType = body.force_type as string | undefined;
@@ -137,10 +144,10 @@ Deno.serve(async (req) => {
       return found;
     };
 
-    // İlk 3'e sırayla ödül ver
-    const awardTop3 = async (winners: string[], config: PrizeConfig) => {
-      for (let i = 0; i < winners.length && i < config.tiers.length; i++) {
-        await awardPrize(supabase, winners[i], config, i + 1);
+    // NULL keeps a bot's exact slot empty; never promote the next human.
+    const awardTop3 = async (winners: (string | null)[], config: PrizeConfig) => {
+      for (const slot of awardedPrizeSlots(winners)) {
+        await awardPrize(supabase, slot.userId, config, slot.rank);
       }
     };
 
@@ -223,82 +230,26 @@ Deno.serve(async (req) => {
   }
 });
 
-// ===== ÖNCEKİ HAFTA ilk 3'ünü doğrudan weekly_stats tablosundan bul =====
-async function findPreviousWeekWinners(supabase: any, turkeyNow: Date): Promise<string[]> {
-  const prevMonday = new Date(turkeyNow);
-  prevMonday.setUTCDate(prevMonday.getUTCDate() - ((turkeyNow.getUTCDay() + 6) % 7) - 7);
-  const prevWeekStart = prevMonday.toISOString().split('T')[0];
-  
-  console.log(`📊 Looking for previous week winners (week_start: ${prevWeekStart})`);
-  
-  const { data, error } = await supabase
-    .from("weekly_stats")
-    .select("user_id, total_score, games_played")
-    .eq("week_start", prevWeekStart)
-    .gt("total_score", 0)
-    .order("total_score", { ascending: false })
-    .limit(3);
-  
-  if (error) { console.error("❌ Previous week winners error:", error); return []; }
-  if (!data || data.length === 0) {
-    console.log(`📊 No data found for week_start: ${prevWeekStart}`);
-    return [];
-  }
-  
-  console.log(`📊 Previous week top3: ${JSON.stringify(data)}`);
-  return data.map((d: any) => d.user_id);
-}
-
-// ===== ÖNCEKİ AY ilk 3'ünü doğrudan monthly_stats tablosundan bul =====
-async function findPreviousMonthWinners(supabase: any, turkeyNow: Date): Promise<string[]> {
-  const prevMonth = new Date(turkeyNow);
-  prevMonth.setUTCMonth(prevMonth.getUTCMonth() - 1);
-  prevMonth.setUTCDate(1);
-  const prevMonthStart = prevMonth.toISOString().split('T')[0];
-  
-  console.log(`📊 Looking for previous month winners (month_start: ${prevMonthStart})`);
-  
-  const { data, error } = await supabase
-    .from("monthly_stats")
-    .select("user_id, total_score, games_played")
-    .eq("month_start", prevMonthStart)
-    .gt("total_score", 0)
-    .order("total_score", { ascending: false })
-    .limit(3);
-  
-  if (error) { console.error("❌ Previous month winners error:", error); return []; }
-  if (!data || data.length === 0) {
-    console.log(`📊 No data found for month_start: ${prevMonthStart}`);
-    return [];
-  }
-  
-  console.log(`📊 Previous month top3: ${JSON.stringify(data)}`);
-  return data.map((d: any) => d.user_id);
-}
-
-// ===== ÖNCEKİ SEZON ilk 3'ü =====
-// Cron 1 Ocak/Mayıs/Eylül 00:00 TR'de çalıştığı için yeni sezona geçilmiş olur.
-// Önceki sezonun başlangıç tarihini hesaplayıp RPC'ye parametre olarak veriyoruz.
-async function findSeasonWinners(supabase: any, turkeyNow: Date): Promise<string[]> {
-  const curMonth = turkeyNow.getUTCMonth();
-  const curYear = turkeyNow.getUTCFullYear();
-  // Önceki sezon başlangıcı = mevcut başlangıçtan 4 ay öncesi
-  const prevSeasonDate = new Date(Date.UTC(curYear, curMonth - 4, 1));
-  const prevSeasonStart = prevSeasonDate.toISOString().split("T")[0];
-
-  console.log(`📊 Looking for previous season winners (season_start: ${prevSeasonStart})`);
-
-  const { data, error } = await supabase.rpc("get_season_leaderboard", {
-    limit_count: 3,
-    season_start_date: prevSeasonStart,
+// Read the closed period through the same ranking as the visible lists.
+async function prizeWinners(supabase: any, periodType: string, periodStart: string): Promise<(string | null)[]> {
+  const { data, error } = await supabase.rpc("leaderboard_prize_slots", {
+    period_type: periodType, period_start: periodStart,
   });
-  if (error) { console.error("❌ Season leaderboard error:", error); return []; }
-  if (!data || data.length === 0) {
-    console.log(`📊 No data found for season starting ${prevSeasonStart}`);
-    return [];
-  }
-  console.log(`📊 Previous season top3: ${JSON.stringify(data.map((d: any) => ({ u: d.user_id, s: d.season_score })))}`);
-  return data.map((d: any) => d.user_id);
+  if (error) throw error;
+  return (data || []).map((row: any) => row.user_id);
+}
+async function findPreviousWeekWinners(supabase: any, turkeyNow: Date) {
+  const monday = new Date(turkeyNow);
+  monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7) - 7);
+  return prizeWinners(supabase, "weekly", monday.toISOString().split("T")[0]);
+}
+async function findPreviousMonthWinners(supabase: any, turkeyNow: Date) {
+  const start = new Date(Date.UTC(turkeyNow.getUTCFullYear(), turkeyNow.getUTCMonth() - 1, 1));
+  return prizeWinners(supabase, "monthly", start.toISOString().split("T")[0]);
+}
+async function findSeasonWinners(supabase: any, turkeyNow: Date) {
+  const start = new Date(Date.UTC(turkeyNow.getUTCFullYear(), Math.floor(turkeyNow.getUTCMonth() / 4) * 4 - 4, 1));
+  return prizeWinners(supabase, "season", start.toISOString().split("T")[0]);
 }
 
 async function awardPrize(supabase: any, userId: string, config: PrizeConfig, rank: number) {

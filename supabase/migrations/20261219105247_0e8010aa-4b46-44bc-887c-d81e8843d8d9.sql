@@ -1,0 +1,1 @@
+CREATE POLICY "Service manages award tickets" ON public.leaderboard_award_tickets FOR ALL TO service_role USING (true) WITH CHECK (true);
