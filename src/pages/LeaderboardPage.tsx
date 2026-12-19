@@ -26,6 +26,7 @@ import {
   TrendingUp,
   CalendarRange,
   TrendingDown,
+  Minus,
   RefreshCw,
 } from "lucide-react";
 import MatchBackground from "@/components/MatchBackground";
@@ -34,6 +35,7 @@ import LeaderboardPrizeReveal from "@/components/LeaderboardPrizeReveal";
 import { leaderboardWindow } from "@/utils/leaderboardWindow";
 import { isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
 import { fetchBotTotalScores } from "@/utils/leaderboardBots";
+import { leaderboardBotMovement } from "@/utils/leaderboardMovement";
 
 import { VipBadge, isUserPremium } from "@/components/VipBadge";
 import liderArmaLoadingAnim from "@/assets/liderArmaLoading.json";
@@ -100,6 +102,13 @@ const LeaderboardPage = () => {
   const [liderLoadingAnim, setLiderLoadingAnim] = useState<any>(null);
   const [menuTarget, setMenuTarget] = useState<LeaderboardEntry | null>(null);
   const [menuAnchorRect, setMenuAnchorRect] = useState<AnchorRect | null>(null);
+  const botRankBaselines = useRef<Record<string, Map<string, number>>>({});
+  const withBotMovement = (entries: LeaderboardEntry[], period: string) => {
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const key = `${period}:${date}`;
+    const baseline = botRankBaselines.current[key] ||= new Map();
+    return leaderboardBotMovement(entries, baseline);
+  };
 
   const openUserMenu = (leader: LeaderboardEntry, e: React.MouseEvent<HTMLElement>) => {
     playSound("buttonClick");
@@ -199,7 +208,7 @@ const LeaderboardPage = () => {
           }))
         : [];
 
-      setAllTimeLeaders(allTimeData);
+      setAllTimeLeaders(withBotMovement(allTimeData, "season"));
 
       if (user) {
         const userEntry = allTimeData.find((entry: LeaderboardEntry) => entry.user_id === user.id) || await fetchOwnEntry("season");
@@ -238,7 +247,7 @@ const LeaderboardPage = () => {
           }))
         : [];
 
-      setWeeklyLeaders(weeklyData);
+      setWeeklyLeaders(withBotMovement(weeklyData, "weekly"));
 
       if (user) {
         const userEntry = weeklyData.find((entry: LeaderboardEntry) => entry.user_id === user.id) || await fetchOwnEntry("weekly");
@@ -277,7 +286,7 @@ const LeaderboardPage = () => {
           }))
         : [];
 
-      setMonthlyLeaders(monthlyData);
+      setMonthlyLeaders(withBotMovement(monthlyData, "monthly"));
 
       if (user) {
         const userEntry = monthlyData.find((entry: LeaderboardEntry) => entry.user_id === user.id) || await fetchOwnEntry("monthly");
@@ -331,6 +340,13 @@ const LeaderboardPage = () => {
   usePageResync(() => handleLeaderboardResync(true), "LeaderboardPage", false);
 
   useEffect(() => {
+    const interval = setInterval(() => {
+      if (document.visibilityState === "visible") void handleLeaderboardResync(true);
+    }, 60_000);
+    return () => clearInterval(interval);
+  }, [handleLeaderboardResync]);
+
+  useEffect(() => {
     fetch("/liderArmaLoading.json")
       .then((r) => r.json())
       .then(setLiderLoadingAnim)
@@ -371,9 +387,9 @@ const LeaderboardPage = () => {
     <div className="leaderboard-rank">{rank}</div>
   );
 
-  const getRankChangeIcon = (change?: number) => {
-    if (!change) return null;
-    return <span className={`leaderboard-change ${change > 0 ? "leaderboard-change-up" : "leaderboard-change-down"}`}>
+  const getRankChangeIcon = (change?: number, showNeutral = false) => {
+    if (!change) return showNeutral ? <span className="leaderboard-change leaderboard-muted" role="img" aria-label="Sıra değişmedi"><Minus /></span> : null;
+    return <span role="img" aria-label={`${Math.abs(change)} sıra ${change > 0 ? "yükseldi" : "düştü"}`} className={`leaderboard-change ${change > 0 ? "leaderboard-change-up" : "leaderboard-change-down"}`}>
       {change > 0 ? <TrendingUp /> : <TrendingDown />}{change > 0 ? `+${change}` : change}
     </span>;
   };
@@ -505,6 +521,7 @@ const LeaderboardPage = () => {
             {renderPlayerStatus(leader.user_id)}
           </div>
           {renderLevel(leader.user_id)}
+          {isLeaderboardBotId(leader.user_id) && getRankChangeIcon(leader.change, true)}
           <div className="leaderboard-podium-stats">
             <span className="leaderboard-points"><Target />{formatCompactNumber(leader.score)}</span>
             {leader.games_played > 0 && <span title="Oyun"><Users />{leader.games_played}</span>}
@@ -578,7 +595,7 @@ const LeaderboardPage = () => {
               <div className="leaderboard-row-score">
                 <strong>{formatCompactNumber(leader.score)}</strong>
                 <span className="leaderboard-muted">puan</span>
-                {showChange && getRankChangeIcon(leader.change)}
+                {(showChange || isLeaderboardBotId(leader.user_id)) && getRankChangeIcon(leader.change, isLeaderboardBotId(leader.user_id))}
               </div>
             </div>
           );

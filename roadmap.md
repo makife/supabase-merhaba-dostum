@@ -279,3 +279,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Saatlik zamanlama etkin; gerçek gönderim yapmadan canlı biletli kontrol 200, izinsiz çağrı 401.
 - [x] Bot bildirimi mevcut kabul/ret penceresine bağlandı; 7 izole PostgreSQL testi, 75 uygulama kural testi geçti.
 - [ ] Gerçek Android/iPhone push alımı ve bildirime dokunup maça giriş: cihaz ve gerçek hesapla bu ortamda denenemiyor.
+
+## Bot sıralama hareketleri
+- [x] Botlarda üç listede ve podyumda yükseliş/düşüş ya da değişmedi işareti; oturumda ilk görülen sırayla karşılaştırma, dakika başı görünür sayfayı yenileme.
+- [x] Beş hareket ve dört liste testi geçti; son derleme hatasız. Puanların zamana göre hesaplandığı canlı fonksiyon tanımından doğrulandı; canlı sıralama karşılaştırması sorgu yetkisi nedeniyle yapılamadı ve gerçek hesap ekranı denenmedi.
