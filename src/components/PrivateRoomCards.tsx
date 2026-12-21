@@ -474,7 +474,7 @@ const PrivateRoomCards = ({
 
   return (
     <div className="private-room-page fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-3 animate-in fade-in duration-200">
-      <MatchBackground />
+      <MatchBackground animated />
       {step === "choose" && (
         <header className="absolute left-5 top-[calc(env(safe-area-inset-top)+1rem)] z-20">
           <Button variant="ghost" className="match-chip" onClick={onClose}>
