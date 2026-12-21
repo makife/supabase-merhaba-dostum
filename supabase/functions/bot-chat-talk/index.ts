@@ -4,7 +4,7 @@ import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { streamResponse } from "npm:@lovable.dev/ai-gateway@0.3.8";
 import { z } from "npm:zod@3";
 import { personaFor } from "./personas.ts";
-import { staysOnline } from "./presence.ts";
+import { botPresence, staysOnline } from "./presence.ts";
 import { pickSpeakers, unansweredMessages, type Bot, type ChatRow } from "./pick.ts";
 import { gameAction, actionText, latestRequests } from "./actions.ts";
 
@@ -176,6 +176,7 @@ Deno.serve(async (req) => {
         if (count && count > 0) break;
       }
       const bot = bots.find((b) => b.username === line.speaker)!;
+      if (botPresence(bot.id, Date.now()) !== "online") continue;
       const { error } = await client.from("global_chat").insert({
         user_id: null, bot_id: bot.id, username: bot.username, avatar_url: bot.avatar_url, message: line.text,
       });

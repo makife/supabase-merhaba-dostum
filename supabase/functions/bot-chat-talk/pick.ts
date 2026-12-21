@@ -21,8 +21,8 @@ export const unansweredMessages = (rows: ChatRow[], bots: Bot[], nowMs: number):
   });
 
 /**
- * Kimin konuşacağı: önce adıyla seslenilen kişi (çevrimiçi görünmese de cevap verir),
- * sonra az önce sohbette olanlar, en son o an çevrimiçi olan başkaları.
+ * Yalnız çevrimiçi kişiler: önce adıyla seslenilen, sonra az önce konuşanlar.
+ * Adıyla çağrılan herkes çevrimdışıysa başka biri onun yerine cevap vermez.
  */
 export const pickSpeakers = (input: {
   mode: "idle" | "reply";
@@ -38,12 +38,13 @@ export const pickSpeakers = (input: {
   const hourIds = new Set(rows.map((r) => r.bot_id).filter(Boolean));
   const waiting = mode === "reply" ? unansweredMessages(rows, bots, nowMs) : [];
   const nameMatches = [...new Set(waiting.flatMap((r) => namedBots(r.message, bots)))];
-  // "ceren" birkaç kişiye uyabilir: sohbette az önce yazan, yoksa çevrimiçi olan, yoksa herhangi biri.
-  const addressed = nameMatches.filter((b) => hourIds.has(b.id));
-  if (addressed.length === 0 && nameMatches.length > 0) {
-    addressed.push(nameMatches.find((b) => isOnline(b.id)) ?? nameMatches[0]);
+  const onlineMatches = nameMatches.filter((b) => isOnline(b.id));
+  if (nameMatches.length > 0 && onlineMatches.length === 0) return [];
+  const addressed = onlineMatches.filter((b) => hourIds.has(b.id));
+  if (addressed.length === 0 && onlineMatches.length > 0) {
+    addressed.push(onlineMatches[0]);
   }
-  const recent = [...new Set(recentIds)].map((id) => bots.find((b) => b.id === id)).filter(Boolean) as Bot[];
+  const recent = [...new Set(recentIds)].map((id) => bots.find((b) => b.id === id && isOnline(id))).filter(Boolean) as Bot[];
   const others = shuffle(bots.filter((b) => isOnline(b.id)));
   const ordered = [...new Set([...addressed, ...recent, ...others])];
   const wanted = mode === "reply"
