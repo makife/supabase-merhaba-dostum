@@ -4,12 +4,21 @@ export type ChatRow = { user_id: string | null; bot_id: string | null; username:
 const lower = (text: string) => text.toLocaleLowerCase("tr");
 const words = (text: string): string[] => lower(text).split(/[^a-zçğıöşü]+/).filter((w) => w.length >= 3);
 
-/** Son hazır oyuncu mesajından sonra yazılmış, henüz karşılık almamış oyuncu mesajları. */
-export const unansweredMessages = (rows: ChatRow[]): ChatRow[] => {
-  let lastBot = -1;
-  rows.forEach((row, index) => { if (row.bot_id) lastBot = index; });
-  return rows.slice(lastBot + 1).filter((row) => row.user_id);
+const namedBots = (message: string, bots: Bot[]): Bot[] => {
+  const called = new Set(words(message));
+  return bots.filter((b) => words(b.username).some((w) => called.has(w)));
 };
+
+/**
+ * Henüz karşılık almamış oyuncu mesajları (son 6 dakika). Birine adıyla seslenildiyse yalnız o kişinin
+ * sonraki mesajı cevap sayılır: önceden hazırlanmış başka bir mesajın araya düşmesi soruyu kapatmaz.
+ */
+export const unansweredMessages = (rows: ChatRow[], bots: Bot[], nowMs: number): ChatRow[] =>
+  rows.filter((row, index) => {
+    if (!row.user_id || Date.parse(row.created_at) < nowMs - 6 * 60 * 1000) return false;
+    const named = new Set(namedBots(row.message, bots).map((b) => b.id));
+    return !rows.slice(index + 1).some((later) => later.bot_id && (named.size === 0 || named.has(later.bot_id)));
+  });
 
 /**
  * Kimin konuşacağı: önce adıyla seslenilen kişi (çevrimiçi görünmese de cevap verir),
@@ -21,13 +30,14 @@ export const pickSpeakers = (input: {
   rows: ChatRow[];
   isOnline: (id: string) => boolean;
   roll: number;
+  nowMs: number;
   shuffle: <T>(list: T[]) => T[];
 }): Bot[] => {
-  const { mode, bots, rows, isOnline, roll, shuffle } = input;
+  const { mode, bots, rows, isOnline, roll, nowMs, shuffle } = input;
   const recentIds = rows.slice(-10).map((r) => r.bot_id).filter(Boolean).reverse() as string[];
   const hourIds = new Set(rows.map((r) => r.bot_id).filter(Boolean));
-  const called = new Set(mode === "reply" ? unansweredMessages(rows).flatMap((r) => words(r.message)) : []);
-  const nameMatches = bots.filter((b) => words(b.username).some((w) => called.has(w)));
+  const waiting = mode === "reply" ? unansweredMessages(rows, bots, nowMs) : [];
+  const nameMatches = [...new Set(waiting.flatMap((r) => namedBots(r.message, bots)))];
   // "ceren" birkaç kişiye uyabilir: sohbette az önce yazan, yoksa çevrimiçi olan, yoksa herhangi biri.
   const addressed = nameMatches.filter((b) => hourIds.has(b.id));
   if (addressed.length === 0 && nameMatches.length > 0) {

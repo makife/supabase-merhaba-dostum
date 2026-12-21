@@ -117,12 +117,12 @@ Deno.serve(async (req) => {
     const startedAt = new Date();
     const { allBots, rows } = await load();
     const bots = pickSpeakers({
-      mode: roundMode, bots: allBots, rows, roll: Math.random(), shuffle,
+      mode: roundMode, bots: allBots, rows, roll: Math.random(), nowMs: startedAt.getTime(), shuffle,
       isOnline: (id) => staysOnline(id, startedAt.getTime()),
     });
     if (bots.length === 0) return { startedAt, bots, lines: [] as Line[] };
     const history = rows.map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
-    const waiting = unansweredMessages(rows).slice(-4).map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
+    const waiting = unansweredMessages(rows, allBots, startedAt.getTime()).slice(-4).map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
     return { startedAt, bots, lines: await writeConversation(roundMode, bots, history, waiting) };
   };
   const post = async (roundMode: "idle" | "reply", startedAt: Date, bots: Bot[], lines: Line[]) => {
@@ -164,8 +164,8 @@ Deno.serve(async (req) => {
           const { count: newer } = await client.from("bot_chat_sessions").select("id", { count: "exact", head: true })
             .gt("started_at", new Date(first.startedAt.getTime() + 3000).toISOString());
           if (newer && newer > 0) break;
-          const { rows } = await load();
-          if (unansweredMessages(rows).length === 0) break;
+          const { rows, allBots } = await load();
+          if (unansweredMessages(rows, allBots, Date.now()).length === 0) break;
           const next = await prepare("reply");
           const posted = await post("reply", next.startedAt, next.bots, next.lines);
           if (posted === 0) break;
