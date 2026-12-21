@@ -3011,7 +3011,7 @@ html.is-android-native .android-prize-hit-zone {
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   will-change: transform;
-  animation: match-background-flow 42s linear infinite;
+  animation: match-background-flow 34s linear infinite;
 }
 .match-background-flow-tile { position: relative; }
 @keyframes match-background-flow {
