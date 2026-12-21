@@ -134,9 +134,12 @@ Deno.serve(async (req) => {
         await sleep(delay);
         waited += delay;
         // Araya gerçek bir oyuncu girdiyse hazır metin bağlamını yitirir; kalanı atılır.
-        const { count } = await client.from("global_chat").select("id", { count: "exact", head: true })
-          .not("user_id", "is", null).gt("created_at", startedAt.toISOString());
-        if (count && count > 0) break;
+        // Oyuncuya verilen karşılık ise yarıda kesilmez: peş peşe yazan oyuncu cevapsız kalmasın.
+        if (mode === "idle") {
+          const { count } = await client.from("global_chat").select("id", { count: "exact", head: true })
+            .not("user_id", "is", null).gt("created_at", startedAt.toISOString());
+          if (count && count > 0) break;
+        }
         const bot = bots.find((b) => b.username === line.speaker)!;
         const { error } = await client.from("global_chat").insert({
           user_id: null, bot_id: bot.id, username: bot.username, avatar_url: bot.avatar_url, message: line.text,

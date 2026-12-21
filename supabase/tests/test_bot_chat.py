@@ -17,6 +17,7 @@ class BotChatTests(LeaderboardBotTests):
         cls.sql(next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'CREATE TABLE public.bot_chat_sessions' in p.read_text()))
         latest=next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'FUNCTION public.bot_chat_on_player_message' in p.read_text())
         cls.sql(latest[:latest.index('SELECT cron.schedule')])
+        cls.sql(next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'v_cap integer' in p.read_text()))
         cls.bot=cls.sql("SELECT id FROM leaderboard_bots ORDER BY id LIMIT 1;")
     def setUp(self):
         super().setUp()
@@ -36,8 +37,20 @@ class BotChatTests(LeaderboardBotTests):
         self.assertEqual(self.plan(0,'2026-12-21 05:00Z'),'idle')  # 08:00
     def test_real_player_message_gets_a_reply(self):
         self.say(2,user=f"'{USER}'")
-        self.assertEqual(self.plan(0.5),'reply')
-        self.assertEqual(self.plan(0.6),'none')
+        self.assertEqual(self.plan(0.84),'reply')
+        self.assertEqual(self.plan(0.85),'none')
+    def test_back_and_forth_with_a_player_is_not_held_for_minutes(self):
+        self.say(1,user=f"'{USER}'")
+        self.sql(f"INSERT INTO bot_chat_sessions(mode,started_at) VALUES('reply',timestamptz '{NOON}'-interval '30 seconds');")
+        self.assertEqual(self.plan(0),'reply')
+        self.sql(f"INSERT INTO bot_chat_sessions(mode,started_at) VALUES('reply',timestamptz '{NOON}'-interval '10 seconds');")
+        self.assertEqual(self.plan(0),'none')
+    def test_reply_cap_is_separate_from_quiet_talk_cap(self):
+        self.say(1,user=f"'{USER}'")
+        self.sql(f"INSERT INTO bot_chat_sessions(mode,started_at) SELECT 'idle',timestamptz '{NOON}'-interval '4 minutes'-i*interval '1 second' FROM generate_series(1,60)i;")
+        self.assertEqual(self.plan(0),'reply')
+        self.sql(f"INSERT INTO bot_chat_sessions(mode,started_at) SELECT 'reply',timestamptz '{NOON}'-interval '4 minutes'-i*interval '1 second' FROM generate_series(1,300)i;")
+        self.assertEqual(self.plan(0),'none')
     def test_recent_bot_talk_is_not_interrupted(self):
         self.say(4,bot=f"'{self.bot}'")
         self.assertEqual(self.plan(0),'none')
