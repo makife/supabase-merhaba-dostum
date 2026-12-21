@@ -38,15 +38,15 @@ const getDailySeed = (): number => {
   return hash;
 };
 
-// Günlük görsel: 34 görsel, 34 günlük döngü. Her index'in extension'ı ayrı tanımlı.
+// Günlük görsel: 31 görsel, 31 günlük döngü. Her index'in extension'ı ayrı tanımlı.
 const OZLU_SOZLER_EXT: string[] = [
-  '.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg', // 1-10
-  '.jpeg','.jpeg','.jpg', '.jpg', '.jpg',  // 11-15
-  '.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg', // 16-25
-  '.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg','.jpeg', // 26-34
+  '.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg', // 1-10
+  '.jpg','.jpg','.jpg', '.jpg', '.jpg',  // 11-15
+  '.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg','.jpg', // 16-25
+  '.jpg','.jpg','.jpg','.jpg','.jpg','.jpg', // 26-31
 ];
 const getDailyImage = (): string => {
-  const idx = getDailySeed() % 34;
+  const idx = getDailySeed() % 31;
   return `/ozluSozler/ozluSozler${idx + 1}${OZLU_SOZLER_EXT[idx]}`;
 };
 
