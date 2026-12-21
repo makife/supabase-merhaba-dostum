@@ -4,6 +4,7 @@ import { botReadyDelayMs } from "@/utils/botBehavior";
 import {
   BOT_INVITE_EVENT,
   clearPendingBotInvite,
+  fetchBotSummaries,
   readPendingBotInvite,
   saveBotMatchIdentity,
   type PendingBotInvite,
@@ -335,6 +336,23 @@ const PrivateRoomCards = ({
     ensureSelf();
 
     const fetchParts = async () => {
+      // Chat-code joins are persisted on the server; hydrate identity before starting the match.
+      if (!botInviteRef.current) {
+        const { data: action } = await supabase.from("bot_chat_actions")
+          .select("bot_id").eq("room_id", roomId).eq("user_id", user.id)
+          .eq("result", "joined").order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (action && !cancelled) {
+          const summary = (await fetchBotSummaries([action.bot_id])).get(action.bot_id);
+          if (summary && !cancelled) {
+            const identity: PendingBotInvite = { botId: summary.id, name: summary.username,
+              avatar: summary.avatar_url, decision: "accept", decideAt: Date.now() };
+            botInviteRef.current = identity;
+            saveBotMatchIdentity(roomId, identity);
+            setBotInvite(identity);
+            setBotArrived(true);
+          }
+        }
+      }
       const { data } = await supabase
         .from("game_participants")
         .select("user_id, is_ready, is_bot")

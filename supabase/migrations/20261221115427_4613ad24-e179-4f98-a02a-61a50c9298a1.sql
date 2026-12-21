@@ -1,0 +1,1 @@
+DO $fix$ DECLARE definition text; BEGIN definition:=pg_get_functiondef('public.perform_bot_chat_action(uuid,uuid,text,text)'::regprocedure); definition:=replace(definition,'OR p.premium_until>now() OR p.unlimited_lives_until>now()', 'OR coalesce(p.premium_until>now(),false) OR coalesce(p.unlimited_lives_until>now(),false)'); EXECUTE definition; END; $fix$;

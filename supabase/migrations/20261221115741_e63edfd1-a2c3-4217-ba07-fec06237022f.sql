@@ -1,0 +1,1 @@
+DO $code$ DECLARE definition text; BEGIN definition:=pg_get_functiondef('public.plan_bot_chat(timestamptz,double precision)'::regprocedure); definition:=replace(definition,'[A-Za-z0-9]*[0-9][A-Za-z0-9]{5}',E'\\m[A-Za-z0-9]{6}\\M'); EXECUTE definition; END; $code$;

@@ -1,5 +1,5 @@
 export type Bot = { id: string; username: string; avatar_url: string | null };
-export type ChatRow = { user_id: string | null; bot_id: string | null; username: string; message: string; created_at: string };
+export type ChatRow = { id?: string; user_id: string | null; bot_id: string | null; username: string; message: string; created_at: string };
 
 const lower = (text: string) => text.toLocaleLowerCase("tr");
 const words = (text: string): string[] => lower(text).split(/[^a-zçğıöşü]+/).filter((w) => w.length >= 3);

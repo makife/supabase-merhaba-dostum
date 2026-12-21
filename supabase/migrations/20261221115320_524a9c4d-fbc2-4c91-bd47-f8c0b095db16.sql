@@ -1,0 +1,1 @@
+ALTER POLICY own_bot_chat_actions ON public.bot_chat_actions USING((SELECT auth.uid())=user_id);

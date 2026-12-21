@@ -6,6 +6,7 @@ import { z } from "npm:zod@3";
 import { personaFor } from "./personas.ts";
 import { staysOnline } from "./presence.ts";
 import { pickSpeakers, unansweredMessages, type Bot, type ChatRow } from "./pick.ts";
+import { gameAction, actionText, latestRequests } from "./actions.ts";
 
 type Line = { speaker: string; text: string };
 
@@ -33,6 +34,7 @@ Yasaklar:
 - Doğrulanabilir güncel olay uydurma: maç skoru, haber, deprem, ünlülerle ilgili iddia, fiyat/kur rakamı yok.
 - Siyaset, din, küfür, hakaret, cinsellik, flört, kumar, sağlık/hukuk/para tavsiyesi yok.
 - Telefon, adres, sosyal medya hesabı, link yok; kimseyi oyun dışına çağırma, kimseden kişisel bilgi isteme.
+- Oda açtım, davet gönderdim, odaya girdim veya kod gönderiyorum diye söz verme; bu işlemler ayrı doğrulanmış oyun akışında yapılır. Oda kodu uydurma. Oyun isteyen kişiye kendi özel odasının altı karakterli kodunu yazmasını veya "davet gönder" demesini söyle.
 - Oyun hakkında yalnızca şu bilgiler doğru: maçlar 120 saniye; modlar rastgele rakip, turnuva, yapay zekâ, özel oda; jokerler Değiştir, Fısılda, Sen Yaz; uzun kelime daha çok puan; rank yalnız rastgele maçtan gelir (galibiyet +50, mağlubiyet -30); günlük mini oyunlar: Kelime Puzzle, Harf Koşusu, Refleks, Kelime Hafıza, Karma. Bunların dışında özellik, ödül ya da kampanya uydurma.`;
 
 const SCHEMA = {
@@ -111,7 +113,8 @@ Deno.serve(async (req) => {
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const [{ data: allBots, error: botError }, { data: recent, error: chatError }] = await Promise.all([
       client.from("leaderboard_bots").select("id, username, avatar_url"),
-      client.from("global_chat").select("user_id, bot_id, username, message, created_at")
+      client.from("global_chat").select("id, user_id, bot_id, username, message, created_at")
+        .or("is_deleted.is.null,is_deleted.eq.false")
         .gte("created_at", since).order("created_at", { ascending: false }).limit(30),
     ]);
     if (botError || chatError) throw botError || chatError;
@@ -125,6 +128,33 @@ Deno.serve(async (req) => {
       isOnline: (id) => staysOnline(id, startedAt.getTime()),
     });
     if (bots.length === 0) return { startedAt, bots, lines: [] as Line[] };
+    if (roundMode === "reply") {
+      const waitingRows = unansweredMessages(rows, allBots, startedAt.getTime());
+      const requests = latestRequests(rows).filter((r) => waitingRows.includes(r)).slice(-4);
+      const lines: Line[] = [];
+      const actors: Bot[] = [];
+      let handled = false;
+      for (const request of requests) {
+        const action = gameAction(request.message);
+        if (!action || !request.id) continue;
+        handled = true;
+        const actor = pickSpeakers({ mode: "reply", bots: allBots, rows: [...rows.filter((r) => !r.user_id), request],
+          roll: 0, nowMs: startedAt.getTime(), shuffle, isOnline: (id) => staysOnline(id, startedAt.getTime()) })[0];
+        if (!actor) continue;
+        if (dryRun) {
+          actors.push(actor);
+          lines.push({ speaker: actor.username, text: `[deneme: ${action.action}${action.code ? ` ${action.code}` : ""}]` });
+          continue;
+        }
+        const { data, error } = await client.rpc("perform_bot_chat_action", { p_message_id: request.id,
+          p_bot_id: actor.id, p_action: action.action, p_code: action.code });
+        if (error) throw error;
+        if (data?.duplicate) continue;
+        actors.push(actor);
+        lines.push({ speaker: actor.username, text: actionText(data?.result, request.username) });
+      }
+      if (handled) return { startedAt, bots: actors, lines };
+    }
     const history = rows.map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
     const waiting = unansweredMessages(rows, allBots, startedAt.getTime()).slice(-4).map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
     return { startedAt, bots, lines: await writeConversation(roundMode, bots, history, waiting) };

@@ -301,3 +301,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Tutarlı hayat hikâyeleriyle doğal konuşmalar; sessizlikte muhabbet, gerçek oyuncuya karşılık; gece kapalı, günlük sınır.
 - [x] 8 zamanlama/yetki testi (izole PostgreSQL) ve yazar kimliği testi geçti; canlı deneme konuşması üretildi.
 - [ ] Gerçek hesapla sohbet ekranında görünüm ve bir oyuncuya verilen karşılık: bu ortamda oturum açılamadığı için denenmedi.
+
+## Sohbetten gerçek oyun daveti ve oda kodu
+- [x] Sohbet isteğini doğrula; gerçek davet gönder veya yalnız mesaj sahibinin uygun özel odasına bot ekle; tekrar işlemleri önle.
+- [x] Bekleme ekranında sunucudaki bot kimliğini yükle; mevcut hazır ol ve maç akışını koru.
+- [x] 10 sohbet kural testi ve 10 izole PostgreSQL oyun-isteği testi geçti (çalıştırmada 17 mevcut sıralama testi de geçti); gerçek bekleme ekranında örnek ağ yanıtlarıyla bot hazır, kimlik aktarımı, tek Hazırım ile maça yönlendirme ve ikinci bot eklenmemesi doğrulandı.
+- [ ] Gerçek telefonda sohbetten davet alıp kabul ve kendi oda koduyla maç: bu ortamda kullanıcı yönetimli Supabase oturumu üretilemiyor; kullanıcı güncel uygulamada denemeli.

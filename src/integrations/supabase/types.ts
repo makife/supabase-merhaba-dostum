@@ -129,6 +129,79 @@ export type Database = {
         }
         Relationships: []
       }
+      bot_chat_actions: {
+        Row: {
+          action: string
+          bot_id: string
+          created_at: string
+          message_id: string
+          notification_id: string | null
+          result: string
+          room_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          bot_id: string
+          created_at?: string
+          message_id: string
+          notification_id?: string | null
+          result: string
+          room_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          bot_id?: string
+          created_at?: string
+          message_id?: string
+          notification_id?: string | null
+          result?: string
+          room_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bot_chat_actions_bot_id_fkey"
+            columns: ["bot_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard_bots"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bot_chat_actions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "global_chat"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bot_chat_actions_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: false
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bot_chat_actions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bot_chat_actions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bot_chat_sessions: {
         Row: {
           id: string
@@ -2594,6 +2667,15 @@ export type Database = {
           p_winner_name: string
         }
         Returns: undefined
+      }
+      perform_bot_chat_action: {
+        Args: {
+          p_action: string
+          p_bot_id: string
+          p_code?: string
+          p_message_id: string
+        }
+        Returns: Json
       }
       plan_bot_chat: {
         Args: { p_now: string; p_roll: number }

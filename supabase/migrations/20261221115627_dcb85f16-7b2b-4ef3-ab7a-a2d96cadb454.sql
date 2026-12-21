@@ -1,0 +1,1 @@
+ALTER POLICY "Users can insert messages" ON public.global_chat WITH CHECK ((SELECT auth.uid()) = user_id);
