@@ -59,7 +59,7 @@ export const PremiumGiftDialog: React.FC<PremiumGiftDialogProps> = ({ open, onCl
             </p>
 
             <h2 className="text-2xl font-black mb-3" style={{ color: '#93c5fd' }}>
-              🤑 Milyoner
+              {message?.startsWith('2 milyon puana') ? '💎 Çifte Milyoner' : '🤑 Milyoner'}
             </h2>
 
             <p className="text-sm mb-5 leading-relaxed" style={{ color: '#cbd5e1' }}>

@@ -290,3 +290,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Bot sıralama hareketleri
 - [x] Botlarda üç listede ve podyumda yükseliş/düşüş ya da değişmedi işareti; oturumda ilk görülen sırayla karşılaştırma, dakika başı görünür sayfayı yenileme.
 - [x] Beş hareket ve dört liste testi geçti; son derleme hatasız. Puanların zamana göre hesaplandığı canlı fonksiyon tanımından doğrulandı; canlı sıralama karşılaştırması sorgu yetkisi nedeniyle yapılamadı ve gerçek hesap ekranı denenmedi.
+
+## İki milyon puan rozeti
+- [x] Çifte Milyoner rozeti ve bir defalık iki gün premium; bir milyon ödülü korunur.
+- [x] Beş izole PostgreSQL testi geçti; bir/iki milyon kutlaması ve kapanış gerçek ekran parçalarıyla tarayıcıda doğrulandı. Gerçek hesapta puan kazanımı bu ortamda denenmedi.
