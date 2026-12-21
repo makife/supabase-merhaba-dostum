@@ -35,6 +35,7 @@ import { useJokerInventory } from "@/hooks/useJokerInventory";
 import { useUserPurchases } from "@/hooks/useUserPurchases";
 import { useNativeGameplay } from "@/hooks/useNativeGameplay";
 import { useRematchContext } from "@/contexts/RematchContext";
+import { isCurrentRoomCountdown } from "@/utils/rematchOutcome";
 import { supabase } from "@/integrations/supabase/client";
 import { calculateServerOffset } from "@/utils/serverTimeSync";
 import { useServerTimeContext, subscribeToOffsetChange } from "@/contexts/ServerTimeContext";
@@ -3085,6 +3086,16 @@ const GamePage = ({
 
   const initiateCountdown = useCallback(
     (countdownStartedAt: string, skipBuffer: boolean = false, force: boolean = false) => {
+      // All initial, event, polling and retry paths must agree on the URL room.
+      // GameContext survives page remounts and may still contain the finished match.
+      if ((gameMode === "private-room" || gameMode === "random-match") && !isCurrentRoomCountdown(
+        currentRoomRef.current,
+        new URLSearchParams(window.location.search).get("room"),
+        countdownStartedAt,
+      )) {
+        console.log("🚫 Eski odaya veya bitmiş maça ait countdown yok sayıldı");
+        return false;
+      }
       // 🔧 FIX: Server time hazır değilse countdown başlatma - yanlış timing önleme
       if (!contextServerTimeReady && !force) {
         console.log("⏱️ Server time henüz hazır değil, countdown erteleniyor...");
@@ -3334,7 +3345,7 @@ const GamePage = ({
       countdownTimersRef.current.push(countdownTimer);
       return true;
     },
-    [gameStarted, serverTimeOffset, showCountdown, contextServerTimeReady],
+    [gameMode, gameStarted, serverTimeOffset, showCountdown, contextServerTimeReady],
   );
 
   // 4. resetGameForRematch fonksiyonunu ekleyin:
@@ -7723,7 +7734,8 @@ const GamePage = ({
         return;
       }
 
-      const { serverTime } = event.detail;
+      const { serverTime, roomId } = event.detail;
+      if (roomId && roomId !== currentRoomRef.current?.id) return;
       const countdownStartTime = new Date(serverTime).getTime();
       const shouldSkipBuffer = Date.now() + serverTimeOffset - countdownStartTime >= 5000;
 

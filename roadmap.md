@@ -1,5 +1,12 @@
 # Maç ekranı düzeltmeleri
 
+## Rematch kabulünde eski kaybettin kartı
+- [x] Hatayı gerçek maç ekranında, sahte ağ yanıtlarıyla yeniden üret: eski oda geri sayımı yeni maçın süresini sıfırlıyor.
+- [x] Kabul, gönderene gelen kabul ve karşılıklı gönderim yollarında yeni odayı yönlendirmeden önce yükle; eski/bitmiş odaya ait tüm geri sayımları reddet.
+- [x] Sunucu kabulünde iki oyuncunun oda kimliklerini geri sayımdan önce tamamla; aynı oda ve hak kontrollerini koru.
+- [x] 17 uygulama testi, 10 izole sunucu testi ve dört gerçek ekran senaryosu geçti: iki yönde kabul, rastgele maçta gönderene kabul yanıtı ve karşılıklı gönderim; yeni sayaç çalışıyor, eski sonuç kartı açılmıyor. Tarayıcıda sahte ağ yanıtları kullanıldı, canlı veriler değiştirilmedi.
+- [ ] Gerçek iki telefonla kontrol: bu ortamda kullanıcı yönetimli Supabase için oturum sağlanamıyor.
+
 ## Maç sırasında radyo
 - [x] Geri sayımda radyoyu otomatik susturmayı kaldır; sonuç ve maçtan çıkışta açık radyoyu yeniden başlatma veya müzikle değiştirme.
 - [x] Beş radyo testi geçti; gerçek radyo/müzik sağlayıcıları ve geri sayımla ayrı tarayıcı ekranında ses zamanı kesintisiz ilerledi, sonuç/çıkışta yayın yeniden başlamadı. Elle kapatma ve arka plana geçince durma korundu.

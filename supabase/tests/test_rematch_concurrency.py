@@ -37,7 +37,7 @@ CREATE SCHEMA auth;
 CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS
   $$ SELECT nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 CREATE TABLE public.profiles(id uuid PRIMARY KEY, game_credits integer DEFAULT 5, bonus_credits integer DEFAULT 0, premium_until timestamptz, unlimited_lives_until timestamptz);
-CREATE TABLE public.game_rooms(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), room_code text UNIQUE, host_id uuid REFERENCES profiles(id), game_mode text NOT NULL, game_type_new text, current_grid text[], status text DEFAULT 'waiting', max_score integer, time_limit integer, max_players integer DEFAULT 2, finished_at timestamptz, countdown_started_at timestamptz, started_at timestamptz);
+CREATE TABLE public.game_rooms(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), room_code text UNIQUE, host_id uuid REFERENCES profiles(id), game_mode text NOT NULL, game_type_new text, current_grid text[], status text DEFAULT 'waiting', max_score integer, time_limit integer, max_players integer DEFAULT 2, finished_at timestamptz, countdown_started_at timestamptz, started_at timestamptz, player1_id uuid, player2_id uuid, player1_score integer DEFAULT 0, player2_score integer DEFAULT 0, winner_id uuid);
 CREATE TABLE public.game_participants(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), room_id uuid REFERENCES game_rooms(id) ON DELETE CASCADE, user_id uuid REFERENCES profiles(id), score integer DEFAULT 0, is_bot boolean DEFAULT false, is_ready boolean DEFAULT false, UNIQUE(room_id,user_id));
 CREATE TABLE public.rematch_requests(id uuid PRIMARY KEY DEFAULT gen_random_uuid(), room_code text, from_user_id uuid REFERENCES profiles(id), to_user_id uuid REFERENCES profiles(id), status text DEFAULT 'pending', game_type text, created_at timestamptz DEFAULT now(), responded_at timestamptz);
 CREATE TABLE public.rematch_opt_outs(user_id uuid, opt_out_until timestamptz, updated_at timestamptz);
@@ -58,10 +58,13 @@ CREATE FUNCTION public.test_ready() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
 END $$;
 CREATE TRIGGER test_ready AFTER UPDATE OF is_ready ON public.game_participants FOR EACH ROW EXECUTE FUNCTION public.test_ready();
 ''')
-        # Use the latest migration that contains both functions, not a rewritten model.
+        # Load the base pair, then subsequent replacements of either actual function.
         migrations = sorted((ROOT / 'supabase/migrations').glob('*.sql'))
-        source = next(p.read_text() for p in reversed(migrations) if 'CREATE OR REPLACE FUNCTION public.send_rematch_request' in p.read_text() and 'CREATE OR REPLACE FUNCTION public.accept_rematch_request' in p.read_text())
-        cls.sql(source)
+        base = next(p for p in reversed(migrations) if 'CREATE OR REPLACE FUNCTION public.send_rematch_request' in p.read_text() and 'CREATE OR REPLACE FUNCTION public.accept_rematch_request' in p.read_text())
+        for migration in migrations[migrations.index(base):]:
+            source = migration.read_text()
+            if 'CREATE OR REPLACE FUNCTION public.send_rematch_request' in source or 'CREATE OR REPLACE FUNCTION public.accept_rematch_request' in source:
+                cls.sql(source)
 
     @classmethod
     def tearDownClass(cls):
@@ -127,6 +130,30 @@ CREATE TRIGGER test_ready AFTER UPDATE OF is_ready ON public.game_participants F
         second=self.accept(B,request['request_id'])
         self.assertEqual(first['room_id'],second['room_id'])
         self.assertEqual(countdown,self.sql('SELECT countdown_started_at FROM game_rooms;'))
+
+    def test_accept_populates_both_players_without_old_result_or_scores(self):
+        for sender, receiver in ((A, B), (B, A)):
+            for mode in ('timed', 'score'):
+                self.setUp()
+                request = self.send(sender, receiver, mode)
+                self.accept(receiver, request['request_id'])
+                result = json.loads(self.sql('SELECT row_to_json(r) FROM game_rooms r;'))
+                self.assertEqual(result['player1_id'], sender)
+                self.assertEqual(result['player2_id'], receiver)
+                self.assertEqual(result['status'], 'active')
+                self.assertIsNotNone(result['countdown_started_at'])
+                self.assertEqual((result['player1_score'], result['player2_score']), (0, 0))
+                self.assertIsNone(result['winner_id'])
+                self.assertIsNone(result['finished_at'])
+
+    def test_matched_retry_preserves_players_countdown_and_in_progress_scores(self):
+        request = self.send(A, B)
+        self.accept(B, request['request_id'])
+        self.sql('UPDATE game_rooms SET player1_score=37,player2_score=19;')
+        before = self.sql('SELECT row_to_json(r) FROM game_rooms r;')
+        self.accept(B, request['request_id'])
+        self.send(A, B)
+        self.assertEqual(before, self.sql('SELECT row_to_json(r) FROM game_rooms r;'))
 
     def test_legacy_crossed_requests_accept_concurrently_into_same_room(self):
         first=self.send(A,B,letter='A')

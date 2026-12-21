@@ -2098,7 +2098,7 @@ export const GameProvider = ({ children }: GameProviderProps) => {
         lastCountdownAtRef.current = newRoom.countdown_started_at;
         window.dispatchEvent(
           new CustomEvent("countdownStarted", {
-            detail: { serverTime: newRoom.countdown_started_at },
+            detail: { serverTime: newRoom.countdown_started_at, roomId: subscriptionRoomId },
           }),
         );
       }
