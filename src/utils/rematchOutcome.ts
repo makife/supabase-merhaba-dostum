@@ -2,6 +2,31 @@
 // her zaman sunucu söyler; böylece iki oyuncu aynı odayı ve aynı ızgarayı görür.
 export type RematchGameType = "timed" | "score";
 
+// The shared GameContext outlives GamePage. Hydrate the new room before mounting
+// the new page, otherwise its first effects can consume the previous match.
+export async function enterRematchRoom(
+  roomId: string,
+  clearLastRoom: () => Promise<void>,
+  joinRoom: (roomId: string) => Promise<boolean>,
+  navigate: () => void,
+): Promise<void> {
+  await clearLastRoom();
+  if (!await joinRoom(roomId)) throw new Error("Yeni maç odasına bağlanılamadı");
+  navigate();
+}
+
+export function isCurrentRoomCountdown(
+  room: { id: string; room_code?: string | null; status: string; countdown_started_at?: string | null } | null,
+  target: string | null,
+  countdown: string,
+): boolean {
+  if (!room || (room.status !== "waiting" && room.status !== "active")) return false;
+  if (target && room.id !== target && room.room_code !== target) return false;
+  const timestamp = Date.parse(countdown);
+  if (!Number.isFinite(timestamp)) return false;
+  return !room.countdown_started_at || Date.parse(room.countdown_started_at) === timestamp;
+}
+
 export type RematchSendAction =
   | { kind: "enter-room"; roomId: string; gameType: RematchGameType; requestId: string | null }
   | { kind: "wait"; roomId: string; roomCode: string; requestId: string }

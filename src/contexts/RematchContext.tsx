@@ -3,9 +3,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useGame } from "@/contexts/GameContext";
 import { autoReconnect } from "@/utils/supabaseAutoReconnect";
 import { setLastRoomId } from "@/utils/persistentState";
-import { incomingRematchAction, rematchAcceptAction, rematchRejectionNotice, rematchSendAction } from "@/utils/rematchOutcome";
+import { enterRematchRoom, incomingRematchAction, rematchAcceptAction, rematchRejectionNotice, rematchSendAction } from "@/utils/rematchOutcome";
 
 interface RematchRequest {
   id: string;
@@ -62,6 +63,20 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const { joinRoom } = useGame();
+  const roomEntryRef = useRef<{ roomId: string; promise: Promise<void> } | null>(null);
+  const enterRoom = useCallback((roomId: string, gameType: "timed" | "score") => {
+    // RPC response and outgoing realtime/polling can resolve the same room together.
+    if (roomEntryRef.current?.roomId === roomId) return roomEntryRef.current.promise;
+    const promise = enterRematchRoom(roomId, () => setLastRoomId(null), joinRoom, () => {
+      navigate(`/game/private-room?room=${roomId}&type=${gameType}`, { replace: true });
+    }).catch((error) => {
+      if (roomEntryRef.current?.roomId === roomId) roomEntryRef.current = null;
+      throw error;
+    });
+    roomEntryRef.current = { roomId, promise };
+    return promise;
+  }, [joinRoom, navigate]);
 
   const [isSending, setIsSending] = useState(false);
   const [isWaiting, setIsWaiting] = useState(false);
@@ -428,8 +443,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
             duration: 1000,
           });
 
-          await setLastRoomId(null);
-          navigate(`/game/private-room?room=${sendAction.roomId}&type=${sendAction.gameType}`, { replace: true });
+          await enterRoom(sendAction.roomId, sendAction.gameType);
           return true;
         }
 
@@ -495,7 +509,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }, 2000);
       }
     },
-    [userId, toast, navigate, getFreshPlayAccess, rejectPendingRequest, clearIncomingTimeout, stopWaitingForResponse],
+    [userId, toast, navigate, enterRoom, getFreshPlayAccess, rejectPendingRequest, clearIncomingTimeout, stopWaitingForResponse],
   );
 
   // Accept rematch - HAK KONTROLÜ EKLENDİ
@@ -569,8 +583,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
       stopWaitingForResponse();
 
-      await setLastRoomId(null);
-      navigate(`/game/private-room?room=${acceptAction.roomId}&type=${acceptAction.gameType}`, { replace: true });
+      await enterRoom(acceptAction.roomId, acceptAction.gameType);
     } catch (error) {
       console.error("❌ Rematch kabul hatası:", error);
         dismissedIncomingRequestIdsRef.current.add(requestToAccept.id);
@@ -583,7 +596,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         duration: 1000,
       });
     }
-  }, [userId, incomingRequest, toast, navigate, getFreshPlayAccess, clearIncomingTimeout, rejectPendingRequest, stopWaitingForResponse]);
+  }, [userId, incomingRequest, toast, navigate, enterRoom, getFreshPlayAccess, clearIncomingTimeout, rejectPendingRequest, stopWaitingForResponse]);
 
   // Reject rematch
   const rejectRematch = useCallback(async () => {
@@ -659,7 +672,6 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (room) {
           const gameType = room.game_mode?.includes("score") ? "score" : "timed";
 
-          await setLastRoomId(null);
           // Kendi satırımızı hazır işaretle (UPDATE tetikleyicisi geri sayımı başlatır)
           if (userId) {
             await supabase
@@ -669,14 +681,18 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
               .eq("user_id", userId);
           }
 
-          queueNavigationAfterAnimation(() => {
+          try {
+            await enterRoom(room.id, gameType);
             toast({
               title: "✅ Rematch Kabul Edildi",
               description: "Oyun başlıyor...",
               duration: 1000,
             });
-            navigate(`/game/private-room?room=${room.id}&type=${gameType}`, { replace: true });
-          });
+          } catch (error) {
+            console.error("❌ Rematch odasına giriş hatası:", error);
+            setRematchStatus("idle");
+            toast({ title: "Bağlantı Hatası", description: "Yeni maç odasına bağlanılamadı", variant: "destructive" });
+          }
         } else {
           // Oda bulunamazsa bekleme ekranında kilitlenmeyelim
           setRematchStatus("idle");
@@ -720,7 +736,7 @@ export const RematchProvider: React.FC<{ children: React.ReactNode }> = ({ child
         );
       }
     },
-    [userId, toast, navigate, queueNavigationAfterAnimation],
+    [userId, toast, enterRoom],
   );
 
   // 🔁 Polling fallback: realtime UPDATE kaçarsa (iOS socket kopması vb.)

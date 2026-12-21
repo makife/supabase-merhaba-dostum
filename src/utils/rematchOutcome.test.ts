@@ -1,6 +1,49 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { incomingRematchAction, rematchAcceptAction, rematchRejectionNotice, rematchSendAction } from "./rematchOutcome";
+import { enterRematchRoom, isCurrentRoomCountdown, incomingRematchAction, rematchAcceptAction, rematchRejectionNotice, rematchSendAction } from "./rematchOutcome";
+
+describe("rematch yeni maç başlangıcı", () => {
+  it("kabul eden ve gönderen yeni odayı yüklemeden maç ekranını açmaz", async () => {
+    const steps: string[] = [];
+    let release: () => void;
+    const loaded = new Promise<void>((resolve) => { release = resolve; });
+    const entry = enterRematchRoom("new-room", async () => { steps.push("clear"); }, async (id) => {
+      steps.push(id);
+      await loaded;
+      return true;
+    }, () => { steps.push("navigate"); });
+    await Promise.resolve();
+    assert.deepEqual(steps, ["clear", "new-room"]);
+    release!();
+    await entry;
+    assert.deepEqual(steps, ["clear", "new-room", "navigate"]);
+  });
+
+  it("yeni oda yüklenemezse eski oda ile maç açılmaz", async () => {
+    let navigated = false;
+    await assert.rejects(enterRematchRoom("new-room", async () => {}, async () => false, () => { navigated = true; }));
+    assert.equal(navigated, false);
+  });
+
+  it("önceki maçın geri sayımı yeni maçın süresini bitiremez", () => {
+    const countdown = "2026-12-20T08:00:00Z";
+    assert.equal(isCurrentRoomCountdown({ id: "old", status: "active", countdown_started_at: countdown }, "new", countdown), false);
+    assert.equal(isCurrentRoomCountdown({ id: "new", status: "finished", countdown_started_at: countdown }, "new", countdown), false);
+  });
+
+  it("gecikmiş eski olay yeni odanın geri sayımını değiştiremez", () => {
+    const room = { id: "new", status: "active", countdown_started_at: "2026-12-20T08:10:00Z" };
+    assert.equal(isCurrentRoomCountdown(room, "new", "2026-12-20T08:00:00Z"), false);
+    assert.equal(isCurrentRoomCountdown(room, "new", room.countdown_started_at), true);
+  });
+
+  it("doğru oda kodu ve ilk güncel geri sayım kabul edilir", () => {
+    const room = { id: "new", room_code: "ABC123", status: "waiting" };
+    assert.equal(isCurrentRoomCountdown(room, "ABC123", "2026-12-20T08:10:00Z"), true);
+    assert.equal(isCurrentRoomCountdown(null, "new", "2026-12-20T08:10:00Z"), false);
+    assert.equal(isCurrentRoomCountdown(room, "ABC123", "invalid"), false);
+  });
+});
 
 describe("aynı anda gönderilen rematch istekleri", () => {
   it("rakip önce istek gönderdiyse yeni oda açılmaz, rakibin odasına girilir", () => {
