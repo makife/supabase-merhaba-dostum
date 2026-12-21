@@ -1080,7 +1080,7 @@ const TournamentBracketPage = () => {
     return (
       <div className="tournament-page fixed inset-0 flex flex-col items-center justify-center overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <MatchBackground />
+          <MatchBackground animated />
         </div>
         <div className="tournament-layer w-24 h-24 mb-4">
           {cupLottie ? (
@@ -1098,7 +1098,7 @@ const TournamentBracketPage = () => {
     return (
       <div className="tournament-page fixed inset-0 z-[100] flex flex-col items-center overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <MatchBackground />
+          <MatchBackground animated />
         </div>
         {/* Üst katman: random kazanma görseli */}
         <div className="relative w-full flex-1 flex items-center justify-center">
@@ -1153,7 +1153,7 @@ const TournamentBracketPage = () => {
     return (
       <div className="tournament-page fixed inset-0 flex flex-col items-center justify-center gap-6 overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <MatchBackground />
+          <MatchBackground animated />
         </div>
         <div className="tournament-layer w-full max-w-md px-6 min-h-[260px] flex items-center justify-center">
           {eliminatedLottie ? (
@@ -1190,7 +1190,7 @@ const TournamentBracketPage = () => {
   return (
     <div className="tournament-page fixed inset-0 flex flex-col overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <MatchBackground />
+        <MatchBackground animated />
       </div>
 
       {/* ── Ekran ortası 3-2-1 Lottie ── */}

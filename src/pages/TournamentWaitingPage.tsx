@@ -84,7 +84,7 @@ const TournamentWaitingPage = () => {
     return (
       <div className="tournament-page tournament-waiting-page fixed inset-0 flex flex-col items-center justify-center overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <MatchBackground />
+        <MatchBackground animated />
       </div>
         {yukleniyorAnim ? (
           <Lottie animationData={yukleniyorAnim} loop autoplay className="tournament-layer" style={{ width: 80, height: 80 }} />
@@ -115,7 +115,7 @@ const TournamentWaitingPage = () => {
   return (
     <div className="tournament-page tournament-waiting-page fixed inset-0 flex flex-col overflow-hidden">
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <MatchBackground />
+        <MatchBackground animated />
       </div>
 
       {/* ── HEADER ── */}
