@@ -5,8 +5,8 @@ import { streamResponse } from "npm:@lovable.dev/ai-gateway@0.3.8";
 import { z } from "npm:zod@3";
 import { personaFor } from "./personas.ts";
 import { staysOnline } from "./presence.ts";
+import { pickSpeakers, unansweredMessages, type Bot, type ChatRow } from "./pick.ts";
 
-type Bot = { id: string; username: string; avatar_url: string | null };
 type Line = { speaker: string; text: string };
 
 const MAX_POST_WINDOW_MS = 100_000;
@@ -52,13 +52,13 @@ const clean = (text: string): string =>
   text.replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/\s+/g, " ").trim().slice(0, 160);
 const REVEALING = /yapay zek[aâ]|dil modeli|asistan[ıi]y[ıi]m|bir bot(um|uz)/i;
 
-async function writeConversation(mode: "idle" | "reply", bots: Bot[], history: string): Promise<Line[]> {
+async function writeConversation(mode: "idle" | "reply", bots: Bot[], history: string, waiting: string): Promise<Line[]> {
   const now = new Intl.DateTimeFormat("tr-TR", {
     timeZone: "Europe/Istanbul", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit",
   }).format(new Date());
   const count = mode === "reply" ? "1 ile 3 arası" : "3 ile 6 arası";
   const task = mode === "reply"
-    ? "Sohbette az önce bir oyuncu yazdı. Aşağıdaki kişiler ona doğal biçimde karşılık versin; gerekirse kendi aralarında bir iki laf etsinler."
+    ? `Sohbette bir oyuncu yazdı ve cevap bekliyor:\n${waiting}\nAşağıdaki kişiler bu mesaj(lar)a doğrudan ve doğal biçimde karşılık versin. Adıyla seslenilen kişi mutlaka cevap versin; soru sorulduysa soruyu cevaplasın, sonra isterse karşı soru sorsun.`
     : "Sohbet bir süredir sessiz. Aşağıdaki kişilerden biri gündelik bir lafla söze girsin, diğerleri katılsın.";
   const stream = await streamResponse({
     model: "openai/gpt-6-astra",
@@ -102,58 +102,85 @@ Deno.serve(async (req) => {
   if (!parsed.success) return reply({ error: "Invalid request" }, 400);
   const { mode, dryRun } = parsed.data;
 
-  try {
-    const startedAt = new Date();
+  const MAX_ROUNDS = 3;
+  const load = async () => {
+    const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
     const [{ data: allBots, error: botError }, { data: recent, error: chatError }] = await Promise.all([
       client.from("leaderboard_bots").select("id, username, avatar_url"),
       client.from("global_chat").select("user_id, bot_id, username, message, created_at")
-        .gte("created_at", new Date(startedAt.getTime() - 60 * 60 * 1000).toISOString())
-        .order("created_at", { ascending: false }).limit(30),
+        .gte("created_at", since).order("created_at", { ascending: false }).limit(30),
     ]);
     if (botError || chatError) throw botError || chatError;
-    const rows = (recent || []).reverse();
-    // Son konuşanlar yeniden çevrimiçiyse söze devam edebilir; kalanlar rastgele seçilir.
-    const online = shuffle(((allBots || []) as Bot[]).filter((b) => staysOnline(b.id, startedAt.getTime())));
-    const recentIds = new Set(rows.slice(-8).map((r) => r.bot_id).filter(Boolean));
-    const ordered = [...online.filter((b) => recentIds.has(b.id)), ...online.filter((b) => !recentIds.has(b.id))];
-    const wanted = mode === "reply" ? 1 + Math.floor(Math.random() * 2) : 2 + Math.floor(Math.random() * 2);
-    const bots = ordered.slice(0, wanted);
-    if (bots.length === 0) return reply({ success: true, posted: 0, reason: "nobody-online" });
-
+    return { allBots: (allBots || []) as Bot[], rows: ((recent || []) as ChatRow[]).reverse() };
+  };
+  const prepare = async (roundMode: "idle" | "reply") => {
+    const startedAt = new Date();
+    const { allBots, rows } = await load();
+    const bots = pickSpeakers({
+      mode: roundMode, bots: allBots, rows, roll: Math.random(), shuffle,
+      isOnline: (id) => staysOnline(id, startedAt.getTime()),
+    });
+    if (bots.length === 0) return { startedAt, bots, lines: [] as Line[] };
     const history = rows.map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
-    const lines = await writeConversation(mode, bots, history);
-    if (dryRun) return reply({ success: true, dryRun: true, speakers: bots.map((b) => b.username), lines });
-
-    const post = async () => {
-      let posted = 0;
-      let waited = 0;
-      for (const line of lines) {
-        // Yazma süresi: okuma payı + mesaj uzunluğu + biraz dağınıklık.
-        const delay = (posted === 0 ? 2000 : 6000) + line.text.length * 110 + Math.random() * 9000;
-        if (waited + delay > MAX_POST_WINDOW_MS) break;
-        await sleep(delay);
-        waited += delay;
-        // Araya gerçek bir oyuncu girdiyse hazır metin bağlamını yitirir; kalanı atılır.
-        // Oyuncuya verilen karşılık ise yarıda kesilmez: peş peşe yazan oyuncu cevapsız kalmasın.
-        if (mode === "idle") {
-          const { count } = await client.from("global_chat").select("id", { count: "exact", head: true })
-            .not("user_id", "is", null).gt("created_at", startedAt.toISOString());
-          if (count && count > 0) break;
-        }
-        const bot = bots.find((b) => b.username === line.speaker)!;
-        const { error } = await client.from("global_chat").insert({
-          user_id: null, bot_id: bot.id, username: bot.username, avatar_url: bot.avatar_url, message: line.text,
-        });
-        if (error) { console.error("Bot chat insert failed", error.message); break; }
-        posted++;
+    const waiting = unansweredMessages(rows).slice(-4).map((r) => `${r.username}: ${String(r.message).slice(0, 200)}`).join("\n");
+    return { startedAt, bots, lines: await writeConversation(roundMode, bots, history, waiting) };
+  };
+  const post = async (roundMode: "idle" | "reply", startedAt: Date, bots: Bot[], lines: Line[]) => {
+    let posted = 0;
+    let waited = 0;
+    for (const line of lines) {
+      // Yazma süresi: okuma payı + mesaj uzunluğu + biraz dağınıklık.
+      const delay = (posted === 0 ? 2000 : 5000) + line.text.length * 110 + Math.random() * (roundMode === "reply" ? 4000 : 9000);
+      if (waited + delay > MAX_POST_WINDOW_MS) break;
+      await sleep(delay);
+      waited += delay;
+      // Sessizlik muhabbetinde araya oyuncu girdiyse hazır metin bağlamını yitirir; kalanı atılır
+      // ve sıradaki tur o oyuncuya karşılık verir. Karşılık turu yarıda kesilmez.
+      if (roundMode === "idle") {
+        const { count } = await client.from("global_chat").select("id", { count: "exact", head: true })
+          .not("user_id", "is", null).gt("created_at", startedAt.toISOString());
+        if (count && count > 0) break;
       }
-      await client.from("bot_chat_sessions").update({ message_count: posted })
-        .gte("started_at", new Date(startedAt.getTime() - 60_000).toISOString()).eq("message_count", 0);
+      const bot = bots.find((b) => b.username === line.speaker)!;
+      const { error } = await client.from("global_chat").insert({
+        user_id: null, bot_id: bot.id, username: bot.username, avatar_url: bot.avatar_url, message: line.text,
+      });
+      if (error) { console.error("Bot chat insert failed", error.message); break; }
+      posted++;
+    }
+    return posted;
+  };
+
+  try {
+    const first = await prepare(mode);
+    if (dryRun) return reply({ success: true, dryRun: true, speakers: first.bots.map((b) => b.username), lines: first.lines });
+    const run = async () => {
+      try {
+        let total = await post(mode, first.startedAt, first.bots, first.lines);
+        // Konuşma sürerken yazan oyuncu yeni bir tetiklemeyi beklemeden karşılık alır.
+        for (let round = 1; round < MAX_ROUNDS; round++) {
+          if (Date.now() - first.startedAt.getTime() > 90_000) break;
+          // Oyuncunun yeni mesajı ayrı bir karşılık başlattıysa aynı mesaja iki kez cevap verilmez.
+          const { count: newer } = await client.from("bot_chat_sessions").select("id", { count: "exact", head: true })
+            .gt("started_at", new Date(first.startedAt.getTime() + 3000).toISOString());
+          if (newer && newer > 0) break;
+          const { rows } = await load();
+          if (unansweredMessages(rows).length === 0) break;
+          const next = await prepare("reply");
+          const posted = await post("reply", next.startedAt, next.bots, next.lines);
+          if (posted === 0) break;
+          total += posted;
+        }
+        await client.from("bot_chat_sessions").update({ message_count: total })
+          .gte("started_at", new Date(first.startedAt.getTime() - 60_000).toISOString()).eq("message_count", 0);
+      } catch (error) {
+        console.error("Bot chat round failed", error);
+      }
     };
     // deno-lint-ignore no-explicit-any
     const runtime = (globalThis as any).EdgeRuntime;
-    if (runtime?.waitUntil) runtime.waitUntil(post()); else await post();
-    return reply({ success: true, queued: lines.length });
+    if (runtime?.waitUntil) runtime.waitUntil(run()); else await run();
+    return reply({ success: true, queued: first.lines.length });
   } catch (error) {
     console.error("Bot chat failed", error);
     return reply({ error: "Chat failed" }, 500);
