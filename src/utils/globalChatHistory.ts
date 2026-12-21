@@ -16,3 +16,8 @@ export function visibleGlobalChatMessages<T extends { id: string; created_at: st
   return visible.length === messages.length && visible.every((message, index) => message === messages[index])
     ? messages : visible;
 }
+
+/** Sunucunun hazır oyuncu adına yazdığı satırlarda yazar kimliği bot_id alanındadır; ekran tek alan okur. */
+export function withChatAuthor<T extends { user_id?: string | null; bot_id?: string | null }>(message: T): T {
+  return message.user_id || !message.bot_id ? message : { ...message, user_id: message.bot_id };
+}

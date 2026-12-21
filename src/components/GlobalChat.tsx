@@ -42,7 +42,9 @@ import { autoReconnect } from "@/utils/supabaseAutoReconnect";
 import { usePageResync } from "@/hooks/useGlobalResync";
 import { useMessageCooldown } from "@/hooks/useMessageCooldown";
 import { IN_GAME_STATUS_POLL_MS, getInGameActivityThreshold } from "@/utils/playerActivityStatus";
-import { GLOBAL_CHAT_MESSAGE_LIMIT, globalChatCutoff, visibleGlobalChatMessages } from "@/utils/globalChatHistory";
+import { GLOBAL_CHAT_MESSAGE_LIMIT, globalChatCutoff, visibleGlobalChatMessages, withChatAuthor } from "@/utils/globalChatHistory";
+import { isBotOnline, isBotPlaying, isLeaderboardBotId } from "@/utils/botBehavior";
+import { BOT_MESSAGE_NOTICE, fetchBotSummaries } from "@/utils/leaderboardBots";
 
 interface ChatMessage {
   id: string;
@@ -201,6 +203,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
         .in("id", validUserIds);
 
       if (error) throw error;
+      const botSummaries = await fetchBotSummaries(validUserIds);
 
       const activeSince = getInGameActivityThreshold();
       const { data: activityData } = await supabase
@@ -224,6 +227,11 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
         if (activeSet.has(profile.id)) {
           inGameMap[profile.id] = true;
         }
+      });
+
+      botSummaries.forEach((bot) => {
+        if (bot.avatar_url) avatarMap[bot.id] = bot.avatar_url;
+        if (isBotPlaying(bot.id, Date.now())) inGameMap[bot.id] = true;
       });
 
       setUserAvatars((prev) => ({ ...prev, ...avatarMap }));
@@ -385,7 +393,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
           config: { broadcast: { self: false } },
         })
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "global_chat" }, (payload) => {
-          const newMessage = payload.new as ChatMessage;
+          const newMessage = withChatAuthor(payload.new as ChatMessage);
           setMessages((prev) => {
             const exists = prev.some((msg) => msg.id === newMessage.id);
             if (exists) return prev;
@@ -454,7 +462,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
 
       if (error) throw error;
 
-      const reversedData = data ? [...data].reverse() : [];
+      const reversedData = data ? [...data].reverse().map((row) => withChatAuthor(row as ChatMessage)) : [];
       setMessages(visibleGlobalChatMessages(reversedData as ChatMessage[], chatNow()));
     } catch (error) {
       console.error("❌ Error fetching global messages:", error);
@@ -1176,7 +1184,7 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                       {message.username}
                     </span>
 
-                    {message.user_id && !isBotUsername(message.username) && (userInGameMap[message.user_id] || isUserOnline(message.user_id)) ? (
+                    {message.user_id && !isBotUsername(message.username) && (userInGameMap[message.user_id] || isUserOnline(message.user_id) || isBotOnline(message.user_id, Date.now())) ? (
                       <div className={`w-3 h-3 rounded-full ${userInGameMap[message.user_id] ? "bg-blue-500 shadow-[0_0_6px_rgba(96,165,250,0.9)]" : "bg-green-500"}`} />
                     ) : null}
 
@@ -1190,6 +1198,10 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
                           size="sm"
                           variant="ghost"
                           onClick={() => {
+                            if (isLeaderboardBotId(message.user_id)) {
+                              toast.info(BOT_MESSAGE_NOTICE);
+                              return;
+                            }
                             onStartPrivateChat({
                               id: message.user_id,
                               username: message.username,

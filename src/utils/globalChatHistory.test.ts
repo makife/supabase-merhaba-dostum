@@ -28,3 +28,12 @@ describe("genel sohbet geçmişi", () => {
     assert.deepEqual(visibleGlobalChatMessages(items, now + 60000).map(m => m.id), ["recent"]);
   });
 });
+describe("sohbet yazarı", () => {
+  it("hazır oyuncu mesajında yazar kimliği olarak bot_id kullanılır, gerçek oyuncu ve resmî yardımcı değişmez", async () => {
+    const { withChatAuthor } = await import("./globalChatHistory");
+    assert.equal(withChatAuthor({ user_id: null, bot_id: "b07b07b0-1" }).user_id, "b07b07b0-1");
+    const real = { user_id: "u1", bot_id: null };
+    assert.equal(withChatAuthor(real), real);
+    assert.equal(withChatAuthor({ user_id: null, bot_id: null }).user_id, null);
+  });
+});

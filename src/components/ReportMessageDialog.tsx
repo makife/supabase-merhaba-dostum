@@ -1,3 +1,4 @@
+import { isLeaderboardBotId } from '@/utils/botBehavior';
 import { useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -68,7 +69,8 @@ export function ReportMessageDialog({
     setIsSubmitting(true);
 
     try {
-      const { error } = await supabase
+      // Hazır oyuncuların hesabı olmadığı için kayıt açılamaz; akış aynı kalır.
+      const { error } = isLeaderboardBotId(reportedUserId) ? { error: null } : await supabase
         .from('message_reports')
         .insert({
           message_id: messageId,
