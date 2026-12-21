@@ -129,6 +129,28 @@ export type Database = {
         }
         Relationships: []
       }
+      bot_chat_sessions: {
+        Row: {
+          id: string
+          message_count: number
+          mode: string
+          started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          message_count?: number
+          mode: string
+          started_at?: string
+        }
+        Update: {
+          id?: string
+          message_count?: number
+          mode?: string
+          started_at?: string
+        }
+        Relationships: []
+      }
       bot_push_invites: {
         Row: {
           bot_id: string
@@ -639,6 +661,7 @@ export type Database = {
       global_chat: {
         Row: {
           avatar_url: string | null
+          bot_id: string | null
           created_at: string | null
           deleted_at: string | null
           id: string
@@ -654,6 +677,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          bot_id?: string | null
           created_at?: string | null
           deleted_at?: string | null
           id?: string
@@ -668,6 +692,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          bot_id?: string | null
           created_at?: string | null
           deleted_at?: string | null
           id?: string
@@ -680,7 +705,15 @@ export type Database = {
           user_id?: string | null
           username?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "global_chat_bot_id_fkey"
+            columns: ["bot_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard_bots"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       global_messages: {
         Row: {
@@ -2317,6 +2350,10 @@ export type Database = {
         }
         Returns: string
       }
+      dispatch_bot_chat: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       dispatch_bot_push_invites: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -2557,6 +2594,10 @@ export type Database = {
           p_winner_name: string
         }
         Returns: undefined
+      }
+      plan_bot_chat: {
+        Args: { p_now: string; p_roll: number }
+        Returns: string
       }
       prepare_bot_push_invites: {
         Args: { p_now?: string }
