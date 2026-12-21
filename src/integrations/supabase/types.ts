@@ -134,6 +134,7 @@ export type Database = {
           bot_id: string
           created_at: string
           invite_date: string
+          invite_slot: number
           notification_id: string
           updated_at: string
           user_id: string
@@ -143,6 +144,7 @@ export type Database = {
           bot_id: string
           created_at?: string
           invite_date: string
+          invite_slot?: number
           notification_id: string
           updated_at?: string
           user_id: string
@@ -151,6 +153,7 @@ export type Database = {
           bot_id?: string
           created_at?: string
           invite_date?: string
+          invite_slot?: number
           notification_id?: string
           updated_at?: string
           user_id?: string

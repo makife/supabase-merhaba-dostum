@@ -282,7 +282,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] 74 kural testi geçti; derleme hatasız. Gerçek hesapla davet gönderme ve 90 saniyelik bekleme odası akışı burada denenmedi.
 
 ## Çevrimdışı oyuncuya bot push daveti
-- [x] Güvenli gönderim, günlük kayıt ve tek kullanımlık bilet; günde en fazla bir, Türkiye 09:00–22:00 dışında kapalı, günlük %15 seyrek seçimi.
+- [x] Güvenli gönderim, günlük kayıt ve tek kullanımlık bilet; Türkiye 09:00–22:00 dışında kapalı.
+- [x] İlk davet günlük %40; kaçırılan saatten sonra yeniden değerlendir. İkinci davet %20, en az dört saat sonra farklı bottan; günlük en fazla iki.
+- [x] 13 izole PostgreSQL testi geçti: günlük sınır, %40/%20 seçim, kaçırılan saat, farklı bot, dört saat arası, çevrimiçi hariç tutma ve eşzamanlı gönderim. Canlı gönderim yetkileri doğrulandı; gerçek telefona teslimat denenmedi.
 - [x] Saatlik zamanlama etkin; gerçek gönderim yapmadan canlı biletli kontrol 200, izinsiz çağrı 401.
 - [x] Bot bildirimi mevcut kabul/ret penceresine bağlandı; 7 izole PostgreSQL testi, 75 uygulama kural testi geçti.
 - [ ] Gerçek Android/iPhone push alımı ve bildirime dokunup maça giriş: cihaz ve gerçek hesapla bu ortamda denenemiyor.
