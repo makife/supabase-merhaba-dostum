@@ -17,7 +17,7 @@ class BotChatTests(LeaderboardBotTests):
         cls.sql(next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'CREATE TABLE public.bot_chat_sessions' in p.read_text()))
         latest=next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'FUNCTION public.bot_chat_on_player_message' in p.read_text())
         cls.sql(latest[:latest.index('SELECT cron.schedule')])
-        cls.sql(next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'v_cap integer' in p.read_text()))
+        cls.sql(next(p.read_text() for p in sorted((ROOT/'supabase/migrations').glob('*.sql'),reverse=True) if 'v_chance := 1;' in p.read_text()))
         cls.bot=cls.sql("SELECT id FROM leaderboard_bots ORDER BY id LIMIT 1;")
     def setUp(self):
         super().setUp()
@@ -39,6 +39,10 @@ class BotChatTests(LeaderboardBotTests):
         self.say(2,user=f"'{USER}'")
         self.assertEqual(self.plan(0.84),'reply')
         self.assertEqual(self.plan(0.85),'none')
+    def test_player_inside_an_ongoing_talk_always_gets_a_reply(self):
+        self.say(3,bot=f"'{self.bot}'")
+        self.say(1,user=f"'{USER}'")
+        self.assertEqual(self.plan(0.99),'reply')
     def test_back_and_forth_with_a_player_is_not_held_for_minutes(self):
         self.say(1,user=f"'{USER}'")
         self.sql(f"INSERT INTO bot_chat_sessions(mode,started_at) VALUES('reply',timestamptz '{NOON}'-interval '30 seconds');")
