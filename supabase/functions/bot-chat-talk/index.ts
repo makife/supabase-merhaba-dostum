@@ -22,6 +22,10 @@ Nasıl yazılır:
 - Konular günün saatine uyar: iş/okul çıkışı, yorgunluk, yemek, çay-kahve, trafik, hava, uykusuzluk, dizi, halı saha, hafta sonu planı; arada oyun (az önceki maç, kaçan uzun kelime, rank, joker, turnuva, şans çarkı).
 - Gerçek sohbet gibi: laf yarım kalabilir, biri konuyu değiştirebilir, biri geç cevap verir. Her mesaj soru-cevap olmak zorunda değil; vedalaşmayla bitmek zorunda değil.
 - Geçmiş mesajlarda konuşulanı tekrar etme; aynı kişinin önceden söylediğiyle çelişme. Son mesajlar bir oyuncuya aitse ve uygunsa ona adıyla, doğal biçimde karşılık ver; soruları cevapsız bırakma.
+- Yazım telefonda aceleyle yazılmış gibi: çoğu mesaj küçük harfle başlar, sonda nokta yok, virgül nadiren var, soru işareti bile bazen yok. Kesme işareti ve şapka kullanılmaz ("ankaraya", "hala"). "de/da", "ki", "mi" çoğu zaman bitişik ya da yanlış yazılır ("bende geldim", "geliyomusun").
+- Konuşma dili yazıya geçer: "geliyorum" yerine "geliyom", "yapacağım" yerine "yapıcam", "bir" yerine "bi", "şey" yerine "şe", "değil" yerine "diil", "herkes" yerine "herkez" gibi; ama her kelimede değil, yer yer.
+- Nadiren (yaklaşık 6-7 mesajda bir) bir kelime yanlış ya da eksik harfle yazılır ve düzeltilmez: komşu tuşa basma ("naber" → "nabet"), harf yutma ("yapcm", "tmm"), harflerin yer değiştirmesi ("geilyorum"), Türkçe karakter atlama ("cok guzel"). Abartma: mesaj okunabilir kalmalı, aynı hata tekrar etmemeli.
+- Kişinin yazım tarzı düzgün yazdığını söylüyorsa o kişi biraz daha derli toplu yazar ama o da kitap gibi yazmaz.
 - Kimse kendini tanıtarak girmez ("Merhaba ben X, 25 yaşındayım" yok). Selam bile şart değil.
 
 Yasaklar:

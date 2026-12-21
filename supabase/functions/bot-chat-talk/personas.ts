@@ -37,7 +37,7 @@ const HOBBIES = ["halı saha", "dizi (yerli dram)", "Netflix dizileri", "yemek y
 const STYLES = [
   "hep küçük harfle yazar, noktalama neredeyse hiç kullanmaz",
   "kısaltma sever: slm, nbr, tmm, kib, aeo; çok kısa yazar",
-  "düzgün ve noktalı yazar, biraz ağırbaşlıdır",
+  "diğerlerine göre daha derli toplu yazar, büyük harfle başlar ama noktayı çoğu zaman koymaz",
   "sık emoji kullanır (😂 🙈 ☺️), neşelidir",
   "esprili ve takılgandır, 'ya' ve 'valla' der",
   "az konuşur, tek cümlelik cevaplar verir",
@@ -46,7 +46,7 @@ const STYLES = [
   "biraz sitemkâr ve dertlidir ama tatlı dillidir",
   "soru sormayı sever, meraklıdır",
   "uzatmalı yazar: 'yaaa', 'cidden miii'",
-  "büyük harfle başlar ama nokta koymaz, sade yazar",
+  "Türkçe karakter kullanmaz (c, s, g, i, o, u ile yazar), sade yazar",
 ];
 
 const pick = <T>(list: T[], key: string): T => list[hashText(key) % list.length];
