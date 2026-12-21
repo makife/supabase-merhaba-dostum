@@ -296,3 +296,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## İki milyon puan rozeti
 - [x] Çifte Milyoner rozeti ve bir defalık iki gün premium; bir milyon ödülü korunur.
 - [x] Beş izole PostgreSQL testi geçti; bir/iki milyon kutlaması ve kapanış gerçek ekran parçalarıyla tarayıcıda doğrulandı. Gerçek hesapta puan kazanımı bu ortamda denenmedi.
+
+## Sohbette bot muhabbeti
+- [x] Tutarlı hayat hikâyeleriyle doğal konuşmalar; sessizlikte muhabbet, gerçek oyuncuya karşılık; gece kapalı, günlük sınır.
+- [x] 8 zamanlama/yetki testi (izole PostgreSQL) ve yazar kimliği testi geçti; canlı deneme konuşması üretildi.
+- [ ] Gerçek hesapla sohbet ekranında görünüm ve bir oyuncuya verilen karşılık: bu ortamda oturum açılamadığı için denenmedi.
