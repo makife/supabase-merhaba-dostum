@@ -11,6 +11,15 @@
   font-display: swap;
 }
 
+/* Chunky digits for match result scores; bundled so the native build never depends on the network. */
+@font-face {
+  font-family: "Match Score";
+  src: url("/fonts/match-score-lilita-one.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Text fields clip glyphs above the font's ascent, which cuts the marks off Ö, Ü, Ğ and İ; this copy raises the ascent for fields only. */
 @font-face {
   font-family: "Match Letters Field";
@@ -5489,6 +5498,8 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 }
 .match-result-artwork {
   --result-ink: 28 75% 16%;
+  --result-ink-opponent: 56 71% 15%;
+  --result-score-highlight: 40 70% 84%;
   --result-disabled: 220 62% 8%;
   --result-light: 45 100% 97%;
   position: relative;
@@ -5498,23 +5509,27 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
   font-family: "Match Letters", "Comfortaa", sans-serif;
 }
 .match-result-artwork > img { display: block; width: 100%; height: auto; pointer-events: none; user-select: none; }
+/* Score plaques sit at x 211–684 in the 896px art; the label starts 24px inside, so the score ends 24px inside the right edge. */
 .match-result-score {
   position: absolute;
-  right: 23.5%;
-  width: 18%;
+  right: 25.89%;
+  width: 24%;
   height: 8.5%;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   color: hsl(var(--result-ink));
-  font-size: 4cqw;
+  font-family: "Match Score", "Fredoka", sans-serif;
+  font-size: 6.4cqw;
   line-height: 1;
-  font-weight: 700;
+  font-weight: 400;
+  letter-spacing: .02em;
   font-variant-numeric: tabular-nums;
+  text-shadow: 0 .3cqw 0 hsl(var(--result-score-highlight) / .6);
   pointer-events: none;
 }
-.match-result-player-score { top: 50.5%; }
-.match-result-opponent-score { top: 61.6%; }
+.match-result-player-score { top: 50.42%; }
+.match-result-opponent-score { top: 61.54%; color: hsl(var(--result-ink-opponent)); }
 button.match-result-hit-zone,
 button.match-result-hit-zone:hover,
 button.match-result-hit-zone:focus {
