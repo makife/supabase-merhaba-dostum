@@ -10,6 +10,8 @@ import { realtimeManager } from "@/utils/realtimeManager";
 import { matchBanlist } from "@/utils/matchBanlist";
 import { Button } from "@/components/ui/button";
 import { setLastRoomId, getLastRoomId } from "@/utils/persistentState";
+import { confirmOpponentGone } from "@/utils/opponentDisconnect";
+import { fetchOpponentEvidence } from "@/utils/opponentEvidence";
 // NativeRealtime kaldırıldı - Supabase JS SDK yeterli
 
 interface GameRoom {
@@ -1781,7 +1783,20 @@ export const GameProvider = ({ children }: GameProviderProps) => {
               // ⚠️ KRİTİK KOŞUL: Rakip gerçekten gitti mi?
               // NOT: realPlayerCount kontrolü kaldırıldı çünkü DB'de participant silinmiyor,
               // sadece presence kanalından ayrılıyor. isOpponentStillGone yeterli.
-              const shouldTriggerDisconnect = freshRoomData.status === "active" && isOpponentStillGone;
+              // Kanaldan düşmek tek başına kanıt değildir (kısa bağlantı dalgalanması olabilir):
+              // rakibin katılımcı kaydı ve bağlantı sinyali de doğrulanır.
+              const shouldTriggerDisconnect =
+                freshRoomData.status === "active" &&
+                isOpponentStillGone &&
+                typeof key === "string" &&
+                (await confirmOpponentGone({
+                  fetchEvidence: () => fetchOpponentEvidence(currentRoomId, key),
+                  stillAbsent: () =>
+                    !Object.values(presenceChannel.presenceState() as Record<string, Array<{ user_id?: string }>>)
+                      .flat()
+                      .some((p) => p.user_id && p.user_id !== currentUserId),
+                  stillCurrent: () => currentRoomRef.current?.id === subscriptionRoomId,
+                }));
 
               if (shouldTriggerDisconnect) {
                 console.log("🏆 Rakip gerçekten gitti - kazandınız!");

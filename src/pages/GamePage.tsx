@@ -128,6 +128,8 @@ import nativeStorage, { STORAGE_KEYS } from "@/utils/nativeStorage";
 import { useAppReviewPrompt } from "@/hooks/useAppReviewPrompt";
 import SoundEffectsToggle from "@/components/SoundEffectsToggle";
 import matchVsImg from "@/assets/match/match-vs.png";
+import { OPPONENT_HEARTBEAT_TIMEOUT_MS, opponentVerdict } from "@/utils/opponentDisconnect";
+import { fetchOpponentEvidence } from "@/utils/opponentEvidence";
 import frameGoldDragon from "@/assets/match/frame-gold-dragon.png";
 import frameBronzeSpikes from "@/assets/match/frame-bronze-spikes.png";
 
@@ -1446,7 +1448,7 @@ const GamePage = ({
     heartbeatIntervalRef.current = setInterval(writeMyHeartbeat, 2000);
 
     // 3. RAKİBİN HEARTBEAT'İNİ KONTROL ET (Her 2 saniye - server time ile)
-    const TIMEOUT_SECONDS = 10; // 10 saniye timeout
+    const TIMEOUT_SECONDS = OPPONENT_HEARTBEAT_TIMEOUT_MS / 1000; // 10 saniye timeout
     const REQUIRED_CONSECUTIVE_TIMEOUTS = 2; // 2 kez üst üste timeout olmalı
 
     const checkOpponentHeartbeat = async (isVisibilityTrigger = false) => {
@@ -2329,9 +2331,11 @@ const GamePage = ({
 
         // 🔒 REMATCH FIX: Room ID'yi capture et
         const capturedRoomId = currentRoom?.id;
+        const capturedOpponentId =
+          currentRoom?.player1_id === user?.id ? currentRoom?.player2_id : currentRoom?.player1_id;
 
         // 🛡️ 3.5 saniye bekle, tekrar kontrol et (oyuncu geri dönebilir)
-        disconnectTimerRef.current = setTimeout(() => {
+        disconnectTimerRef.current = setTimeout(async () => {
           // 🔒 REMATCH FIX: Ref'lerden güncel değerleri oku (closure sorunu çözümü)
           const latestParticipants = participantsRef.current;
           const latestRoomId = currentRoomIdRef.current;
@@ -2350,6 +2354,15 @@ const GamePage = ({
           const stillAmIInRoom = latestParticipants.some((p) => p.user_id === user?.id);
 
           if (currentRealPlayers.length < 2 && !currentHasBot && stillAmIInRoom && !disconnectHandledRef.current) {
+            // Yerel liste eksik kalmış olabilir: rakibin gerçekten ayrıldığını veritabanından doğrula.
+            const verdict =
+              capturedRoomId && capturedOpponentId
+                ? opponentVerdict(await fetchOpponentEvidence(capturedRoomId, capturedOpponentId))
+                : "unreachable";
+            if (verdict !== "gone" || currentRoomIdRef.current !== capturedRoomId || disconnectHandledRef.current) {
+              console.log("✅ Rakip hâlâ maçta görünüyor, disconnect iptal edildi", verdict);
+              return;
+            }
             console.log("🚪 Fallback disconnect doğrulandı - oyun sonlandırılıyor");
             disconnectHandledRef.current = true;
             window.dispatchEvent(
@@ -2484,19 +2497,25 @@ const GamePage = ({
           table: "game_participants",
           filter: `room_id=eq.${capturedRoomId}`,
         },
-        (payload) => {
+        async (payload) => {
           console.log("🔔 Participant DELETE event:", payload);
+
+          // Silinen participant rakip mi kontrol et
+          const deletedUserId = (payload.old as any)?.user_id;
+          if (deletedUserId !== opponentId) return;
+
+          // Kayıt silinip hemen yeniden eklenmiş olabilir: kısa süre sonra veritabanından doğrula.
+          await new Promise((resolve) => setTimeout(resolve, 1500));
+          const verdict = opponentVerdict(await fetchOpponentEvidence(capturedRoomId, opponentId));
 
           // Guard: Room değiştiyse veya zaten handled ise işlem yapma
           const latestRoomId = currentRoomIdRef.current;
-          if (latestRoomId !== capturedRoomId || disconnectHandledRef.current) {
+          if (latestRoomId !== capturedRoomId || disconnectHandledRef.current || gameEndedRef.current) {
             console.log("🔄 Room değişti veya disconnect handled, event yoksayılıyor");
             return;
           }
 
-          // Silinen participant rakip mi kontrol et
-          const deletedUserId = (payload.old as any)?.user_id;
-          if (deletedUserId === opponentId) {
+          if (verdict === "gone") {
             console.log("🚨 REALTIME: Rakip participant silindi - DISCONNECT TETİKLENİYOR!");
             disconnectHandledRef.current = true;
 
