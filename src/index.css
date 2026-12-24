@@ -4389,6 +4389,56 @@ body:has(.tournament-waiting-page) [data-sonner-toast] [data-description] { colo
 }
 .leaderboard-page button { font-family: inherit; }
 
+/* Compact message deletion confirmation, scoped to its chat portal. */
+.chat-delete-dialog {
+  width: min(300px, calc(100vw - 40px));
+  max-width: 300px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 18px;
+  gap: 16px;
+  border: 2px solid hsl(var(--chat-card-edge));
+  border-radius: 18px;
+  background: hsl(var(--chat-card));
+  color: hsl(var(--chat-ink));
+  letter-spacing: 0;
+  box-shadow: 0 4px 0 hsl(var(--chat-deep) / .5), 0 16px 40px hsl(var(--chat-deep) / .3);
+}
+.chat-delete-header { align-items: center; text-align: center; }
+.chat-delete-emblem {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: hsl(var(--chat-danger) / .1);
+  color: hsl(var(--chat-danger));
+}
+.chat-delete-title { font-size: 1rem; font-weight: 700; color: hsl(var(--chat-ink)); }
+.chat-delete-description { font-size: .8rem; line-height: 1.6; color: hsl(var(--chat-ink-soft)); }
+.chat-delete-footer { display: flex; flex-direction: row; gap: 10px; }
+.chat-delete-dialog .chat-delete-footer > button {
+  flex: 1;
+  height: 44px;
+  margin: 0;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.chat-delete-dialog button.chat-delete-cancel {
+  border: 1px solid hsl(var(--chat-card-edge) / .35);
+  background: hsl(var(--chat-card-own));
+  color: hsl(var(--chat-ink));
+}
+.chat-delete-dialog button.chat-delete-cancel:is(:hover, :focus-visible) { background: hsl(var(--chat-card)); }
+.chat-delete-dialog button.chat-delete-confirm {
+  border: 1px solid hsl(var(--chat-danger));
+  background: hsl(var(--chat-danger));
+  color: white;
+}
+.chat-delete-dialog button.chat-delete-confirm:is(:hover, :focus-visible) { background: hsl(var(--chat-danger) / .9); }
+
 /* Report portals share the chat palette in global and private conversations. */
 .chat-report-dialog {
   width: min(400px, calc(100vw - 32px));

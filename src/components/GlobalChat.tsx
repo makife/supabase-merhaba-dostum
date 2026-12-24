@@ -1350,24 +1350,24 @@ export function GlobalChat({ isOpen, onClose, isFullPage = false, onStartPrivate
   // Delete Confirm Dialog
   const deleteDialog = (
     <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-      <AlertDialogContent className="max-w-sm rounded-2xl bg-[#0f172a] border-[#1e293b]">
-        <AlertDialogHeader className="items-center text-center">
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/20">
-            <Trash2 className="h-6 w-6 text-red-400" />
+      <AlertDialogContent className="chat-theme chat-delete-dialog">
+        <AlertDialogHeader className="chat-delete-header">
+          <div className="chat-delete-emblem">
+            <Trash2 className="h-5 w-5" />
           </div>
-          <AlertDialogTitle className="text-lg font-bold text-white">Mesajı Sil</AlertDialogTitle>
-          <AlertDialogDescription className="text-sm text-slate-300">
+          <AlertDialogTitle className="chat-delete-title">Mesajı Sil</AlertDialogTitle>
+          <AlertDialogDescription className="chat-delete-description">
             Bu mesajı silmek istediğinize emin misiniz?
           </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter className="flex-row gap-2 sm:justify-center">
+        <AlertDialogFooter className="chat-delete-footer">
           <AlertDialogCancel
-            className="flex-1 rounded-xl bg-slate-800 text-slate-200 border border-slate-700 mt-0"
+            className="chat-delete-cancel"
             onClick={() => setDeletingMessageId(null)}
           >
             Vazgeç
           </AlertDialogCancel>
-          <AlertDialogAction className="flex-1 rounded-xl bg-red-600 text-white" onClick={confirmDeleteMessage}>
+          <AlertDialogAction className="chat-delete-confirm" onClick={confirmDeleteMessage}>
             Evet, Sil
           </AlertDialogAction>
         </AlertDialogFooter>
