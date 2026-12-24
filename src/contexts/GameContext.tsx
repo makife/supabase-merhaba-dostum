@@ -1798,7 +1798,7 @@ export const GameProvider = ({ children }: GameProviderProps) => {
                   stillCurrent: () => currentRoomRef.current?.id === subscriptionRoomId,
                 }));
 
-              if (shouldTriggerDisconnect) {
+              if (shouldTriggerDisconnect && currentRoomRef.current?.id === subscriptionRoomId && currentRoomRef.current?.status === "active") {
                 console.log("🏆 Rakip gerçekten gitti - kazandınız!");
 
                 // 1. Disconnect penalty uygula
@@ -2000,7 +2000,7 @@ export const GameProvider = ({ children }: GameProviderProps) => {
 
                 if (roomState?.status !== "active") return;
 
-                const { data: participantRow } = await supabase
+                const { data: participantRow, error: participantError } = await supabase
                   .from("game_participants")
                   .select("id")
                   .eq("room_id", eventRoomId)
@@ -2012,7 +2012,7 @@ export const GameProvider = ({ children }: GameProviderProps) => {
                   .flat()
                   .some((p: any) => p?.user_id === oldParticipant.user_id);
 
-                if (participantRow || reAppearedInPresence) {
+                if (participantError || currentRoomRef.current?.id !== eventRoomId || participantRow || reAppearedInPresence) {
                   console.log("✅ Oyuncu geri döndü, disconnect yok sayıldı");
                   return;
                 }

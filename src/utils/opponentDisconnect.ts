@@ -39,11 +39,12 @@ interface ConfirmOptions {
 export async function confirmOpponentGone(options: ConfirmOptions): Promise<boolean> {
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const first = opponentVerdict(await options.fetchEvidence());
+  if (!options.stillCurrent() || !options.stillAbsent()) return false;
   if (first === "gone") return true;
   if (first !== "no-signal") return false;
 
   await sleep(NO_SIGNAL_RECHECK_MS);
   if (!options.stillCurrent() || !options.stillAbsent()) return false;
   const second = opponentVerdict(await options.fetchEvidence());
-  return second === "gone" || second === "no-signal";
+  return options.stillCurrent() && options.stillAbsent() && (second === "gone" || second === "no-signal");
 }

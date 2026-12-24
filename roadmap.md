@@ -307,3 +307,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Bekleme ekranında sunucudaki bot kimliğini yükle; mevcut hazır ol ve maç akışını koru.
 - [x] 10 sohbet kural testi ve 10 izole PostgreSQL oyun-isteği testi geçti (çalıştırmada 17 mevcut sıralama testi de geçti); gerçek bekleme ekranında örnek ağ yanıtlarıyla bot hazır, kimlik aktarımı, tek Hazırım ile maça yönlendirme ve ikinci bot eklenmemesi doğrulandı.
 - [ ] Gerçek telefonda sohbetten davet alıp kabul ve kendi oda koduyla maç: bu ortamda kullanıcı yönetimli Supabase oturumu üretilemiyor; kullanıcı güncel uygulamada denemeli.
+
+## Rematch bağlantı dalgalanması
+- [x] Canlı kanaldan düşme, eksik yerel katılımcı ve silinme olaylarında sunucudaki katılım/bağlantı sinyalini doğrula; gecikmiş sonuçları oda değişiminde engelle.
+- [x] Bağlantı ve rematch kural testleri geçti; derleme hatasız. Tarayıcı giriş yüklemesini aşamadı; bu projede güvenli test oturumu üretilemediğinden gerçek maç kontrolü yapılamadı.
+- [ ] Gerçek iki telefonla dalgalı bağlantıda tekrar maç: cihazlarla bu ortamda denenemiyor.

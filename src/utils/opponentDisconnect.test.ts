@@ -47,7 +47,12 @@ describe("rakip ayrıldı kararı", () => {
       stillCurrent: () => true,
       sleep: async (ms: number) => { waits.push(ms); },
     };
-    assert.equal(await confirmOpponentGone({ ...base, stillAbsent: () => false }), false);
+    let absent = true;
+    assert.equal(await confirmOpponentGone({
+      ...base,
+      stillAbsent: () => absent,
+      sleep: async (ms: number) => { waits.push(ms); absent = false; },
+    }), false);
     assert.equal(await confirmOpponentGone({ ...base, stillAbsent: () => true }), true);
     assert.deepEqual(waits, [12_000, 12_000]);
   });
@@ -61,4 +66,25 @@ describe("rakip ayrıldı kararı", () => {
     });
     assert.equal(gone, false);
   });
+
+  it("doğrulama tamamlandığında oda değişmişse ayrılma sonucu kullanılmaz", async () => {
+    assert.equal(await confirmOpponentGone({
+      fetchEvidence: async () => evidence({ participantPresent: false }),
+      stillAbsent: () => true,
+      stillCurrent: () => false,
+      sleep: noSleep,
+    }), false);
+  });
+
+  it("ikinci okumada sunucu hatası varsa eksik sinyal ayrılma sayılmaz", async () => {
+    let reads = 0;
+    assert.equal(await confirmOpponentGone({
+      fetchEvidence: async () => ++reads === 1 ? evidence({ lastHeartbeatMs: null }) : null,
+      stillAbsent: () => true,
+      stillCurrent: () => true,
+      sleep: noSleep,
+    }), false);
+    assert.equal(reads, 2);
+  });
+
 });

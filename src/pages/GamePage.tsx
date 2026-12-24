@@ -1501,6 +1501,13 @@ const GamePage = ({
 
           // Üst üste belirli sayıda timeout olmalı (false positive önleme)
           if (consecutiveTimeouts >= requiredTimeouts) {
+            // Gecikmiş okuma, yeni odaya veya bitmiş maça sonuç taşıyamaz.
+            if (isCleanedUp || gameEndedRef.current) return;
+            if (!isTournamentMode) {
+              if (currentRoomIdRef.current !== matchId) return;
+              if (opponentVerdict(await fetchOpponentEvidence(matchId, opponentId)) !== "gone") return;
+              if (isCleanedUp || gameEndedRef.current || currentRoomIdRef.current !== matchId) return;
+            }
             console.log("💀 RAKİP ÖLDÜ! (Kill/Disconnect tespit edildi)");
 
             // Temizlik
