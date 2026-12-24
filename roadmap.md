@@ -312,3 +312,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Canlı kanaldan düşme, eksik yerel katılımcı ve silinme olaylarında sunucudaki katılım/bağlantı sinyalini doğrula; gecikmiş sonuçları oda değişiminde engelle.
 - [x] Bağlantı ve rematch kural testleri geçti; derleme hatasız. Tarayıcı giriş yüklemesini aşamadı; bu projede güvenli test oturumu üretilemediğinden gerçek maç kontrolü yapılamadı.
 - [ ] Gerçek iki telefonla dalgalı bağlantıda tekrar maç: cihazlarla bu ortamda denenemiyor.
+
+## Rastgele eşleşmede profil görselleri
+- [x] Arama animasyonundaki örnek avatarları erişilebilir gerçek profil fotoğraflarıyla değiştir; eşleşince kendi fotoğrafı ve odadaki gerçek rakibin fotoğrafında sabitle, boş avatar ve bilgisayar rakibi ayrımını koru.
+- [x] Mevcut 1,8 saniyelik geçiş ve eşleşme işlemleri değişmeden kaldı; gerçek görünümde örnek profillerle 320×640, 393×665 ve 1280×1800 ölçülerinde sabitlenme, merkezleme ve boş avatar kontrolü geçti; derleme hatasız.
+- Canlı iki oyunculu eşleşme bu ortamda hesap erişimi olmadığı için denenmedi.

@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Lottie, { LottieRefCurrentProps } from "lottie-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { User } from "lucide-react";
 import { useMatchmaking } from "@/contexts/NewMatchmakingContext";
+import { useAuth } from "@/contexts/AuthContext";
+import { useUser } from "@/contexts/UserContext";
+import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import modalBg from "@/assets/rakipAraniyorModal.webp";
 import rakipBulundu from "@/assets/rakipBulundu.webp";
 import dunyaHaritasiArama from "@/assets/dunyaHaritasiArama.json";
+import robotAvatar from "@/assets/robot-avatar.webp";
 import MatchBackground from "@/components/MatchBackground";
 import { PressableZone } from "@/components/ui/pressable-zone";
 import {
@@ -22,20 +27,12 @@ interface SlotMatchmakingProps {
 }
 
 interface Player {
-  avatar: string;
+  avatar: string | null;
   name: string;
 }
 
-const SAMPLE_PLAYERS: Player[] = [
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=1", name: "Oyuncu 1" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=2", name: "Oyuncu 2" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=3", name: "Oyuncu 3" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=4", name: "Oyuncu 4" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=5", name: "Oyuncu 5" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=6", name: "Oyuncu 6" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=7", name: "Oyuncu 7" },
-  { avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=8", name: "Oyuncu 8" },
-];
+const EMPTY_PLAYER: Player = { avatar: null, name: "Oyuncu" };
+const EMPTY_POOL: Player[] = [];
 
 const SLOT_COUNT = 2;
 const INITIAL_SPEED = 30;
@@ -63,22 +60,83 @@ const PIN_SPOTS = [
 ];
 
 export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingProps) => {
-  const [slots] = useState<Player[][]>(() =>
+  const { user } = useAuth();
+  const { profile } = useUser();
+  const { restartSearch, currentGameType, matchFound, currentRoom } = useMatchmaking();
+  // Read only the same public-facing profile fields used elsewhere in the app.
+  const { data: searchPlayers = EMPTY_POOL } = useQuery({
+    queryKey: ["matchmaking-avatar-pool", user?.id],
+    enabled: Boolean(user?.id),
+    staleTime: 60_000,
+    queryFn: async (): Promise<Player[]> => {
+      const { data, error } = await supabase.from("profiles")
+        .select("username, avatar_url")
+        .not("avatar_url", "is", null)
+        .neq("avatar_url", "")
+        .order("last_seen", { ascending: false, nullsFirst: false })
+        .limit(40);
+      if (error) throw error;
+      return (data ?? []).map((p) => ({ avatar: p.avatar_url, name: p.username || "Oyuncu" }));
+    },
+  });
+  const { data: roomPlayers = [] } = useQuery({
+    queryKey: ["matchmaking-room-avatars", currentRoom?.id],
+    enabled: Boolean(currentRoom?.id),
+    refetchInterval: matchFound ? 500 : 1500,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("game_participants")
+        .select("user_id, is_bot, profiles(username, avatar_url)")
+        .eq("room_id", currentRoom!.id);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const ownPlayer: Player = {
+    avatar: profile?.avatar_url || user?.user_metadata?.avatar_url || null,
+    name: profile?.username || "Sen",
+  };
+  const opponent = roomPlayers.find((p) => p.user_id !== user?.id || p.is_bot);
+  const matchedPlayers: Player[] = [ownPlayer, opponent?.is_bot
+    ? { avatar: robotAvatar, name: "Bilgisayar" }
+    : { avatar: opponent?.profiles?.avatar_url || null, name: opponent?.profiles?.username || "Rakip" }];
+  return <SlotMatchmakingView
+    onCancel={onCancel}
+    searchProgress={searchProgress}
+    searchPlayers={searchPlayers}
+    matchedPlayers={matchedPlayers}
+    matchFound={matchFound}
+    onRetry={() => restartSearch(currentGameType)}
+  />;
+};
+
+interface SlotMatchmakingViewProps extends SlotMatchmakingProps {
+  searchPlayers: Player[];
+  matchedPlayers: Player[];
+  matchFound: boolean;
+  onRetry: () => void;
+}
+
+export const SlotMatchmakingView = ({
+  onCancel, searchProgress, searchPlayers, matchedPlayers, matchFound, onRetry,
+}: SlotMatchmakingViewProps) => {
+  const slots = useMemo<Player[][]>(() => {
+    const pool = searchPlayers.length ? searchPlayers : [EMPTY_PLAYER];
+    return (
     Array(SLOT_COUNT)
       .fill(null)
       .map(() =>
         Array(REEL_LENGTH)
           .fill(null)
-          .map(() => SAMPLE_PLAYERS[Math.floor(Math.random() * SAMPLE_PLAYERS.length)]),
-      ),
-  );
+          .map(() => pool[Math.floor(Math.random() * pool.length)]),
+      )
+    );
+  }, [searchPlayers]);
   const [positions, setPositions] = useState<number[]>(Array(SLOT_COUNT).fill(0));
   const [stopped, setStopped] = useState<boolean[]>(Array(SLOT_COUNT).fill(false));
   const [isSpinning, setIsSpinning] = useState(true);
   const [pinnedSpot, setPinnedSpot] = useState<{ x: number; y: number } | null>(null);
   const [showFound, setShowFound] = useState(false);
   const lottieRef = useRef<LottieRefCurrentProps | null>(null);
-  const { restartSearch, currentGameType, matchFound } = useMatchmaking();
 
   useEffect(() => {
     setPositions(Array(SLOT_COUNT).fill(0));
@@ -133,7 +191,7 @@ export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingPro
     setIsSpinning(true);
     setPinnedSpot(null);
     setShowFound(false);
-    restartSearch(currentGameType);
+    onRetry();
     playMatchmakingSearchSound();
   };
 
@@ -153,6 +211,7 @@ export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingPro
         {BOXES.map((box, slotIndex) => (
           <div
             key={slotIndex}
+            data-testid={`matchmaking-avatar-${slotIndex}`}
             className="absolute overflow-hidden rounded-[14%]"
             style={{
               left: `${box.left}%`,
@@ -161,7 +220,16 @@ export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingPro
               height: `${box.height}%`,
             }}
           >
-            <div
+            {showFound ? (
+              <div className="flex h-full w-full items-center justify-center">
+                <Avatar className="h-[72%] w-auto aspect-square border-2 border-primary/30 shadow-md">
+                  <AvatarImage src={matchedPlayers[slotIndex].avatar || undefined} alt={matchedPlayers[slotIndex].name} />
+                  <AvatarFallback className="bg-primary/20">
+                    <User className="w-10 h-10 text-foreground" />
+                  </AvatarFallback>
+                </Avatar>
+              </div>
+            ) : <div
               className="flex flex-col items-center"
               style={{
                 transform: `translateY(-${positions[slotIndex]}px)`,
@@ -175,14 +243,14 @@ export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingPro
                   style={{ height: `${SLOT_ITEM_HEIGHT}px` }}
                 >
                   <Avatar className="w-14 h-14 border-2 border-primary/30 shadow-md">
-                    <AvatarImage src={player.avatar} alt={player.name} />
+                    <AvatarImage src={player.avatar || undefined} alt={player.name} />
                     <AvatarFallback className="bg-primary/20">
                       <User className="w-7 h-7 text-foreground" />
                     </AvatarFallback>
                   </Avatar>
                 </div>
               ))}
-            </div>
+            </div>}
           </div>
         ))}
 
