@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import modalBg from "@/assets/rakipAraniyorModal.webp";
 import rakipBulundu from "@/assets/rakipBulundu.webp";
 import dunyaHaritasiArama from "@/assets/dunyaHaritasiArama.json";
+import versusBulundu from "@/assets/versusBulundu.json";
 import robotAvatar from "@/assets/robot-avatar.webp";
 import MatchBackground from "@/components/MatchBackground";
 import { PressableZone } from "@/components/ui/pressable-zone";
@@ -47,17 +48,8 @@ const BOXES = [
 const CANCEL_ZONE = { left: 22.8, top: 82.5, width: 54.5, height: 7.2 };
 const MAP_ZONE = { left: 12, top: 48, width: 76, height: 32 };
 
-// Haritanın kara parçalarına denk gelen olası "rakip konumu" noktaları (% cinsinden, MAP_ZONE içinde)
-const PIN_SPOTS = [
-  { x: 22, y: 34 },
-  { x: 31, y: 58 },
-  { x: 46, y: 30 },
-  { x: 52, y: 62 },
-  { x: 58, y: 42 },
-  { x: 68, y: 36 },
-  { x: 74, y: 66 },
-  { x: 84, y: 44 },
-];
+// Fit the complete animation inside the existing 1.8s navigation window.
+const FOUND_ANIMATION_SPEED = ((versusBulundu.op - versusBulundu.ip) / versusBulundu.fr) / 1.5;
 
 export const SlotMatchmaking = ({ onCancel, searchProgress }: SlotMatchmakingProps) => {
   const { user } = useAuth();
@@ -134,16 +126,17 @@ export const SlotMatchmakingView = ({
   const [positions, setPositions] = useState<number[]>(Array(SLOT_COUNT).fill(0));
   const [stopped, setStopped] = useState<boolean[]>(Array(SLOT_COUNT).fill(false));
   const [isSpinning, setIsSpinning] = useState(true);
-  const [pinnedSpot, setPinnedSpot] = useState<{ x: number; y: number } | null>(null);
   const [showFound, setShowFound] = useState(false);
+  const [foundComplete, setFoundComplete] = useState(false);
   const lottieRef = useRef<LottieRefCurrentProps | null>(null);
+  const foundLottieRef = useRef<LottieRefCurrentProps | null>(null);
 
   useEffect(() => {
     setPositions(Array(SLOT_COUNT).fill(0));
     setStopped(Array(SLOT_COUNT).fill(false));
     setIsSpinning(true);
-    setPinnedSpot(null);
     setShowFound(false);
+    setFoundComplete(false);
     playMatchmakingSearchSound();
 
     return () => {
@@ -161,19 +154,22 @@ export const SlotMatchmakingView = ({
     return () => clearInterval(interval);
   }, [isSpinning, stopped]);
 
-  // Rakip bulunduğu an haritayı sabitle ve kartı gecikmesiz göster.
+  // Rakip bulunduğu an haritayı durdur, söndür ve tek seferlik VS göster.
   useEffect(() => {
     if (!matchFound) return;
 
     stopMatchmakingSearchSound();
     playMatchFoundSound();
 
-    setPinnedSpot((prev) => prev ?? PIN_SPOTS[Math.floor(Math.random() * PIN_SPOTS.length)]);
     lottieRef.current?.pause();
     setStopped([true, true]);
     setIsSpinning(false);
     setShowFound(true);
   }, [matchFound]);
+
+  useEffect(() => {
+    if (showFound) foundLottieRef.current?.setSpeed(FOUND_ANIMATION_SPEED);
+  }, [showFound]);
 
 
 
@@ -189,8 +185,8 @@ export const SlotMatchmakingView = ({
     setPositions(Array(SLOT_COUNT).fill(0));
     setStopped(Array(SLOT_COUNT).fill(false));
     setIsSpinning(true);
-    setPinnedSpot(null);
     setShowFound(false);
+    setFoundComplete(false);
     onRetry();
     playMatchmakingSearchSound();
   };
@@ -264,6 +260,12 @@ export const SlotMatchmakingView = ({
             height: `${MAP_ZONE.height}%`,
           }}
         >
+          <div
+            data-testid="matchmaking-map"
+            className="absolute inset-0 transition-opacity duration-200"
+            style={{ opacity: showFound ? 0 : 1 }}
+            aria-hidden={showFound}
+          >
           {/* Haritanın kartın mor zemininde kaybolmaması için yumuşak, kenarsız açık ışık */}
           <div
             aria-hidden
@@ -285,19 +287,29 @@ export const SlotMatchmakingView = ({
             style={{
               width: "100%",
               height: "100%",
-              opacity: pinnedSpot ? 0.45 : 1,
               filter: "brightness(1.3) saturate(1.15)",
             }}
           />
 
-          {/* Sabitlenen rakip konumu - sarı yanıp sönen nokta */}
-          {pinnedSpot && (
+          </div>
+
+          {showFound && (
             <div
-              className="absolute"
-              style={{ left: `${pinnedSpot.x}%`, top: `${pinnedSpot.y}%`, transform: "translate3d(-50%,-50%,0)" }}
+              className="absolute inset-0 animate-in fade-in duration-200 flex items-center justify-center"
+              role="img"
+              aria-label="Eşleşme VS animasyonu"
+              data-testid="matchmaking-found-animation"
+              data-playback={foundComplete ? "completed" : "playing"}
             >
-              <span className="absolute inset-0 m-auto block w-6 h-6 -translate-x-1/2 -translate-y-1/2 rounded-full bg-yellow-400/40 animate-ping" />
-              <span className="relative block w-3 h-3 rounded-full bg-yellow-400 shadow-[0_0_12px_4px_rgba(250,204,21,0.8)] animate-pulse" />
+              <Lottie
+                lottieRef={foundLottieRef}
+                animationData={versusBulundu}
+                loop={false}
+                autoplay
+                onComplete={() => setFoundComplete(true)}
+                rendererSettings={{ preserveAspectRatio: "xMidYMid meet" }}
+                style={{ width: "100%", height: "100%" }}
+              />
             </div>
           )}
         </div>
