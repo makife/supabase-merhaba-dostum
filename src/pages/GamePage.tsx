@@ -127,7 +127,7 @@ import { useGlobalResync } from "@/hooks/useGlobalResync";
 import nativeStorage, { STORAGE_KEYS } from "@/utils/nativeStorage";
 import { useAppReviewPrompt } from "@/hooks/useAppReviewPrompt";
 import SoundEffectsToggle from "@/components/SoundEffectsToggle";
-import matchVsImg from "@/assets/match/match-vs.png";
+import MatchVersus from "@/components/MatchVersus";
 import { OPPONENT_HEARTBEAT_TIMEOUT_MS, opponentVerdict } from "@/utils/opponentDisconnect";
 import { fetchOpponentEvidence } from "@/utils/opponentEvidence";
 import frameGoldDragon from "@/assets/match/frame-gold-dragon.png";
@@ -9092,7 +9092,7 @@ const GamePage = ({
 
                 {/* Scores - Oyuncu kartları */}
                 <div ref={cardsRowRef} className="grid grid-cols-2 gap-3 relative mb-2 justify-items-center items-end">
-                  <img src={matchVsImg} alt="VS" className="match-vs" draggable={false} />
+                  <MatchVersus active={gameStarted && !gameEnded} />
                   {/* Oyuncu kartı */}
                   <div className="match-shield match-shield-player">
                     <div className="match-shield-body" aria-hidden="true" />

@@ -3321,6 +3321,15 @@ button.match-emoji-choice:focus { background: transparent; }
   pointer-events: none;
   z-index: 5;
 }
+.match-vs > img { display: block; width: 100%; height: auto; }
+.match-vs-lightning {
+  position: absolute;
+  width: 140%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
 
 /* Joker paneli */
 .match-joker-panel {
