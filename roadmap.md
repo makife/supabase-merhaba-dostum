@@ -1,5 +1,11 @@
 # Maç ekranı düzeltmeleri
 
+## En uzun kelime ödülü ve son 30 saniye ipucu
+- [x] Kullanıcının seçtiği +50 puanı uygula: geçerli en uzun kelimeye ızgara başına tek ödül; manuel, Sen Yaz ve bot yollarında bağımsız. Mevcut harf bonusları korunur.
+- [x] 30 saniye animasyonuna bağlı ilk üç harfin kutularında sıralı, dokunmayı engellemeyen ipucu.
+- [x] 16 kural testi ve 1280/393/320 px gerçek kanca/animasyon kontrolü geçti: +50 tek ödül, geçersiz kelimede sıfır, bağımsız rakip, yeni maç/harf değişimi, sıralı üç ipucu, dokunma/yazma ve sayaç dönüşü.
+- [ ] Gerçek iki telefonla canlı maç kontrolü: bu ortamda cihaz ve oyuncu oturumu yok; iki oyuncu da güncel uygulama sürümünde olmalı.
+
 ## Rematch kabulünde eski kaybettin kartı
 - [x] Hatayı gerçek maç ekranında, sahte ağ yanıtlarıyla yeniden üret: eski oda geri sayımı yeni maçın süresini sıfırlıyor.
 - [x] Kabul, gönderene gelen kabul ve karşılıklı gönderim yollarında yeni odayı yönlendirmeden önce yükle; eski/bitmiş odaya ait tüm geri sayımları reddet.

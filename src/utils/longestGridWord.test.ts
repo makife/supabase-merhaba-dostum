@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isLongestGridWord, longestGridWordLength } from './longestGridWord';
+import { isLongestGridWord, longestGridWordLength, longestGridWord, longestWordHintPositions, longestWordReward } from './longestGridWord';
 const entries = ['AT', 'ÇITA', 'ÇATI', 'ÇITAA', 'KİTAP', 'ÇATI!'].map(word => {
   const counts: Record<string, number> = {};
   for (const letter of word) counts[letter] = (counts[letter] || 0) + 1;
@@ -8,6 +8,32 @@ const entries = ['AT', 'ÇITA', 'ÇATI', 'ÇITAA', 'KİTAP', 'ÇATI!'].map(word 
 });
 const grid = [['Ç', 'I', 'T', 'A'], ['K', 'İ', 'P', 'O']];
 describe('longest word in the current grid', () => {
+  test('longest word adds a flat reward once per player and grid, never for invalid or shorter words', () => {
+    assert.equal(longestWordReward('kitap', grid, 5, true, false), 50);
+    assert.equal(longestWordReward('KİTAP', grid, 5, true, true), 0);
+    assert.equal(longestWordReward('KİTAP', grid, 5, false, false), 0);
+    assert.equal(longestWordReward('ÇITA', grid, 5, true, false), 0);
+    // Opponent has an independent claim; a new grid restores the allowance.
+    assert.equal(longestWordReward('KİTAP', grid, 5, true, false), 50);
+    assert.equal(longestWordReward('ÇATI', [['Ç', 'I', 'T', 'A']], 4, true, false), 50);
+  });
+  test('hint identifies the first three letters of an actually formable longest word in order', () => {
+    const word = longestGridWord(grid, entries);
+    assert.equal(word, 'KİTAP');
+    assert.deepEqual(longestWordHintPositions(word, grid), [
+      { letter: 'K', row: 1, col: 0 }, { letter: 'İ', row: 1, col: 1 }, { letter: 'T', row: 0, col: 2 },
+    ]);
+    assert.equal(longestGridWord([['Z', 'Z', 'Z']], entries), '');
+    assert.deepEqual(longestWordHintPositions('', grid), []);
+  });
+  test('repeated hint letters use distinct tiles and replacement updates the hint word', () => {
+    const double = [['A', 'A', 'K', 'B']];
+    assert.deepEqual(longestWordHintPositions('AAK', double), [
+      { letter: 'A', row: 0, col: 0 }, { letter: 'A', row: 0, col: 1 }, { letter: 'K', row: 0, col: 2 },
+    ]);
+    assert.deepEqual(longestWordHintPositions('AAAK', double), []);
+    assert.equal(longestGridWord([['Ç', 'I', 'T', 'A']], entries), 'ÇITA');
+  });
   test('uses the full dictionary and actual letter multiplicities, not a fixed word threshold', () => {
     assert.equal(longestGridWordLength(grid, entries), 5);
     assert.equal(longestGridWordLength([['Ç', 'I', 'T', 'A']], entries), 4);

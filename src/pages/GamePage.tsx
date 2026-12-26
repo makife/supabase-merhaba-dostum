@@ -53,6 +53,7 @@ import NiceCatchText from "@/components/NiceCatchText";
 import { playNativeSound } from "@/services/nativeAudioService";
 
 import MatchTimerWarning from "@/components/MatchTimerWarning";
+import MatchLongestWordHint from "@/components/MatchLongestWordHint";
 import roketliAdamAnim from "@/assets/roketliAdam.json";
 import benimSkorAnim from "@/assets/benimSkor.json";
 import rakipSkorAnim from "@/assets/rakipSkor.json";
@@ -985,6 +986,8 @@ const GamePage = ({
       ? currentRoom.id : searchParams.get("room")) || "vs-computer";
   const letterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
   const longestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
+  const opponentLongestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
+  const [longestHintShowing, setLongestHintShowing] = useState(false);
   // Each player has an independent allowance; bot scoring cannot spend the human's tiles.
   const opponentLetterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
 
@@ -3393,6 +3396,8 @@ const GamePage = ({
     console.log("🔄 resetGameForRematch: Başlatılıyor");
     letterBonus.reset();
     longestWord.reset();
+    opponentLongestWord.reset();
+    setLongestHintShowing(false);
     opponentLetterBonus.reset();
 
     roomSessionRef.current += 1;
@@ -4944,7 +4949,7 @@ const GamePage = ({
           const result = validateWordLocal(selectedWord);
 
           if (result.isValid) {
-            longestWord.celebrate(normalizedWord);
+            result.points += longestWord.celebrate(normalizedWord);
             result.points += letterBonus.claim(wordPositions, result.isValid && !usedWords.has(normalizedWord));
             const newUsedWords = new Set([...usedWords, normalizedWord]);
             setUsedWords(newUsedWords);
@@ -7624,7 +7629,8 @@ const GamePage = ({
                     ? Math.floor(Math.random() * (gameMode === "random-match" ? 7 : 8)) +
                       (gameMode === "random-match" ? 5 : 5)
                     : 0;
-              const points = basePoints + lengthBonus + opponentLetterBonus.claim(wordTilePositions(word, gameGrid));
+              const points = basePoints + lengthBonus + opponentLetterBonus.claim(wordTilePositions(word, gameGrid))
+                + opponentLongestWord.celebrate(normalizedWord);
 
               const currentOpponentScore = opponentScoreRef.current;
               console.log(
@@ -8253,7 +8259,7 @@ const GamePage = ({
         }
       }
 
-      longestWord.celebrate(normalizedWord);
+      result.points += longestWord.celebrate(normalizedWord);
 
       // Flat tile reward is added AFTER word multipliers; invalid/repeated words never reach here.
       const tileBonusPoints = letterBonus.claim(selectedLetters, result.isValid && !usedWords.has(normalizedWord));
@@ -9068,6 +9074,7 @@ const GamePage = ({
                   {gameType === "timed" ? (
                     <div className="flex flex-col items-center space-y-1">
                       <MatchTimerWarning
+                        onShowingChange={setLongestHintShowing}
                         key={currentRoom?.id || tournamentMatch?.id || "local-match"}
                         triggered={timeWarningPlayed && gameStarted && !gameEnded && displayTime <= 30 && displayTime > 10}
                       >
@@ -9548,6 +9555,9 @@ const GamePage = ({
                               </span>
                             )}
                             <MatchLetterBonus bonus={letterBonus.bonuses[rowIndex * 4 + colIndex]} />
+                            {longestHintShowing && gameStarted && !gameEnded && (
+                              <MatchLongestWordHint order={longestWord.hintPositions.findIndex(p => p.row === rowIndex && p.col === colIndex)} />
+                            )}
                             {isSelected && selectionOrder >= 0 && (
                               <span className="absolute -top-2 -right-2 bg-emerald-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-black border-2 border-slate-900 z-20 shadow-sm">
                                 {selectionOrder + 1}

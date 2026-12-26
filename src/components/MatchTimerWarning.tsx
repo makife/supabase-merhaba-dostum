@@ -3,7 +3,7 @@ import Lottie from "lottie-react";
 import sureAzaliyorAnim from "@/assets/sureAzaliyor.json";
 import { MATCH_WARNING_TOTAL_MS } from "@/utils/matchTimeWarning";
 
-export default function MatchTimerWarning({ triggered, children }: { triggered: boolean; children: ReactNode }) {
+export default function MatchTimerWarning({ triggered, children, onShowingChange }: { triggered: boolean; children: ReactNode; onShowingChange?: (showing: boolean) => void }) {
   const played = useRef(false);
   const [visible, setVisible] = useState(false);
 
@@ -16,6 +16,10 @@ export default function MatchTimerWarning({ triggered, children }: { triggered: 
   }, [triggered]);
 
   const showing = triggered && visible;
+  useEffect(() => {
+    onShowingChange?.(showing);
+    return () => onShowingChange?.(false);
+  }, [showing, onShowingChange]);
   return (
     <div className={`relative${showing ? " match-time-warning-active" : ""}`}>
       {children}

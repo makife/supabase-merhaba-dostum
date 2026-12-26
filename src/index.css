@@ -3521,6 +3521,39 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   pointer-events: none;
 }
 .match-longest-word * { pointer-events: none !important; }
+.match-longest-reward {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+  white-space: nowrap;
+  border-radius: 12px;
+  padding: 6px 12px;
+  background: hsl(var(--match-navy));
+  color: hsl(var(--match-gold));
+  border: 1px solid currentColor;
+  font-family: "Match Letters", sans-serif;
+  font-size: 1rem;
+}
+.match-longest-hint {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 3px solid hsl(var(--match-gold));
+  background: hsl(var(--match-gold) / 0.3);
+  box-shadow: 0 0 18px hsl(var(--match-gold) / 0.8);
+  z-index: 15;
+  pointer-events: none;
+  animation: match-longest-hint-blink ease-in-out both;
+}
+@keyframes match-longest-hint-blink {
+  0%, 45%, 100% { opacity: 0; }
+  20%, 70% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-longest-hint { animation-timing-function: step-end; }
+}
 .match-longest-word-fall {
   width: 100%;
   height: 100%;
