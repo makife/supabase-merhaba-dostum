@@ -355,10 +355,10 @@ const SettingsPage = () => {
         
         <h3 class="font-semibold text-lg">Puanlama</h3>
         <ul class="list-disc list-inside space-y-1">
-          <li>3 harfli kelime: 10 puan</li>
-          <li>4 harfli kelime: 20 puan</li>
-          <li>5+ harfli kelime: 30 puan</li>
-          <li>Nadir harflerle bonus puan!</li>
+          <li><strong>Rastgele Rakip, Özel Oda ve Turnuva:</strong> Her harf 3 puan kazandırır.</li>
+          <li>3 harfli kelime: 9 puan; 4 harfli kelime: 12 puan; 5 harfli kelime: 15 puan. Daha uzun kelimelerde her harf için 3 puan eklenir.</li>
+          <li><strong>Yapay Zekaya Karşı:</strong> Her harf 2 puan kazandırır (3 harf: 6, 4 harf: 8, 5 harf: 10 puan).</li>
+          <li>Kelimedeki her J, Z, Ğ, Ü, Ö, Ç veya Ş harfi ayrıca 3 bonus puan kazandırır. Yukarıdaki örneklere bu bonus dahil değildir.</li>
         </ul>
       </div>
     `;
