@@ -20,7 +20,9 @@ function getTextForLength(length: number): string {
 // A single slot lets the latest hint or word praise replace the previous message.
 const NiceCatchText = memo(({ eventId, wordLength, hintEventId, hintText }: NiceCatchTextProps) => {
   const previousEvents = useRef({ word: eventId, hint: hintEventId });
-  const [message, setMessage] = useState<{ id: number; text: string } | null>(null);
+  const [message, setMessage] = useState<{ id: number; text: string; intro?: boolean } | null>({
+    id: -1, text: "En uzun kelime ipucu = yanan harfler", intro: true,
+  });
 
   useEffect(() => {
     const wordChanged = eventId > previousEvents.current.word;
@@ -34,13 +36,13 @@ const NiceCatchText = memo(({ eventId, wordLength, hintEventId, hintText }: Nice
 
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(null), 3500);
+    const timer = setTimeout(() => setMessage(null), message.intro ? 6000 : 3500);
     return () => clearTimeout(timer);
   }, [message]);
 
   return (
     <div className="match-joker-comment-slot" role="status" aria-live="polite">
-      {message && <p key={message.id} className="match-joker-comment">{message.text}</p>}
+      {message && <p key={message.id} className={message.intro ? "match-joker-comment match-joker-intro" : "match-joker-comment"}>{message.text}</p>}
     </div>
   );
 });

@@ -20,8 +20,8 @@ export function longestGridWordLength(grid: string[][], entries: CountedWord[]):
   return longestGridWord(grid, entries).length;
 }
 
-export function longestWordHintPositions(word: string, grid: string[][]) {
-  return wordTilePositions(word, grid).slice(0, 3);
+export function longestWordHintPositions(word: string, grid: string[][], count = 3) {
+  return wordTilePositions(word, grid).slice(0, count);
 }
 
 export function longestWordReward(word: string, grid: string[][], longest: number, accepted: boolean, claimed: boolean) {

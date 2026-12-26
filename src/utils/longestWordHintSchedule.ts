@@ -4,3 +4,11 @@ export const LONGEST_WORD_HINT_SECONDS = [90, 60, 30] as const;
 export function longestWordHintSecond(remainingSeconds: number, played: ReadonlySet<number>): number | null {
   return LONGEST_WORD_HINT_SECONDS.find(second => second === remainingSeconds && !played.has(second)) ?? null;
 }
+
+export function longestWordHintLetterCount(second: number): number {
+  return second === 90 ? 3 : second === 60 ? 4 : second === 30 ? 5 : 0;
+}
+
+export function shouldShowLongestWordHint(gridKey: string, lastShownGrid: string | null): boolean {
+  return gridKey !== lastShownGrid;
+}

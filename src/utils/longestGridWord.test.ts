@@ -56,3 +56,11 @@ describe('longest word in the current grid', () => {
     assert.equal(isLongestGridWord('', [], 0, true), false);
   });
 });
+
+test('progressive hints use the first 3, 4 and 5 letters without inventing tiles for shorter words', () => {
+  const all = longestWordHintPositions('KİTAP', grid, 5);
+  assert.equal(all.map(p => p.letter).join(''), 'KİTAP');
+  assert.deepEqual(longestWordHintPositions('KİTAP', grid, 3), all.slice(0, 3));
+  assert.deepEqual(longestWordHintPositions('KİTAP', grid, 4), all.slice(0, 4));
+  assert.equal(longestWordHintPositions('ÇITA', grid, 5).length, 4);
+});

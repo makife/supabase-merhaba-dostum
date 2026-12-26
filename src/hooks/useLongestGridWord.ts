@@ -4,7 +4,7 @@ import { longestGridWord, longestWordHintPositions, longestWordReward, type Coun
 export function useLongestGridWord(grid: string[][], entries: CountedWord[], matchKey: string) {
   const gridKey = `${matchKey}:${grid.flat().join('|')}`;
   const longest = useMemo(() => longestGridWord(grid, entries), [gridKey, entries]);
-  const hintPositions = useMemo(() => longestWordHintPositions(longest, grid), [gridKey, longest]);
+  const hintPositions = useMemo(() => longestWordHintPositions(longest, grid, 5), [gridKey, longest]);
   const played = useRef<string | null>(null);
   const [event, setEvent] = useState<{ id: number; gridKey: string } | null>(null);
   const sequence = useRef(0);

@@ -1216,7 +1216,8 @@ const GamePage = ({
   const longestHintShowing = useLongestWordHintSchedule(
     displayTime,
     gameType === "timed" && gameStarted && !gameEnded,
-    letterBonusMatchKey,
+    `${letterBonusMatchKey}:${user?.id ?? "player"}`,
+    gameGrid.flat().join("|"),
   );
   const gameEndedRef = useRef(false); // 🔒 Ref for synchronous guard in timer
   const statsUpdatedRef = useRef(false);
@@ -9558,8 +9559,8 @@ const GamePage = ({
                               </span>
                             )}
                             <MatchLetterBonus bonus={letterBonus.bonuses[rowIndex * 4 + colIndex]} />
-                            {longestHintShowing && gameStarted && !gameEnded && (
-                              <MatchLongestWordHint order={longestWord.hintPositions.findIndex(p => p.row === rowIndex && p.col === colIndex)} />
+                            {longestHintShowing > 0 && gameStarted && !gameEnded && (
+                              <MatchLongestWordHint count={longestHintShowing} order={longestWord.hintPositions.findIndex(p => p.row === rowIndex && p.col === colIndex)} />
                             )}
                             {isSelected && selectionOrder >= 0 && (
                               <span className="absolute -top-2 -right-2 bg-emerald-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-black border-2 border-slate-900 z-20 shadow-sm">

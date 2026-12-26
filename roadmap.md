@@ -345,3 +345,9 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Üç aşamalı en uzun kelime ipucu
 - [x] İlk üç harfi 1:30, 1:00 ve 0:30 kala birer kez göster; her gösterimde Değiştir sonrası güncel ızgarayı kullan ve yeni maçta hakları sıfırla.
 - [x] 11 kural/zamanlama testi ve gerçek kancalarla 393×665 tarayıcı kontrolü geçti: üç gösterim, güncel kelime, tekrar engeli, yeni maç ve animasyon sırasında dokunma. Canlı telefon maçı bu ortamda denenmedi.
+
+## Aşamalı ipucu ve başlangıç bilgisi
+- [x] Maç başında övgü alanında çerçeveli kayan bilgi yazısı; 1:30 için 3, 1:00 için 4, 0:30 için 5 harf.
+- [x] Kullanıcının seçimi: aynı oyuncunun ızgarası değişmediyse sonraki eşikte tekrar yanma; yeni maçta takip sıfırlansın.
+- [x] 12 kural testi ve üç ekran boyutunda tekrar kontrolü geçti: değişmeyen ızgara ipucunu atlar; Değiştir sonrası 4/5 harf, yeni maç sıfırlaması ve dokunma doğrulandı. Gerçek telefon maçı bu ortamda denenmedi.
+- [x] 11 kural testi ve 1280/393/320 px tarayıcı kontrolü: çerçeveli kayan yazı, 3/4/5 harf ve dokunma geçti. Gerçek telefon maçı denenmedi.

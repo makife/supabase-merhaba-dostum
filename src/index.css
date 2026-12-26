@@ -3363,6 +3363,23 @@ button.match-emoji-choice:focus { background: transparent; }
   text-shadow: 0 1px 2px hsl(var(--match-purple-deep));
   animation: match-joker-comment-reveal 3500ms ease both;
 }
+.match-joker-intro {
+  flex: 0 0 auto;
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  border: 1px solid hsl(var(--match-gold) / 0.85);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 0.85rem;
+  background: hsl(var(--match-purple-deep) / 0.7);
+  animation: match-joker-intro-scroll 6s linear both;
+}
+@keyframes match-joker-intro-scroll {
+  0% { opacity: 0; transform: translateX(100%); }
+  8%, 90% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-100%); }
+}
 @keyframes match-joker-comment-reveal {
   0% { opacity: 0; transform: translateY(5px); }
   8%, 88% { opacity: 1; transform: translateY(0); }
