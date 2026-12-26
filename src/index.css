@@ -3535,6 +3535,11 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   border: 1px solid currentColor;
   font-family: "Match Letters", sans-serif;
   font-size: 1rem;
+  animation: match-longest-reward-out 2s ease-out forwards;
+}
+@keyframes match-longest-reward-out {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
 }
 .match-longest-hint {
   position: absolute;
