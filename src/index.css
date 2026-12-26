@@ -3552,6 +3552,35 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 }
 .match-tile-selected-text { color: hsl(222 75% 20%); }
 
+.match-letter-bonus {
+  position: absolute;
+  bottom: 3px;
+  right: 4px;
+  z-index: 20;
+  min-width: 23px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: hsl(var(--match-navy));
+  color: hsl(var(--match-gold));
+  border: 1px solid hsl(var(--match-gold) / 0.75);
+  font-family: "Fredoka", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+  pointer-events: none;
+}
+.match-letter-bonus-spent { animation: match-letter-bonus-out 550ms ease-out forwards; }
+@keyframes match-letter-bonus-out {
+  0% { opacity: 1; transform: scale(1); }
+  35% { opacity: 0.8; transform: translateY(-4px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-letter-bonus-spent { animation: none; opacity: 0; }
+}
+
 /* Sil / Gönder */
 button.match-action,
 button.match-action:hover,

@@ -317,3 +317,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Arama animasyonundaki örnek avatarları erişilebilir gerçek profil fotoğraflarıyla değiştir; eşleşince kendi fotoğrafı ve odadaki gerçek rakibin fotoğrafında sabitle, boş avatar ve bilgisayar rakibi ayrımını koru.
 - [x] Mevcut 1,8 saniyelik geçiş ve eşleşme işlemleri değişmeden kaldı; gerçek görünümde örnek profillerle 320×640, 393×665 ve 1280×1800 ölçülerinde sabitlenme, merkezleme ve boş avatar kontrolü geçti; derleme hatasız.
 - Canlı iki oyunculu eşleşme bu ortamda hesap erişimi olmadığı için denenmedi.
+
+## Tek kullanımlık harf bonusları
+- [x] Ortak başlangıç ızgarasında 3–4 bonus seç; geçerli kelime, tekrar kelime ve Değiştir akışlarını bağla.
+- [x] Manuel kelime, Sen Yaz ve rakip bot bonus bağlantıları eklendi; 12 kural/ızgara testi ve gerçek bonus kontrol ekranında 1280/393/320 px görünüm, bağımsız tüketim, geçersiz kelime, sönme, tekrar tüketim engeli, yeni maç ve değişim kontrolü geçti.
+- [ ] Canlı iki telefonla tüm maç modlarında doğrulama: bu ortamda oyuncu oturumu ve gerçek cihaz yok; iki oyuncu da yeni sürümde olmalı.

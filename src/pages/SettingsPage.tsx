@@ -359,6 +359,7 @@ const SettingsPage = () => {
           <li>3 harfli kelime: 9 puan; 4 harfli kelime: 12 puan; 5 harfli kelime: 15 puan. Daha uzun kelimelerde her harf için 3 puan eklenir.</li>
           <li><strong>Yapay Zekaya Karşı:</strong> Her harf 2 puan kazandırır (3 harf: 6, 4 harf: 8, 5 harf: 10 puan).</li>
           <li>Kelimedeki her J, Z, Ğ, Ü, Ö, Ç veya Ş harfi ayrıca 3 bonus puan kazandırır. Yukarıdaki örneklere bu bonus dahil değildir.</li>
+          <li>Başlangıçta 3–4 harf kutusunda +8 ile +15 arasında ek puan bulunur. Geçerli kelimede kullandığınız kutuların bonusları puanınıza eklenir ve söner; rakibinizin bonusları ayrıdır. Değiştir jokeriyle gelen harfler rastgele yeni bonus kazanabilir.</li>
         </ul>
       </div>
     `;

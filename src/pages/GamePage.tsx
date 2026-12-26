@@ -28,6 +28,9 @@ import { useNavigate, useSearchParams, useLocation, useParams } from "react-rout
 import { useToast } from "@/hooks/use-toast";
 import { useGame } from "@/contexts/GameContext";
 import { emptyMatchGrid, readMatchGrid, roomMatchesGridTarget } from "@/utils/matchGrid";
+import { useMatchLetterBonuses } from "@/hooks/useMatchLetterBonuses";
+import { wordTilePositions } from "@/utils/letterBonuses";
+import MatchLetterBonus from "@/components/MatchLetterBonus";
 import { useMusic } from "@/contexts/MusicContext";
 import { useWordValidation } from "@/hooks/useWordValidation";
 import { useSounds } from "@/hooks/useSounds";
@@ -973,6 +976,14 @@ const GamePage = ({
     console.log("🤖 vs-computer: Generating random grid");
     return generateRandomGrid();
   });
+
+  const letterBonusMatchKey = gameMode === "tournament"
+    ? tournamentMatch?.id || urlMatchId || searchParams.get("match") || "tournament-loading"
+    : (currentRoom && roomMatchesGridTarget(currentRoom, searchParams.get("room"))
+      ? currentRoom.id : searchParams.get("room")) || "vs-computer";
+  const letterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
+  // Each player has an independent allowance; bot scoring cannot spend the human's tiles.
+  const opponentLetterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
 
   // Turnuva maçı yüklendiğinde grid'i senkronize et
   useEffect(() => {
@@ -3377,6 +3388,8 @@ const GamePage = ({
   // 4. resetGameForRematch fonksiyonunu ekleyin:
   const resetGameForRematch = () => {
     console.log("🔄 resetGameForRematch: Başlatılıyor");
+    letterBonus.reset();
+    opponentLetterBonus.reset();
 
     roomSessionRef.current += 1;
     if (pendingEndGameTimeoutRef.current) {
@@ -4536,15 +4549,6 @@ const GamePage = ({
       newGrid[positions[i].row][positions[i].col] = randomConsonant;
     }
 
-    setHighlightedLetters(positions);
-    setGameGrid(newGrid);
-
-    // Input feedback göster
-    showJokerFeedback("Değişim", "joker-blue");
-
-    // ⚠️ Server'a grid gönderme - sadece lokal değişiklik
-    console.log("🎯 Değiştir jokeri - sadece lokal grid değişikliği");
-
     const jokerUsed = await useJoker("degistir");
     if (!jokerUsed) {
       console.error("❌ Değiştir joker kullanılamadı!");
@@ -4554,6 +4558,10 @@ const GamePage = ({
       return;
     }
     jokerUsedInMatchRef.current = true;
+    letterBonus.replace(newGrid, positions);
+    setHighlightedLetters(positions);
+    setGameGrid(newGrid);
+    showJokerFeedback("Değişim", "joker-blue");
 
     setTimeout(() => {
       setHighlightedLetters([]);
@@ -4932,6 +4940,7 @@ const GamePage = ({
           const result = validateWordLocal(selectedWord);
 
           if (result.isValid) {
+            result.points += letterBonus.claim(wordPositions, result.isValid && !usedWords.has(normalizedWord));
             const newUsedWords = new Set([...usedWords, normalizedWord]);
             setUsedWords(newUsedWords);
 
@@ -7610,7 +7619,7 @@ const GamePage = ({
                     ? Math.floor(Math.random() * (gameMode === "random-match" ? 7 : 8)) +
                       (gameMode === "random-match" ? 5 : 5)
                     : 0;
-              const points = basePoints + lengthBonus;
+              const points = basePoints + lengthBonus + opponentLetterBonus.claim(wordTilePositions(word, gameGrid));
 
               const currentOpponentScore = opponentScoreRef.current;
               console.log(
@@ -8237,6 +8246,13 @@ const GamePage = ({
             setTimeout(() => setShowAltiHarfAnim(false), 2500);
           }
         }
+      }
+
+      // Flat tile reward is added AFTER word multipliers; invalid/repeated words never reach here.
+      const tileBonusPoints = letterBonus.claim(selectedLetters, result.isValid && !usedWords.has(normalizedWord));
+      result.points += tileBonusPoints;
+      if (tileBonusPoints > 0) {
+        setHintEvent(prev => ({ id: prev.id + 1, text: `Harf bonusu +${tileBonusPoints}` }));
       }
 
       // ✅ HEMEN GRİD'İ TEMİZLE VE UI'I GÜNCELLE (KULLANICI BEKLEMESİN)
@@ -9519,6 +9535,7 @@ const GamePage = ({
                                 {letter}
                               </span>
                             )}
+                            <MatchLetterBonus bonus={letterBonus.bonuses[rowIndex * 4 + colIndex]} />
                             {isSelected && selectionOrder >= 0 && (
                               <span className="absolute -top-2 -right-2 bg-emerald-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-black border-2 border-slate-900 z-20 shadow-sm">
                                 {selectionOrder + 1}
