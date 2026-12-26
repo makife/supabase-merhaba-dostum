@@ -31,6 +31,8 @@ import { emptyMatchGrid, readMatchGrid, roomMatchesGridTarget } from "@/utils/ma
 import { useMatchLetterBonuses } from "@/hooks/useMatchLetterBonuses";
 import { wordTilePositions } from "@/utils/letterBonuses";
 import MatchLetterBonus from "@/components/MatchLetterBonus";
+import { useLongestGridWord } from "@/hooks/useLongestGridWord";
+import LongestWordCelebration from "@/components/LongestWordCelebration";
 import { useMusic } from "@/contexts/MusicContext";
 import { useWordValidation } from "@/hooks/useWordValidation";
 import { useSounds } from "@/hooks/useSounds";
@@ -982,6 +984,7 @@ const GamePage = ({
     : (currentRoom && roomMatchesGridTarget(currentRoom, searchParams.get("room"))
       ? currentRoom.id : searchParams.get("room")) || "vs-computer";
   const letterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
+  const longestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
   // Each player has an independent allowance; bot scoring cannot spend the human's tiles.
   const opponentLetterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
 
@@ -3389,6 +3392,7 @@ const GamePage = ({
   const resetGameForRematch = () => {
     console.log("🔄 resetGameForRematch: Başlatılıyor");
     letterBonus.reset();
+    longestWord.reset();
     opponentLetterBonus.reset();
 
     roomSessionRef.current += 1;
@@ -4940,6 +4944,7 @@ const GamePage = ({
           const result = validateWordLocal(selectedWord);
 
           if (result.isValid) {
+            longestWord.celebrate(normalizedWord);
             result.points += letterBonus.claim(wordPositions, result.isValid && !usedWords.has(normalizedWord));
             const newUsedWords = new Set([...usedWords, normalizedWord]);
             setUsedWords(newUsedWords);
@@ -8248,6 +8253,8 @@ const GamePage = ({
         }
       }
 
+      longestWord.celebrate(normalizedWord);
+
       // Flat tile reward is added AFTER word multipliers; invalid/repeated words never reach here.
       const tileBonusPoints = letterBonus.claim(selectedLetters, result.isValid && !usedWords.has(normalizedWord));
       result.points += tileBonusPoints;
@@ -9448,12 +9455,16 @@ const GamePage = ({
 
                 {/* Game Grid */}
                 <div
-                  className="match-grid-panel mb-2 flex-1 min-h-0 flex items-center justify-center p-3"
+                  className="match-grid-panel relative mb-2 flex-1 min-h-0 flex items-center justify-center p-3"
                   style={{
                     transform: "translateZ(0)",
                     WebkitTransform: "translateZ(0)",
                   }}
                 >
+                  {longestWord.event && gameStarted && !gameEnded && (
+                    <LongestWordCelebration key={longestWord.event.id}
+                      onComplete={() => longestWord.complete(longestWord.event.id)} />
+                  )}
                   <div className="grid grid-cols-4 gap-x-2 gap-y-3 w-full">
                     {gameGrid.map((row, rowIndex) =>
                       row.map((letter, colIndex) => {

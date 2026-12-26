@@ -3511,6 +3511,35 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   font-size: 1.25rem;
 }
 
+/* Longest-word celebration stays inside the grid and never captures input. */
+.match-longest-word {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  z-index: 30;
+  pointer-events: none;
+}
+.match-longest-word * { pointer-events: none !important; }
+.match-longest-word-fall {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: match-longest-word-fall linear both;
+}
+.match-longest-word-fall > div { width: 100%; }
+@keyframes match-longest-word-fall {
+  0% { transform: translateY(-100%); }
+  22% { transform: translateY(-12%); }
+  78% { transform: translateY(12%); }
+  100% { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .match-longest-word-fall { animation: none; }
+}
+
 /* Harf ızgarası */
 .match-grid-panel {
   border-radius: 22px;

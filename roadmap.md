@@ -322,3 +322,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Ortak başlangıç ızgarasında 3–4 bonus seç; geçerli kelime, tekrar kelime ve Değiştir akışlarını bağla.
 - [x] Manuel kelime, Sen Yaz ve rakip bot bonus bağlantıları eklendi; 12 kural/ızgara testi ve gerçek bonus kontrol ekranında 1280/393/320 px görünüm, bağımsız tüketim, geçersiz kelime, sönme, tekrar tüketim engeli, yeni maç ve değişim kontrolü geçti.
 - [ ] Canlı iki telefonla tüm maç modlarında doğrulama: bu ortamda oyuncu oturumu ve gerçek cihaz yok; iki oyuncu da yeni sürümde olmalı.
+
+## En uzun kelime kutlaması
+- [x] Güncel ızgara ve maç sözlüğünden en uzun kelimeyi hesapla; manuel gönderim ve Sen Yaz için ızgara başına tek kutlama, dokunmayı engellemeyen mevcut Lottie.
+- [x] 11 kural testi ve gerçek Lottie/kancayla 1280/393/320 px tarayıcı kontrolü geçti: animasyon sırasında harflere dokunma/yazma, tek gösterim, doğal tamamlanma, değişim ve sıfırlama. Canlı hesapla maç bu ortamda denenmedi.
