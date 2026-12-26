@@ -8,3 +8,8 @@ export function longestWordHintSecond(remainingSeconds: number, played: Readonly
 export function longestWordHintLetterCount(second: number): number {
   return second === 90 ? 3 : second === 60 ? 4 : second === 30 ? 5 : 0;
 }
+
+/** A new grid alone is not a new hint: compare the actual longest word. */
+export function shouldShowLongestWordHint(word: string, lastShownWord: string | null): boolean {
+  return word.length >= 3 && word !== lastShownWord;
+}

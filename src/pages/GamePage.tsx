@@ -1218,6 +1218,7 @@ const GamePage = ({
     gameType === "timed" && gameStarted && !gameEnded,
     `${letterBonusMatchKey}:${user?.id ?? "player"}`,
     gameGrid.flat().join("|"),
+    longestWord.word,
   );
   const gameEndedRef = useRef(false); // 🔒 Ref for synchronous guard in timer
   const statsUpdatedRef = useRef(false);

@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount } from './longestWordHintSchedule';
+import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount, shouldShowLongestWordHint } from './longestWordHintSchedule';
 
 describe('longest word hint schedule', () => {
   test('shows at 1:30, 1:00 and 0:30, each only once', () => {
@@ -38,4 +38,28 @@ test('each later threshold still reveals more letters after the earlier hint has
   });
   assert.deepEqual(counts, [3, 4, 5]);
   assert.equal(longestWordHintSecond(30, played), null);
+});
+
+test('the first hint shows but unchanged longest words never repeat, even after grid replacement', () => {
+  assert.equal(shouldShowLongestWordHint('KİTAP', null), true);
+  assert.equal(shouldShowLongestWordHint('KİTAP', 'KİTAP'), false);
+});
+
+test('changed longest words enable four then five letters, including equal-length words', () => {
+  assert.equal(shouldShowLongestWordHint('ÇITAN', 'KİTAP'), true);
+  assert.equal(longestWordHintLetterCount(60), 4);
+  assert.equal(shouldShowLongestWordHint('ÇITAN', 'ÇITAN'), false);
+  assert.equal(shouldShowLongestWordHint('ÇATIK', 'ÇITAN'), true);
+  assert.equal(longestWordHintLetterCount(30), 5);
+});
+
+test('a skipped 1:00 hint leaves the last shown word for the 0:30 comparison', () => {
+  const lastShownWord = 'KİTAP';
+  assert.equal(shouldShowLongestWordHint('KİTAP', lastShownWord), false);
+  assert.equal(shouldShowLongestWordHint('ÇITAN', lastShownWord), true);
+});
+
+test('no formable word produces no hint and a new match can show the same word again', () => {
+  assert.equal(shouldShowLongestWordHint('', null), false);
+  assert.equal(shouldShowLongestWordHint('KİTAP', null), true);
 });

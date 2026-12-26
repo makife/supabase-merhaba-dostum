@@ -348,12 +348,16 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 ## Aşamalı ipucu ve başlangıç bilgisi
 - [x] Maç başında övgü alanında çerçeveli kayan bilgi yazısı; 1:30 için 3, 1:00 için 4, 0:30 için 5 harf.
-- [x] Güncel seçim: ızgara değişmese de 1:30/1:00/0:30 ipuçları yansın; yeni maçta takip sıfırlansın.
+- [x] Güncel seçim: 1:30’da 3 harf; sonraki eşiklerde yalnız en uzun kelime değişmişse 4/5 harf. Yeni maçta takip sıfırlanır.
 - [x] 12 kural testi geçti; her üç eşik bir kez 3/4/5 harf gösterir. Değiştir sonraki ipucunun harflerini günceller. Gerçek telefon maçı bu ortamda denenmedi.
 - [x] 11 kural testi ve 1280/393/320 px tarayıcı kontrolü: çerçeveli kayan yazı, 3/4/5 harf ve dokunma geçti. Gerçek telefon maçı denenmedi.
 
 ## İpucu görünürlüğü ve hızlı bilgi yazısı
 - [x] Başlangıç yazısını “En uzun kelimeyi takip et” olarak değiştir; 2,5 saniyede kaydır ve ipucu kutularını pembe çerçeveyle belirginleştir.
 - [x] 1280/393/320 px görünüm kontrolü geçti: 2,5 saniyelik yazı, pembe 4px çerçeve, sıralı yanıp sönme ve dokunma. Canlı telefon maçı denenmedi.
-- [x] Kullanıcının yanıtına göre değişmeyen ızgara engeli kaldırıldı; her üç eşikte 3/4/5 harf yanar.
-- [x] 1280/393/320 px tarayıcı kontrolü geçti: aynı ızgarada üç zaman 3/4/5 harf, eşik tekrar engeli, değişim sonrası güncel harfler, yeni maç sıfırlaması, pembe çerçeve ve dokunma. Canlı telefon maçı denenmedi.
+- [x] Güncel tekrar koşulu: ilk ipucundan sonra yalnız en uzun kelime değiştiyse sonraki eşikte 4/5 harf gösterilir.
+- [x] 1280/393/320 px tarayıcı kontrolü geçti: aynı kelimeyi tekrar göstermeme, etkisiz/etkili Değiştir, güncel kelimeyle 3/4/5 harf, yeni maç, pembe çerçeve ve dokunma. Canlı telefon maçı denenmedi.
+
+## En uzun kelime değişimine göre ipucu
+- [x] Son gösterilen kelimeyi takip et; Değiştir en uzun kelimeyi değiştirmediyse sonraki ipucunu atla.
+- [x] 16 kural testi ve üç ekran boyutunda tarayıcı kontrolü geçti: değişmeyen kelime, etkisiz/etkili Değiştir, 3/4/5 harf ve yeni maç. Gerçek telefon maçı denenmedi.
