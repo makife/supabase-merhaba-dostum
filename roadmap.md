@@ -336,3 +336,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## En uzun kelime kutlama sesi
 - [x] Mevcut uzunKelimeBulundu.mp3 dosyasını tek seferlik animasyon başlangıcına ve yerel ses sistemine bağla.
 - [x] Gerçek ses oynatma zamanı ilerledi; yeniden çizim/tekrar gönderimde tek ses ve sessiz ayarı doğrulandı. 11 mevcut kural testi geçti; gerçek Android/iPhone ve canlı maç bu ortamda denenmedi.
+
+## Çarkın iOS dönüş sesi
+- [x] Dönüş sesini ortak ses yoluna bağla; hızlı dönüşte ses yoğunluğunu sınırla, ödül seslerini de ses ayarına uydur.
+- [x] Üç zamanlama/sessiz ayar testi ve tarayıcıda iOS yolu taklidiyle gerçek dosya oynatma kontrolü geçti.
+- [ ] Gerçek iPhone'da çark ve uzun kelime sesini doğrula: cihaz bu ortamda yok, yeni iOS derlemesi gerekiyor.

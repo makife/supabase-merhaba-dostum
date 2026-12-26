@@ -11,8 +11,9 @@ import { ArrowLeft, Sparkles, Trophy, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePageResync } from "@/hooks/useGlobalResync";
 import { useSounds } from "@/hooks/useSounds";
-import { Capacitor } from "@capacitor/core";
-import { playSpecialNativeSound } from "@/services/nativeAudioService";
+import { playNativeSound } from "@/services/nativeAudioService";
+import { areSoundEffectsEnabled } from "@/services/soundSettings";
+import { createWheelTickPlayer } from "@/utils/wheelTick";
 import Lottie from "lottie-react";
 import cicekCarkLoadingAnim from "@/assets/cicekCarkLoading.json";
 import merakEmojiCarkAnim from "@/assets/merakEmojiCark.json";
@@ -73,7 +74,7 @@ const WheelPage = () => {
   const { profile, refreshProfile } = useUser();
   const { updateInventory } = useUserPurchases();
   const navigate = useNavigate();
-  const { playSound } = useSounds();
+  const { playSound, playSpecialSound } = useSounds();
 
   const [isSpinning, setIsSpinning] = useState(false);
   const [canSpin, setCanSpin] = useState(false);
@@ -99,8 +100,6 @@ const WheelPage = () => {
 
   const soundsRef = useRef<{ playSpecialSound: (path: string, volume?: number) => void } | null>(null);
   const lastSegmentIndexRef = useRef<number>(-1);
-  const tickAudioPoolRef = useRef<HTMLAudioElement[]>([]);
-  const tickPoolIndexRef = useRef(0);
 
   const renderedSegments = useMemo(() => {
     const getCoordinatesForPercent = (percent: number) => {
@@ -163,33 +162,10 @@ const WheelPage = () => {
 
   usePageResync(handleWheelResync, "WheelPage", false);
 
-  // Web Audio API ile programatik tick sesi oluştur
-  const audioCtxRef = useRef<AudioContext | null>(null);
-
+  // Keep delayed reward playback on the same settings-aware sound path.
   useEffect(() => {
-    // AudioContext'i tüm platformlarda oluştur — iOS'ta da oscillator tabanlı
-    // tick sesleri WebAudio "ambient" kategorisi ile çakışmadan çalar
-    // (memory: pitched-countdown-beep-synthesis).
-    if (!audioCtxRef.current) {
-      try {
-        audioCtxRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-      } catch (e) {
-        console.warn("[Wheel] AudioContext oluşturulamadı:", e);
-      }
-    }
-
-    soundsRef.current = {
-      playSpecialSound: (path: string, volume = 0.7) => {
-        if (Capacitor.isNativePlatform()) {
-          playSpecialNativeSound(path, volume);
-        } else {
-          const audio = new Audio(path);
-          audio.volume = volume;
-          audio.play().catch(() => {});
-        }
-      },
-    };
-  }, []);
+    soundsRef.current = { playSpecialSound };
+  }, [playSpecialSound]);
 
   // Sadece mount'ta ve user değiştiğinde kontrol et
   const initialCheckDone = useRef(false);
@@ -431,44 +407,12 @@ const WheelPage = () => {
     const segmentAngleSize = 360 / RAW_SEGMENTS.length;
     lastSegmentIndexRef.current = -1;
 
-    // 🎰 Çark tick sesi — SENTETİK oscillator ile üretilir.
-    // MP3 çalmak her dilimde fetch/decode gerektirdiği için hızlı fazda
-    // yetişmiyordu ve iOS'ta üst üste binen Audio instance'ları bozuk
-    // ses veriyordu (memory: pitched-countdown-beep-synthesis).
-    const playTick = (volume: number) => {
-      // Ses efektleri kapalıysa çalma
-      try {
-        const raw = localStorage.getItem("kelimeci-settings");
-        const settings = raw ? JSON.parse(raw) : {};
-        if (settings.sounds === false) return;
-      } catch { /* ignore */ }
-
-      const c = audioCtxRef.current;
-      if (!c) return;
-      if (c.state !== "running") {
-        try { c.resume(); } catch { /* ignore */ }
-      }
-      try {
-        const t0 = c.currentTime;
-        const osc = c.createOscillator();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(1400, t0);
-        const gain = c.createGain();
-        const vol = Math.max(0, Math.min(0.4, volume));
-        gain.gain.setValueAtTime(0, t0);
-        gain.gain.linearRampToValueAtTime(vol, t0 + 0.003);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.05);
-        osc.connect(gain).connect(c.destination);
-        osc.start(t0);
-        osc.stop(t0 + 0.06);
-        osc.onended = () => {
-          try { osc.disconnect(); } catch { /* ignore */ }
-          try { gain.disconnect(); } catch { /* ignore */ }
-        };
-      } catch (e) {
-        console.warn("[Wheel] tick oscillator error:", e);
-      }
-    };
+    // Shared iOS/Android/web sound path; rate-limit the 400ms sample to
+    // avoid exhausting the iOS three-channel pool during fast rotation.
+    const playTick = createWheelTickPlayer(
+      volume => { void playNativeSound("cark_tick", volume); },
+      areSoundEffectsEnabled,
+    );
 
     const startTime = performance.now();
 
@@ -484,7 +428,7 @@ const WheelPage = () => {
       if (lastSegmentIndexRef.current !== -1 && currentSegIdx !== lastSegmentIndexRef.current) {
         const speed = 1 - t;
         const vol = 0.08 + speed * 0.25;
-        playTick(vol);
+        playTick(vol, now);
       }
       lastSegmentIndexRef.current = currentSegIdx;
 
