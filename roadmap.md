@@ -351,3 +351,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Kullanıcının seçimi: aynı oyuncunun ızgarası değişmediyse sonraki eşikte tekrar yanma; yeni maçta takip sıfırlansın.
 - [x] 12 kural testi ve üç ekran boyutunda tekrar kontrolü geçti: değişmeyen ızgara ipucunu atlar; Değiştir sonrası 4/5 harf, yeni maç sıfırlaması ve dokunma doğrulandı. Gerçek telefon maçı bu ortamda denenmedi.
 - [x] 11 kural testi ve 1280/393/320 px tarayıcı kontrolü: çerçeveli kayan yazı, 3/4/5 harf ve dokunma geçti. Gerçek telefon maçı denenmedi.
+
+## İpucu görünürlüğü ve hızlı bilgi yazısı
+- [x] Başlangıç yazısını “En uzun kelimeyi takip et” olarak değiştir; 2,5 saniyede kaydır ve ipucu kutularını pembe çerçeveyle belirginleştir.
+- [x] 1280/393/320 px tarayıcı kontrolü geçti: 2,5 saniyelik yazı, pembe 4px çerçeve, sıralı yanıp sönme ve dokunma; mevcut değişmeyen ızgara tekrar engeli doğrulandı. Canlı telefon maçı denenmedi.
+- [ ] 1:00 ve 0:30 tekrar kuralı: ızgara değişmeden gösterim için kullanıcının yanıtı bekleniyor.

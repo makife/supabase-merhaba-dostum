@@ -21,7 +21,7 @@ function getTextForLength(length: number): string {
 const NiceCatchText = memo(({ eventId, wordLength, hintEventId, hintText }: NiceCatchTextProps) => {
   const previousEvents = useRef({ word: eventId, hint: hintEventId });
   const [message, setMessage] = useState<{ id: number; text: string; intro?: boolean } | null>({
-    id: -1, text: "En uzun kelime ipucu = yanan harfler", intro: true,
+    id: -1, text: "En uzun kelimeyi takip et", intro: true,
   });
 
   useEffect(() => {
@@ -36,7 +36,7 @@ const NiceCatchText = memo(({ eventId, wordLength, hintEventId, hintText }: Nice
 
   useEffect(() => {
     if (!message) return;
-    const timer = setTimeout(() => setMessage(null), message.intro ? 6000 : 3500);
+    const timer = setTimeout(() => setMessage(null), message.intro ? 2500 : 3500);
     return () => clearTimeout(timer);
   }, [message]);
 
