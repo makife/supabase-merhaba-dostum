@@ -4,10 +4,10 @@ import { initialLetterBonuses, claimLetterBonuses, replaceLetterBonuses, wordTil
 
 const grid = [["Ç", "I", "T", "A"], ["O", "J", "K", "L"], ["Z", "Ü", "Ö", "Ş"], ["E", "N", "R", "Ğ"]];
 describe("single-use letter bonuses", () => {
-  test("every match begins with 3–4 bonuses worth 8–15; both players get the same draw", () => {
+  test("every match begins with 1–2 bonuses worth 8–15; both players get the same draw", () => {
     for (let i = 0; i < 100; i++) {
       const bonuses = initialLetterBonuses(grid, `room-${i}`);
-      assert.ok(Object.keys(bonuses).length >= 3 && Object.keys(bonuses).length <= 4);
+      assert.ok(Object.keys(bonuses).length >= 1 && Object.keys(bonuses).length <= 2);
       assert.ok(Object.values(bonuses).every(b => b.points >= 8 && b.points <= 15));
       assert.deepEqual(bonuses, initialLetterBonuses(grid, `room-${i}`));
     }
@@ -42,10 +42,15 @@ describe("single-use letter bonuses", () => {
     assert.deepEqual(next[1], bonuses[1]);
     assert.equal(replaceLetterBonuses(bonuses, grid, [0], () => 0.99)[0], undefined);
   });
-  test("replacement keeps at most four active bonuses", () => {
+  test("replacement keeps at most two active bonuses", () => {
     const bonuses = initialLetterBonuses(grid, "full");
     const next = replaceLetterBonuses(bonuses, grid, [0, 1, 2, 3, 4], () => 0);
-    assert.ok(Object.values(next).filter(b => !b.spent).length <= 4);
+    assert.equal(Object.values(next).filter(b => !b.spent).length, 2);
+    const full = replaceLetterBonuses({}, grid, [0, 1], () => 0);
+    assert.deepEqual(replaceLetterBonuses(full, grid, [2, 3, 4], () => 0), full);
+    const spent = claimLetterBonuses(full, [{ row: 0, col: 0, letter: "Ç" }]).bonuses;
+    const renewed = replaceLetterBonuses(spent, grid, [2, 3, 4], () => 0);
+    assert.equal(Object.values(renewed).filter(b => !b.spent).length, 2);
   });
   test("placeholder waits; a new match renews allowances; unformable bot words claim nothing", () => {
     assert.deepEqual(initialLetterBonuses(Array.from({ length: 4 }, () => Array(4).fill("")), "room"), {});

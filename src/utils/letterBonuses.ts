@@ -21,7 +21,7 @@ export function initialLetterBonuses(grid: string[][], seed: string): LetterBonu
   const letters = grid.flat();
   if (letters.length !== 16 || letters.some(letter => !letter)) return {};
   const random = seededBonusRandom(`${seed}:${letters.join("")}`);
-  const count = 3 + Math.floor(random() * 2);
+  const count = 1 + Math.floor(random() * 2);
   // Special letters are favoured, never guaranteed; ordinary letters remain eligible.
   const candidates = letters.map((letter, index) => ({
     index, priority: Math.pow(random(), 1 / (SPECIAL.has(letter) ? 2 : 1)),
@@ -38,7 +38,7 @@ export function replaceLetterBonuses(
   for (const index of changed) delete next[index];
   for (const index of changed) {
     const letter = grid.flat()[index];
-    if (!letter || Object.values(next).filter(b => !b.spent).length >= 4) continue;
+    if (!letter || Object.values(next).filter(b => !b.spent).length >= 2) continue;
     if (random() < (SPECIAL.has(letter) ? 0.5 : 0.3)) {
       next[index] = { letter, points: points(random), spent: false };
     }
