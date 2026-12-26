@@ -341,3 +341,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Dönüş sesini ortak ses yoluna bağla; hızlı dönüşte ses yoğunluğunu sınırla, ödül seslerini de ses ayarına uydur.
 - [x] Üç zamanlama/sessiz ayar testi ve tarayıcıda iOS yolu taklidiyle gerçek dosya oynatma kontrolü geçti.
 - [ ] Gerçek iPhone'da çark ve uzun kelime sesini doğrula: cihaz bu ortamda yok, yeni iOS derlemesi gerekiyor.
+
+## Üç aşamalı en uzun kelime ipucu
+- [x] İlk üç harfi 1:30, 1:00 ve 0:30 kala birer kez göster; her gösterimde Değiştir sonrası güncel ızgarayı kullan ve yeni maçta hakları sıfırla.
+- [x] 11 kural/zamanlama testi ve gerçek kancalarla 393×665 tarayıcı kontrolü geçti: üç gösterim, güncel kelime, tekrar engeli, yeni maç ve animasyon sırasında dokunma. Canlı telefon maçı bu ortamda denenmedi.

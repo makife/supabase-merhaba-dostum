@@ -32,6 +32,7 @@ import { useMatchLetterBonuses } from "@/hooks/useMatchLetterBonuses";
 import { wordTilePositions } from "@/utils/letterBonuses";
 import MatchLetterBonus from "@/components/MatchLetterBonus";
 import { useLongestGridWord } from "@/hooks/useLongestGridWord";
+import { useLongestWordHintSchedule } from "@/hooks/useLongestWordHintSchedule";
 import LongestWordCelebration from "@/components/LongestWordCelebration";
 import { useMusic } from "@/contexts/MusicContext";
 import { useWordValidation } from "@/hooks/useWordValidation";
@@ -987,7 +988,6 @@ const GamePage = ({
   const letterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
   const longestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
   const opponentLongestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
-  const [longestHintShowing, setLongestHintShowing] = useState(false);
   // Each player has an independent allowance; bot scoring cannot spend the human's tiles.
   const opponentLetterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
 
@@ -1213,6 +1213,11 @@ const GamePage = ({
   const countdownCheckDoneRef = useRef(false);
   const [waitingForPlayer, setWaitingForPlayer] = useState(false);
   const [gameEnded, setGameEnded] = useState(false);
+  const longestHintShowing = useLongestWordHintSchedule(
+    displayTime,
+    gameType === "timed" && gameStarted && !gameEnded,
+    letterBonusMatchKey,
+  );
   const gameEndedRef = useRef(false); // 🔒 Ref for synchronous guard in timer
   const statsUpdatedRef = useRef(false);
   const attemptedAutoCompleteRef = useRef(false);
@@ -3397,7 +3402,6 @@ const GamePage = ({
     letterBonus.reset();
     longestWord.reset();
     opponentLongestWord.reset();
-    setLongestHintShowing(false);
     opponentLetterBonus.reset();
 
     roomSessionRef.current += 1;
@@ -9074,7 +9078,6 @@ const GamePage = ({
                   {gameType === "timed" ? (
                     <div className="flex flex-col items-center space-y-1">
                       <MatchTimerWarning
-                        onShowingChange={setLongestHintShowing}
                         key={currentRoom?.id || tournamentMatch?.id || "local-match"}
                         triggered={timeWarningPlayed && gameStarted && !gameEnded && displayTime <= 30 && displayTime > 10}
                       >
