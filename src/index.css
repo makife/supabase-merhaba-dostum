@@ -3553,6 +3553,7 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
 .match-tile-selected-text { color: hsl(222 75% 20%); }
 
 .match-letter-bonus {
+  --match-letter-bonus-color: 330 100% 78%;
   position: absolute;
   bottom: 3px;
   right: 4px;
@@ -3561,8 +3562,8 @@ button.match-joker-purple { background: radial-gradient(120% 120% at 50% 20%, hs
   padding: 2px 4px;
   border-radius: 6px;
   background: hsl(var(--match-navy));
-  color: hsl(var(--match-gold));
-  border: 1px solid hsl(var(--match-gold) / 0.75);
+  color: hsl(var(--match-letter-bonus-color));
+  border: 1px solid hsl(var(--match-letter-bonus-color) / 0.85);
   font-family: "Fredoka", sans-serif;
   font-size: 10px;
   font-weight: 700;
