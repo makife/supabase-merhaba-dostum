@@ -326,3 +326,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## En uzun kelime kutlaması
 - [x] Güncel ızgara ve maç sözlüğünden en uzun kelimeyi hesapla; manuel gönderim ve Sen Yaz için ızgara başına tek kutlama, dokunmayı engellemeyen mevcut Lottie.
 - [x] 11 kural testi ve gerçek Lottie/kancayla 1280/393/320 px tarayıcı kontrolü geçti: animasyon sırasında harflere dokunma/yazma, tek gösterim, doğal tamamlanma, değişim ve sıfırlama. Canlı hesapla maç bu ortamda denenmedi.
+
+## En uzun kelime kutlama sesi
+- [x] Mevcut uzunKelimeBulundu.mp3 dosyasını tek seferlik animasyon başlangıcına ve yerel ses sistemine bağla.
+- [x] Gerçek ses oynatma zamanı ilerledi; yeniden çizim/tekrar gönderimde tek ses ve sessiz ayarı doğrulandı. 11 mevcut kural testi geçti; gerçek Android/iPhone ve canlı maç bu ortamda denenmedi.

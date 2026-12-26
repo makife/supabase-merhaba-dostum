@@ -47,6 +47,7 @@ const SOUND_DEFINITIONS: SoundDefinition[] = [
   { assetId: 'yahoo', assetPath: 'public/yahoo.mp3', volume: 0.7 },
   { assetId: 'sampiyon', assetPath: 'public/sampiyon.mp3', volume: 0.8 },
   { assetId: 'didyouseethat', assetPath: 'public/didyouseethat.mp3', volume: 0.7 },
+  { assetId: 'longest_word', assetPath: 'public/uzunKelimeBulundu.mp3', volume: 0.7 },
   
   { assetId: 'cark', assetPath: 'public/carkSesi.mp3', volume: 0.6 }, // ✅ Gerçek dosya adı: carkSesi.mp3
   { assetId: 'cark_tick', assetPath: 'public/carkDonmeSesi.mp3', volume: 0.6, channels: 4 },
@@ -399,6 +400,7 @@ export const playSpecialNativeSound = async (soundFile: string, volume: number =
   else if (soundFile.includes('senyaz.mp3')) assetId = 'joker_senyaz';
   else if (soundFile.includes('sampiyon.mp3')) assetId = 'sampiyon';
   else if (soundFile.includes('didyouseethat.mp3')) assetId = 'didyouseethat';
+  else if (soundFile.includes('uzunKelimeBulundu.mp3')) assetId = 'longest_word';
   else if (soundFile.includes('geriSayimKlik.mp3')) assetId = 'final_countdown_click';
   else if (soundFile.includes('turKazanma.mp3')) assetId = 'tournament_win';
   else if (soundFile.includes('turnuvaElenmeSes.mp3')) assetId = 'tournament_eliminated';

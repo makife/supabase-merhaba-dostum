@@ -9463,6 +9463,7 @@ const GamePage = ({
                 >
                   {longestWord.event && gameStarted && !gameEnded && (
                     <LongestWordCelebration key={longestWord.event.id}
+                      onStart={() => { void playSpecialSound('/uzunKelimeBulundu.mp3'); }}
                       onComplete={() => longestWord.complete(longestWord.event.id)} />
                   )}
                   <div className="grid grid-cols-4 gap-x-2 gap-y-3 w-full">
