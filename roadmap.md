@@ -348,11 +348,12 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 
 ## Aşamalı ipucu ve başlangıç bilgisi
 - [x] Maç başında övgü alanında çerçeveli kayan bilgi yazısı; 1:30 için 3, 1:00 için 4, 0:30 için 5 harf.
-- [x] Kullanıcının seçimi: aynı oyuncunun ızgarası değişmediyse sonraki eşikte tekrar yanma; yeni maçta takip sıfırlansın.
-- [x] 12 kural testi ve üç ekran boyutunda tekrar kontrolü geçti: değişmeyen ızgara ipucunu atlar; Değiştir sonrası 4/5 harf, yeni maç sıfırlaması ve dokunma doğrulandı. Gerçek telefon maçı bu ortamda denenmedi.
+- [x] Güncel seçim: ızgara değişmese de 1:30/1:00/0:30 ipuçları yansın; yeni maçta takip sıfırlansın.
+- [x] 12 kural testi geçti; her üç eşik bir kez 3/4/5 harf gösterir. Değiştir sonraki ipucunun harflerini günceller. Gerçek telefon maçı bu ortamda denenmedi.
 - [x] 11 kural testi ve 1280/393/320 px tarayıcı kontrolü: çerçeveli kayan yazı, 3/4/5 harf ve dokunma geçti. Gerçek telefon maçı denenmedi.
 
 ## İpucu görünürlüğü ve hızlı bilgi yazısı
 - [x] Başlangıç yazısını “En uzun kelimeyi takip et” olarak değiştir; 2,5 saniyede kaydır ve ipucu kutularını pembe çerçeveyle belirginleştir.
-- [x] 1280/393/320 px tarayıcı kontrolü geçti: 2,5 saniyelik yazı, pembe 4px çerçeve, sıralı yanıp sönme ve dokunma; mevcut değişmeyen ızgara tekrar engeli doğrulandı. Canlı telefon maçı denenmedi.
-- [ ] 1:00 ve 0:30 tekrar kuralı: ızgara değişmeden gösterim için kullanıcının yanıtı bekleniyor.
+- [x] 1280/393/320 px görünüm kontrolü geçti: 2,5 saniyelik yazı, pembe 4px çerçeve, sıralı yanıp sönme ve dokunma. Canlı telefon maçı denenmedi.
+- [x] Kullanıcının yanıtına göre değişmeyen ızgara engeli kaldırıldı; her üç eşikte 3/4/5 harf yanar.
+- [x] 1280/393/320 px tarayıcı kontrolü geçti: aynı ızgarada üç zaman 3/4/5 harf, eşik tekrar engeli, değişim sonrası güncel harfler, yeni maç sıfırlaması, pembe çerçeve ve dokunma. Canlı telefon maçı denenmedi.

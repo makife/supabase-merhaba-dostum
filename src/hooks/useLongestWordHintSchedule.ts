@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { MATCH_WARNING_TOTAL_MS } from '@/utils/matchTimeWarning';
-import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount, shouldShowLongestWordHint } from '@/utils/longestWordHintSchedule';
+import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount } from '@/utils/longestWordHintSchedule';
 
 /** Runs a progressively longer hint at 1:30, 1:00 and 0:30 in each timed match. */
 export function useLongestWordHintSchedule(remainingSeconds: number, active: boolean, matchKey: string, gridKey: string) {
   const played = useRef(new Set<number>());
-  const lastShownGrid = useRef<string | null>(null);
   const [event, setEvent] = useState<{ second: number; gridKey: string } | null>(null);
 
   useEffect(() => {
     played.current.clear();
-    lastShownGrid.current = null;
     setEvent(null);
   }, [matchKey]);
 
@@ -20,15 +18,12 @@ export function useLongestWordHintSchedule(remainingSeconds: number, active: boo
       // Local rematches can reuse their match key; a fresh 120-second clock is a new match.
       if (remainingSeconds > LONGEST_WORD_HINT_SECONDS[0]) {
         played.current.clear();
-        lastShownGrid.current = null;
       }
       return;
     }
     const second = longestWordHintSecond(remainingSeconds, played.current);
     if (second === null) return;
     played.current.add(second);
-    if (!shouldShowLongestWordHint(gridKey, lastShownGrid.current)) return;
-    lastShownGrid.current = gridKey;
     setEvent({ second, gridKey });
   }, [remainingSeconds, active, matchKey, gridKey]);
 
