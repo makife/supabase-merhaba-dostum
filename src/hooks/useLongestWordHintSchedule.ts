@@ -5,12 +5,10 @@ import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetter
 /** Runs a progressively longer hint at 1:30, 1:00 and 0:30 in each timed match. */
 export function useLongestWordHintSchedule(remainingSeconds: number, active: boolean, matchKey: string, gridKey: string, longestWord: string) {
   const played = useRef(new Set<number>());
-  const lastShownWord = useRef<string | null>(null);
   const [event, setEvent] = useState<{ second: number; gridKey: string } | null>(null);
 
   useEffect(() => {
     played.current.clear();
-    lastShownWord.current = null;
     setEvent(null);
   }, [matchKey]);
 
@@ -20,15 +18,13 @@ export function useLongestWordHintSchedule(remainingSeconds: number, active: boo
       // Local rematches can reuse their match key; a fresh 120-second clock is a new match.
       if (remainingSeconds > LONGEST_WORD_HINT_SECONDS[0]) {
         played.current.clear();
-        lastShownWord.current = null;
       }
       return;
     }
     const second = longestWordHintSecond(remainingSeconds, played.current);
     if (second === null) return;
     played.current.add(second);
-    if (!shouldShowLongestWordHint(longestWord, lastShownWord.current)) return;
-    lastShownWord.current = longestWord;
+    if (!shouldShowLongestWordHint(longestWord)) return;
     setEvent({ second, gridKey });
   }, [remainingSeconds, active, matchKey, gridKey, longestWord]);
 

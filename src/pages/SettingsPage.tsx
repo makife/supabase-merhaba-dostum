@@ -360,7 +360,7 @@ const SettingsPage = () => {
           <li><strong>Yapay Zekaya Karşı:</strong> Her harf 2 puan kazandırır (3 harf: 6, 4 harf: 8, 5 harf: 10 puan).</li>
           <li>Kelimedeki her J, Z, Ğ, Ü, Ö, Ç veya Ş harfi ayrıca 3 bonus puan kazandırır. Yukarıdaki örneklere bu bonus dahil değildir.</li>
           <li>Başlangıçta 1–2 harf kutusunda +8 ile +15 arasında ek puan bulunur. Geçerli kelimede kullandığınız kutuların bonusları puanınıza eklenir ve söner; rakibinizin bonusları ayrıdır. Değiştir jokeriyle gelen harfler rastgele yeni bonus kazanabilir; aynı anda en fazla 2 kullanılmamış bonus bulunur.</li>
-          <li>Güncel ızgaranın en uzun kelimesini bulunca bir kez +50 ekstra puan kazanırsınız. 1:30 kala ilk 3 harfi ipucu olarak yanar. 1:00 kala ilk 4 ve 0:30 kala ilk 5 harf, yalnız en uzun kelime son gösterilen ipucundan beri değişmişse yanar. Değiştir jokeri en uzun kelimeyi değiştirmediyse ipucu tekrarlanmaz. Her zaman eşiği maçta bir kez değerlendirilir.</li>
+          <li>Güncel ızgaranın en uzun kelimesini bulunca bir kez +50 ekstra puan kazanırsınız. 1:30 kala ilk 3, 1:00 kala ilk 4 ve 0:30 kala ilk 5 harfi ipucu olarak yanar. Değiştir kullanılmasa veya en uzun kelime aynı kalsa da üç ipucu gösterilir. Değiştir kullanılırsa sonraki ipucu güncel ızgaraya göre gelir. Her zaman eşiği maçta bir kez değerlendirilir.</li>
         </ul>
       </div>
     `;

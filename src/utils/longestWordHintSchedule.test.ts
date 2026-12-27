@@ -40,26 +40,24 @@ test('each later threshold still reveals more letters after the earlier hint has
   assert.equal(longestWordHintSecond(30, played), null);
 });
 
-test('the first hint shows but unchanged longest words never repeat, even after grid replacement', () => {
-  assert.equal(shouldShowLongestWordHint('KİTAP', null), true);
-  assert.equal(shouldShowLongestWordHint('KİTAP', 'KİTAP'), false);
+test('without Değiştir the same word reveals three, four and five letters', () => {
+  const played = new Set<number>();
+  const counts = [90, 60, 30].map(second => {
+    const threshold = longestWordHintSecond(second, played);
+    assert.notEqual(threshold, null);
+    played.add(threshold!);
+    return shouldShowLongestWordHint('KİTAP') ? longestWordHintLetterCount(threshold!) : 0;
+  });
+  assert.deepEqual(counts, [3, 4, 5]);
 });
 
-test('changed longest words enable four then five letters, including equal-length words', () => {
-  assert.equal(shouldShowLongestWordHint('ÇITAN', 'KİTAP'), true);
-  assert.equal(longestWordHintLetterCount(60), 4);
-  assert.equal(shouldShowLongestWordHint('ÇITAN', 'ÇITAN'), false);
-  assert.equal(shouldShowLongestWordHint('ÇATIK', 'ÇITAN'), true);
-  assert.equal(longestWordHintLetterCount(30), 5);
-});
-
-test('a skipped 1:00 hint leaves the last shown word for the 0:30 comparison', () => {
-  const lastShownWord = 'KİTAP';
-  assert.equal(shouldShowLongestWordHint('KİTAP', lastShownWord), false);
-  assert.equal(shouldShowLongestWordHint('ÇITAN', lastShownWord), true);
+test('after Değiştir each threshold accepts the current longest word', () => {
+  for (const word of ['KİTAP', 'ÇITAN', 'ÇATIK']) {
+    assert.equal(shouldShowLongestWordHint(word), true);
+  }
 });
 
 test('no formable word produces no hint and a new match can show the same word again', () => {
-  assert.equal(shouldShowLongestWordHint('', null), false);
-  assert.equal(shouldShowLongestWordHint('KİTAP', null), true);
+  assert.equal(shouldShowLongestWordHint(''), false);
+  assert.equal(shouldShowLongestWordHint('KİTAP'), true);
 });
