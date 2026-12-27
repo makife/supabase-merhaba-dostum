@@ -1,5 +1,12 @@
 # Maç ekranı düzeltmeleri
 
+## Değiştir jokerinde gecikme
+- [x] Kural: Değiştir'e basınca yeni harfler hemen görünür; joker kaydı ve rozet kontrolü görünür değişimi bekletmez. Başarısız kayıtta eski ızgara ve bonuslar döner; onay beklerken kelime puanlanmaz.
+- [x] Rastgele maç, özel oda, tekrar maç, bilgisayara karşı ve turnuva: aynı GamePage işleyicisi ve dokunma/tıklama düğmesi koddan okundu, anlık değişim ortak yolda düzeltildi. Fısılda ve Sen Yaz görünür etkilerini kayıttan önce başlatıyor; ilgili kodlar okundu.
+- [x] Envanterde joker düşümü, istatistik ve rozet çağrısı okundu: hak kaydı öne, istatistik/rozet işi arka plana alındı; başarısız yazma başarı sayılmaz. Bonus yenileme, geri yükleme, iki oyuncunun bağımsız en uzun kelime hesabı ve oda ızgara eşitlemesi okundu. Bu görünür değişimi gerçekleştiren ayrı bir sunucu görevi veya veritabanı fonksiyonu yok; mevcut ödül kayıtları, ayarlar ve izinler değiştirilmedi.
+- [x] 26 kural testi ve gerçek GamePage işleyicisinin ayrı tarayıcı ekranında 1280/393 px kontrolü geçti: gecikmiş onaydan önce yeni harfler, başarısızlıkta eski ızgara/bonuslar, başarıda yeni harflerin korunması. Derleme hatasız.
+- [ ] Gerçek telefonda canlı maç: bu ortamda cihaz ve oyuncu oturumu yok; güncel telefon derlemesi gerekiyor.
+
 ## En uzun kelime ödülü ve son 30 saniye ipucu
 - [x] Kullanıcının seçtiği +50 puanı uygula: geçerli en uzun kelimeye ızgara başına tek ödül; manuel, Sen Yaz ve bot yollarında bağımsız. Mevcut harf bonusları korunur.
 - [x] 30 saniye animasyonuna bağlı ilk üç harfin kutularında sıralı, dokunmayı engellemeyen ipucu.

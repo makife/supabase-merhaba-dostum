@@ -38,6 +38,7 @@ import { useMusic } from "@/contexts/MusicContext";
 import { useWordValidation } from "@/hooks/useWordValidation";
 import { useSounds } from "@/hooks/useSounds";
 import { useJokerInventory } from "@/hooks/useJokerInventory";
+import { immediateJokerChange } from "@/utils/immediateJokerChange";
 import { useUserPurchases } from "@/hooks/useUserPurchases";
 import { useNativeGameplay } from "@/hooks/useNativeGameplay";
 import { useRematchContext } from "@/contexts/RematchContext";
@@ -4564,27 +4565,35 @@ const GamePage = ({
       newGrid[positions[i].row][positions[i].col] = randomConsonant;
     }
 
-    const jokerUsed = await useJoker("degistir");
-    if (!jokerUsed) {
-      console.error("❌ Değiştir joker kullanılamadı!");
-      setIsJokerActive(false);
-      setSelectedJoker(null);
-      setGridSyncPaused(false);
-      return;
-    }
-    jokerUsedInMatchRef.current = true;
-    letterBonus.replace(newGrid, positions);
-    setHighlightedLetters(positions);
-    setGameGrid(newGrid);
-    showJokerFeedback("Değişim", "joker-blue");
-
-    setTimeout(() => {
-      setHighlightedLetters([]);
-      setIsJokerActive(false);
-      setSelectedJoker(null);
-    }, 500);
-
-    setSelectedLetters([]);
+    const originalGrid = gameGrid;
+    const originalBonuses = letterBonus.bonuses;
+    const roomId = currentRoomIdRef.current;
+    const jokerUsed = await immediateJokerChange({
+      isCurrent: () => currentRoomIdRef.current === roomId,
+      apply: () => {
+        letterBonus.replace(newGrid, positions);
+        setHighlightedLetters(positions);
+        setGameGrid(newGrid);
+        setSelectedLetters([]);
+        showJokerFeedback("Değişim", "joker-blue");
+      },
+      persist: () => useJoker("degistir"),
+      effect: () => new Promise<void>(resolve => setTimeout(() => {
+        if (currentRoomIdRef.current === roomId) setHighlightedLetters([]);
+        resolve();
+      }, 500)),
+      rollback: () => {
+        letterBonus.restore(originalGrid, originalBonuses);
+        setGameGrid(originalGrid);
+        setGridSyncPaused(false);
+        toast({ title: "Joker kullanılamadı", description: "Harflerin geri alındı. Bağlantını kontrol edip tekrar dene.", variant: "destructive" });
+      },
+      finish: () => {
+        setIsJokerActive(false);
+        setSelectedJoker(null);
+      },
+    });
+    if (jokerUsed && currentRoomIdRef.current === roomId) jokerUsedInMatchRef.current = true;
     // currentWord artık derived value, manuel set'e gerek yok
   };
 

@@ -42,5 +42,9 @@ export function useMatchLetterBonuses(grid: string[][], matchKey: string) {
     publish({});
     setEpoch(value => value + 1);
   }, [publish]);
-  return { bonuses, claim, replace, reset };
+  const restore = useCallback((oldGrid: string[][], oldBonuses: LetterBonuses) => {
+    previous.current = { key: matchKey, letters: oldGrid.flat() };
+    publish(oldBonuses);
+  }, [matchKey, publish]);
+  return { bonuses, claim, replace, restore, reset };
 }

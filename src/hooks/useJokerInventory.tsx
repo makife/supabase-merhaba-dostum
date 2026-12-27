@@ -167,19 +167,6 @@ export const useJokerInventory = () => {
         senYaz: "senyaz_joker_used",
       };
 
-      // İstatistik Güncelleme
-      const { data: profile } = await supabase.from("profiles").select(columnMap[jokerType]).eq("id", user.id).single();
-
-      const currentValue = (profile as any)?.[columnMap[jokerType]] || 0;
-
-      await supabase
-        .from("profiles")
-        .update({ [columnMap[jokerType]]: currentValue + 1 })
-        .eq("id", user.id);
-
-      // Rozet kontrolü
-      await supabase.rpc("check_and_award_badges_simple", { p_user_id: user.id });
-
       // Inventory Veritabanı Güncelleme
       const aliasMap: Record<keyof JokerInventory, string[]> = {
         degistir: ["joker_degistir", "degistir"],
@@ -193,6 +180,7 @@ export const useJokerInventory = () => {
         .select("id, item_type, quantity")
         .eq("user_id", user.id)
         .in("item_type", aliases)
+        .gt("quantity", 0)
         .limit(1);
 
       if (selectError) throw selectError;
@@ -208,10 +196,26 @@ export const useJokerInventory = () => {
       const newQuantity = Math.max(0, currentQty - 1);
 
       if (newQuantity === 0) {
-        await supabase.from("user_inventory").delete().eq("id", row.id);
+        const { data, error } = await supabase.from("user_inventory").delete().eq("id", row.id).eq("quantity", currentQty).select("id");
+        if (error) throw error;
+        if (!data?.length) throw new Error("Joker inventory changed during reservation");
       } else {
-        await supabase.from("user_inventory").update({ quantity: newQuantity }).eq("id", row.id);
+        const { data, error } = await supabase.from("user_inventory").update({ quantity: newQuantity }).eq("id", row.id).eq("quantity", currentQty).select("id");
+        if (error) throw error;
+        if (!data?.length) throw new Error("Joker inventory changed during reservation");
       }
+
+      // Statistics and badges must not delay gameplay or mark an unsuccessful use.
+      void (async () => {
+        const column = columnMap[jokerType];
+        const { data: profile, error: readError } = await supabase.from("profiles").select(column).eq("id", user.id).single();
+        if (readError) throw readError;
+        const { error: updateError } = await supabase.from("profiles")
+          .update({ [column]: ((profile as any)?.[column] || 0) + 1 }).eq("id", user.id);
+        if (updateError) throw updateError;
+        const { error: badgeError } = await supabase.rpc("check_and_award_badges_simple", { p_user_id: user.id });
+        if (badgeError) throw badgeError;
+      })().catch(error => console.error("Joker istatistikleri güncellenemedi:", error));
 
       console.log(`✅ Joker başarıyla kullanıldı: ${jokerType}`);
       return true;
