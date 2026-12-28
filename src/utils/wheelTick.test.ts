@@ -35,3 +35,12 @@ test('a new spin starts without inheriting the previous spin throttle', () => {
   second(0.3, 1001);
   assert.equal(calls, 2);
 });
+
+test('default 60ms ticks follow fast and slow boundary crossings without looping between them', () => {
+  assert.equal(WHEEL_TICK_INTERVAL_MS, 60);
+  const calls: number[] = [];
+  const tick = createWheelTickPlayer(() => calls.push(now), () => true);
+  let now = 0;
+  for (now of [0, 16, 32, 48, 64, 128, 500, 1100, 2000]) tick(0.2, now);
+  assert.deepEqual(calls, [0, 64, 128, 500, 1100, 2000]);
+});

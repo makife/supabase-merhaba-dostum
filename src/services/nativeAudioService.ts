@@ -51,7 +51,7 @@ const SOUND_DEFINITIONS: SoundDefinition[] = [
   { assetId: 'hint_ding', assetPath: 'public/ipucuDing.mp3', volume: 0.7, channels: 3 },
   
   { assetId: 'cark', assetPath: 'public/carkSesi.mp3', volume: 0.6 }, // ✅ Gerçek dosya adı: carkSesi.mp3
-  { assetId: 'cark_tick', assetPath: 'public/carkDonmeSesi.mp3', volume: 0.6, channels: 4 },
+  { assetId: 'cark_tick', assetPath: 'public/carkDefaultTick.wav', volume: 0.6, channels: 4 },
   { assetId: 'cark_dolu', assetPath: 'public/carkDoluGeldi.mp3', volume: 0.7 },
   { assetId: 'cark_bos', assetPath: 'public/carkBosGeldi.mp3', volume: 0.7 },
   
@@ -411,6 +411,7 @@ export const playSpecialNativeSound = async (soundFile: string, volume: number =
   else if (soundFile.includes('altiUzeriRoket.mp3')) assetId = 'alti_uzeri_roket';
   else if (soundFile.includes('carkSesi.mp3')) assetId = 'cark';
   else if (soundFile.includes('carkDonmeSesi.mp3')) assetId = 'cark_tick';
+  else if (soundFile.includes('carkDefaultTick.wav')) assetId = 'cark_tick';
   else if (soundFile.includes('carkDoluGeldi.mp3')) assetId = 'cark_dolu';
   else if (soundFile.includes('carkBosGeldi.mp3')) assetId = 'cark_bos';
   else if (soundFile.includes('kutlama.mp3')) assetId = 'celebration';

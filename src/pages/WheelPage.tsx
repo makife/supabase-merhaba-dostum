@@ -407,8 +407,8 @@ const WheelPage = () => {
     const segmentAngleSize = 360 / RAW_SEGMENTS.length;
     lastSegmentIndexRef.current = -1;
 
-    // Shared iOS/Android/web sound path; rate-limit the 400ms sample to
-    // avoid exhausting the iOS three-channel pool during fast rotation.
+    // The original short default tick, on the shared iOS/Android/web path.
+    // Segment crossings slow the ticks naturally as the wheel comes to rest.
     const playTick = createWheelTickPlayer(
       volume => { void playNativeSound("cark_tick", volume); },
       areSoundEffectsEnabled,
