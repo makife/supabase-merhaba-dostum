@@ -383,6 +383,7 @@ export const useSounds = () => {
       audioCache.current.set('special_wow', createAudioPool('wow2.mp3', 5));
       audioCache.current.set('special_yahoo', createAudioPool('yahoo.mp3', 5));
       audioCache.current.set('special_wow1', createAudioPool('wow1.mp3', 3));
+      audioCache.current.set('hint_ding', createAudioPool('ipucuDing.mp3', 3));
       // Joker sesleri
       audioCache.current.set('joker_degistir', createAudioPool('degistir.mp3', 3));
       audioCache.current.set('joker_fisilda', createAudioPool('fisilda.mp3', 3));
@@ -769,6 +770,7 @@ export const useSounds = () => {
         if (soundFile.includes('yes.mp3')) cacheKey = 'special_yes';
         else if (soundFile.includes('wow2.mp3')) cacheKey = 'special_wow';
         else if (soundFile.includes('wow1.mp3')) cacheKey = 'special_wow1';
+        else if (soundFile.includes('ipucuDing.mp3')) cacheKey = 'hint_ding';
         else if (soundFile.includes('yahoo.mp3')) cacheKey = 'special_yahoo';
         else if (soundFile.includes('degistir.mp3')) cacheKey = 'joker_degistir';
         else if (soundFile.includes('fisilda.mp3')) cacheKey = 'joker_fisilda';

@@ -1,5 +1,11 @@
 # Maç ekranı düzeltmeleri
 
+## İpucu harflerinde ding sesi
+- [x] Her ipucu harfinin animasyon başlangıcına ipucuDing.mp3'ü bir kez bağla; ikinci parlama ve yeniden çizimde tekrar çalma. Ses ayarını ve dokunmayı koru.
+- [x] Koddan kontrol: GamePage'in ortak 1:30/1:00/0:30 ipucunu rastgele, özel oda, tekrar maç, bilgisayar ve turnuvanın süreli maçları kullanır. Görsel olay her harfin başlangıcını yönetir; ayrı sunucu veya arka plan ses işi yok. Web ses havuzu ile Android/iOS ortak ses eşlemesi eklendi; ödüller ve oyun kuralları değişmedi.
+- [x] 17 kural testi ve gerçek ipucu/ortak ses servisiyle ayrı tarayıcı ekranında 3/4/5 ses, eşzamanlı tetikleme, yeniden çizim/ikinci parlama, sessiz ayarı, azaltılmış hareket ve dokunma kontrolü geçti. Mevcut ses dosyası değiştirilmedi; derleme hatasız.
+- [ ] Gerçek Android/iPhone canlı maç: cihaz ve oyuncu oturumu bu ortamda yok; yeni telefon derlemesi gerekiyor.
+
 ## Değiştir jokerinde gecikme
 - [x] Kural: Değiştir'e basınca yeni harfler hemen görünür; joker kaydı ve rozet kontrolü görünür değişimi bekletmez. Başarısız kayıtta eski ızgara ve bonuslar döner; onay beklerken kelime puanlanmaz.
 - [x] Rastgele maç, özel oda, tekrar maç, bilgisayara karşı ve turnuva: aynı GamePage işleyicisi ve dokunma/tıklama düğmesi koddan okundu, anlık değişim ortak yolda düzeltildi. Fısılda ve Sen Yaz görünür etkilerini kayıttan önce başlatıyor; ilgili kodlar okundu.

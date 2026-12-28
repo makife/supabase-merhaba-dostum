@@ -9570,7 +9570,8 @@ const GamePage = ({
                             )}
                             <MatchLetterBonus bonus={letterBonus.bonuses[rowIndex * 4 + colIndex]} />
                             {longestHintShowing > 0 && gameStarted && !gameEnded && (
-                              <MatchLongestWordHint count={longestHintShowing} order={longestWord.hintPositions.findIndex(p => p.row === rowIndex && p.col === colIndex)} />
+                              <MatchLongestWordHint count={longestHintShowing} order={longestWord.hintPositions.findIndex(p => p.row === rowIndex && p.col === colIndex)}
+                                onStart={() => { void playSpecialSound("/ipucuDing.mp3"); }} />
                             )}
                             {isSelected && selectionOrder >= 0 && (
                               <span className="absolute -top-2 -right-2 bg-emerald-500 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-black border-2 border-slate-900 z-20 shadow-sm">

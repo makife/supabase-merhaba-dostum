@@ -13,3 +13,7 @@ export function longestWordHintLetterCount(second: number): number {
 export function shouldShowLongestWordHint(word: string): boolean {
   return word.length >= 3;
 }
+
+export function shouldPlayLongestWordHintSound(order: number, count: number, played: boolean, animationName: string): boolean {
+  return order >= 0 && order < count && !played && animationName === 'match-longest-hint-blink';
+}

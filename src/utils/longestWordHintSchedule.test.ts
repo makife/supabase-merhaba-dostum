@@ -1,6 +1,6 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount, shouldShowLongestWordHint } from './longestWordHintSchedule';
+import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount, shouldShowLongestWordHint, shouldPlayLongestWordHintSound } from './longestWordHintSchedule';
 
 describe('longest word hint schedule', () => {
   test('shows at 1:30, 1:00 and 0:30, each only once', () => {
@@ -60,4 +60,27 @@ test('after Değiştir each threshold accepts the current longest word', () => {
 test('no formable word produces no hint and a new match can show the same word again', () => {
   assert.equal(shouldShowLongestWordHint(''), false);
   assert.equal(shouldShowLongestWordHint('KİTAP'), true);
+});
+
+test('each revealed letter plays one ding, with three, four and five sounds at the three thresholds', () => {
+  for (const second of [90, 60, 30]) {
+    const count = longestWordHintLetterCount(second);
+    const played = new Set<number>();
+    let sounds = 0;
+    for (let repetition = 0; repetition < 2; repetition++) {
+      for (let order = -1; order <= count; order++) {
+        if (shouldPlayLongestWordHintSound(order, count, played.has(order), 'match-longest-hint-blink')) {
+          sounds++;
+          played.add(order);
+        }
+      }
+    }
+    assert.equal(sounds, count);
+  }
+});
+
+test('unrelated animations do not trigger the hint sound; a new hint can play again', () => {
+  assert.equal(shouldPlayLongestWordHintSound(0, 3, false, 'other-animation'), false);
+  assert.equal(shouldPlayLongestWordHintSound(0, 3, true, 'match-longest-hint-blink'), false);
+  assert.equal(shouldPlayLongestWordHintSound(0, 3, false, 'match-longest-hint-blink'), true);
 });
