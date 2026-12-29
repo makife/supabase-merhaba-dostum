@@ -865,6 +865,66 @@ export type Database = {
         }
         Relationships: []
       }
+      longest_word_find_totals: {
+        Row: {
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          total?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "longest_word_find_totals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      longest_word_finds: {
+        Row: {
+          created_at: string
+          grid_key: string
+          match_key: string
+          user_id: string
+          word: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          grid_key: string
+          match_key: string
+          user_id: string
+          word: string
+        }
+        Update: {
+          created_at?: string
+          grid_key?: string
+          match_key?: string
+          user_id?: string
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "longest_word_finds_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       matchmaking_rooms: {
         Row: {
           created_at: string
@@ -2484,6 +2544,10 @@ export type Database = {
         }[]
       }
       get_leaderboard_bot_profile: { Args: { p_bot_id: string }; Returns: Json }
+      get_longest_word_find_count: {
+        Args: { p_user_id: string }
+        Returns: number
+      }
       get_message_report_count: {
         Args: { p_message_id: string; p_message_type: string }
         Returns: number
@@ -2693,6 +2757,10 @@ export type Database = {
       recalculate_user_stats: {
         Args: { p_user_id: string }
         Returns: undefined
+      }
+      record_longest_word_find: {
+        Args: { p_grid_letters: string[]; p_match_key: string; p_word: string }
+        Returns: boolean
       }
       remove_moderator_ban: {
         Args: { p_ban_id: string; p_moderator_id: string }

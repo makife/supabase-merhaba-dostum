@@ -14,6 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { useSounds } from "@/hooks/useSounds";
+import { useLongestWordFindCount } from "@/hooks/useLongestWordFindCount";
 import { usePageSwipeNav } from "@/hooks/usePageSwipeNav";
 import { useAvatarUpload } from "@/hooks/useAvatarUpload";
 import { usePendingAvatarRecovery } from "@/hooks/usePendingAvatarRecovery";
@@ -69,6 +70,7 @@ const ProfilePage = () => {
   const { containerRef: swipeRef, swipeHandlers } = usePageSwipeNav({ route: "/profile", enabled: !routeId });
   const { playSound } = useSounds();
   const viewedUserId = routeId || user?.id || null;
+  const longestWordFindCount = useLongestWordFindCount(viewedUserId);
   const isOwnProfile = !routeId || routeId === user?.id;
   const [isEditing, setIsEditing] = useState(false);
   const [editedUsername, setEditedUsername] = useState("");
@@ -612,6 +614,7 @@ const ProfilePage = () => {
 
   const refreshProfileData = useCallback(async () => {
     if (!viewedUserId) return;
+    void longestWordFindCount.refetch();
 
     console.log("🔄 [ProfilePage] Resync triggered - profil verileri yeniden yükleniyor...");
 
@@ -686,7 +689,7 @@ const ProfilePage = () => {
     } catch (error) {
       console.error("❌ [ProfilePage] Resync hatası:", error);
     }
-  }, [viewedUserId, user?.email]);
+  }, [viewedUserId, user?.email, longestWordFindCount.refetch]);
 
   usePageResync(refreshProfileData, "ProfilePage", false);
 
@@ -919,6 +922,7 @@ const ProfilePage = () => {
     if (!viewedUserId) return;
 
     try {
+      await longestWordFindCount.refetch({ throwOnError: true });
       const { data } = await fetchProfileRow(viewedUserId);
 
       const tournamentStats = await fetchTournamentStats();
@@ -1376,6 +1380,7 @@ const ProfilePage = () => {
               }
             />
             <DetailRow label="Kaybetme" value={profileData.losses.toString()} />
+            <DetailRow label="En Uzun Kelime Bulma" value={longestWordFindCount.isError ? "Yüklenemedi" : longestWordFindCount.data === undefined ? "…" : `${longestWordFindCount.data.toLocaleString("tr-TR")} kez`} />
             <DetailRow label="Kazanma" value={profileData.wins.toString()} />
             <DetailRow label="Kazanma Oranı" value={`${profileData.winRate}%`} />
             <DetailRow label="Ortalama Puan" value={Math.round(profileData.averageScore).toString()} />

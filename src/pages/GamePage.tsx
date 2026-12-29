@@ -32,6 +32,8 @@ import { useMatchLetterBonuses } from "@/hooks/useMatchLetterBonuses";
 import { wordTilePositions } from "@/utils/letterBonuses";
 import MatchLetterBonus from "@/components/MatchLetterBonus";
 import { useLongestGridWord } from "@/hooks/useLongestGridWord";
+import { persistLongestWordFind } from "@/utils/longestWordFindStats";
+import { longestWordFindCountKey } from "@/hooks/useLongestWordFindCount";
 import { useLongestWordHintSchedule } from "@/hooks/useLongestWordHintSchedule";
 import LongestWordCelebration from "@/components/LongestWordCelebration";
 import { useMusic } from "@/contexts/MusicContext";
@@ -987,7 +989,22 @@ const GamePage = ({
     : (currentRoom && roomMatchesGridTarget(currentRoom, searchParams.get("room"))
       ? currentRoom.id : searchParams.get("room")) || "vs-computer";
   const letterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
-  const longestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
+  const localLongestWordMatchKey = useRef(`local:${crypto.randomUUID()}`);
+  const longestWordStatMatchKey = gameMode === "tournament" && tournamentMatch?.id
+    ? `tournament:${tournamentMatch.id}`
+    : (gameMode === "random-match" || gameMode === "private-room") && currentRoom?.id
+      ? `room:${currentRoom.id}` : localLongestWordMatchKey.current;
+  const longestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey, (word, grid) => {
+    if (!user?.id) return;
+    const playerId = user.id;
+    void persistLongestWordFind({
+      p_match_key: longestWordStatMatchKey,
+      p_grid_letters: grid.flat(),
+      p_word: word.trim().toLocaleUpperCase("tr-TR"),
+    }, payload => supabase.rpc("record_longest_word_find", payload))
+      .then(() => queryClient.invalidateQueries({ queryKey: longestWordFindCountKey(playerId) }))
+      .catch(error => console.warn("En uzun kelime başarısı kaydedilemedi:", error));
+  });
   const opponentLongestWord = useLongestGridWord(gameGrid, wordEntries, letterBonusMatchKey);
   // Each player has an independent allowance; bot scoring cannot spend the human's tiles.
   const opponentLetterBonus = useMatchLetterBonuses(gameGrid, letterBonusMatchKey);
@@ -3402,6 +3419,7 @@ const GamePage = ({
   // 4. resetGameForRematch fonksiyonunu ekleyin:
   const resetGameForRematch = () => {
     console.log("🔄 resetGameForRematch: Başlatılıyor");
+    localLongestWordMatchKey.current = `local:${crypto.randomUUID()}`;
     letterBonus.reset();
     longestWord.reset();
     opponentLongestWord.reset();
