@@ -1,5 +1,12 @@
 # Maç ekranı düzeltmeleri
 
+## Çarkın eski varsayılan dönüş sesi
+- [x] Kural: uzun dönüş kaydı yerine eski kısa tık sesi dilim geçişlerinde çalar; çark yavaşladıkça ses seyrekleşir, durunca biter ve sessiz ayarına uyar.
+- [x] Eski WheelPage sürümündeki 1400 Hz kare dalga, 3 ms başlangıç ve 60 ms kısa sönme biçimi yerel ses olarak geri oluşturuldu; uzun MP3 yerine ortak web/Android/iOS ses eşlemesi bu dosyayı kullanıyor. Çark süresi, ödülleri ve hak işlemleri değişmedi.
+- [x] Aktif çark sayfası, tık zamanlayıcısı, web/Android/iOS ses yolları ve App sayfa bağlantısı koddan kontrol edildi. Public içindeki eski kaynak kopyası App tarafından kullanılmıyor ve zaten kısa sentetik varsayılan ses içeriyor; bu görünür ses için ayrı arka plan işi veya veritabanı fonksiyonu yok.
+- [x] Dört zamanlama/sessiz ayar testi ve gerçek dönüş işleyicisiyle tarayıcıda altı saniyelik iki dönüş geçti: kısa varsayılan ses, uzun MP3 kullanılmaması, durunca sesin bitmesi ve sessiz dönüş. Derleme hatasız.
+- [ ] Gerçek Android/iPhone çark kontrolü: bu ortamda cihaz yok; yeni telefon derlemesi gerekiyor.
+
 ## İpucu harflerinde ding sesi
 - [x] Her ipucu harfinin animasyon başlangıcına ipucuDing.mp3'ü bir kez bağla; ikinci parlama ve yeniden çizimde tekrar çalma. Ses ayarını ve dokunmayı koru.
 - [x] Koddan kontrol: GamePage'in ortak 1:30/1:00/0:30 ipucunu rastgele, özel oda, tekrar maç, bilgisayar ve turnuvanın süreli maçları kullanır. Görsel olay her harfin başlangıcını yönetir; ayrı sunucu veya arka plan ses işi yok. Web ses havuzu ile Android/iOS ortak ses eşlemesi eklendi; ödüller ve oyun kuralları değişmedi.
