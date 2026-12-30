@@ -389,3 +389,7 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## En uzun kelime değişimine göre ipucu
 - [x] Son gösterilen kelimeyi takip et; Değiştir en uzun kelimeyi değiştirmediyse sonraki ipucunu atla.
 - [x] 16 kural testi ve üç ekran boyutunda tarayıcı kontrolü geçti: değişmeyen kelime, etkisiz/etkili Değiştir, 3/4/5 harf ve yeni maç. Gerçek telefon maçı denenmedi.
+
+## Günlük oyun sıralamalarında botlar
+- [x] Beş günlük oyunda her gün değişen sayıda bot gün içine yayılarak sıralamaya girer; ödül görünen sıralamanın birincisine göre verilir, bot birinciyse kimseye verilmez.
+- [x] 8 kural testi ve canlı sıralama verisiyle 393/1280 px beş ekran kontrolü geçti; örnek oturum kullanıldı, gerçek hesap ve telefon denenmedi.
