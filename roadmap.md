@@ -1,5 +1,13 @@
 # Maç ekranı düzeltmeleri
 
+## Profilde en uzun kelime bulma sayısı
+- [x] Profilin detaylı istatistiklerine “En Uzun Kelime Bulma” sayısını ekle; bundan sonraki başarıları kalıcı say, geçmiş maçlardan tahmini sayı üretme.
+- [x] Ortak uzun kelime ödülü kancası üzerinden manuel ve Sen Yaz yollarını bağla; rastgele, özel oda, tekrar maç, bilgisayar ve turnuvada aynı kayıt kuralını kullan. Rakip bot kancasını sayaca bağlama. Bu yolların kodları okundu.
+- [x] Oyuncu/maç/ızgara anahtarıyla sunucuda tekilleştir; yeni maç ve değişmiş ızgarayı ayrı say. Tekrar ağ denemeleri sayıyı çoğaltmaz; kayıt sırasında mevcut +50 puan, ses ve animasyon bekletilmez. Ayrı arka plan taraması yok, toplamı kayıt anında artıran tetikleyici var.
+- [x] Kendi/diğer profil, ilk açılış, sayfaya dönüş, manuel istatistik yenileme ve sayfa yeniden yükleme aynı toplam sorgusunu kullanıyor. Mevcut rekor kelime verisi, puanlar ve kapanmış maçlar değişmedi.
+- [x] 20 uygulama kural testi, 8 izole PostgreSQL testi ve gerçek kancalar/profil satırıyla örnek ağ yanıtlı tarayıcı kontrolü geçti: 0→1→2→3, tekrar/geçersiz/rakip, yeni ızgara/maç, profil değişimi ve yeniden yükleme. Canlı yeni tabloların erişimleri ve sıfır başlangıcı doğrulandı; yeni güvenlik uyarısı yok.
+- [ ] Gerçek Android/iPhone hesabıyla canlı maçtan profile dönüş: bu ortamda cihaz ve oyuncu oturumu yok; güncel uygulama derlemesi gerekiyor.
+
 ## Çarkın eski varsayılan dönüş sesi
 - [x] Kural: uzun dönüş kaydı yerine eski kısa tık sesi dilim geçişlerinde çalar; çark yavaşladıkça ses seyrekleşir, durunca biter ve sessiz ayarına uyar.
 - [x] Eski WheelPage sürümündeki 1400 Hz kare dalga, 3 ms başlangıç ve 60 ms kısa sönme biçimi yerel ses olarak geri oluşturuldu; uzun MP3 yerine ortak web/Android/iOS ses eşlemesi bu dosyayı kullanıyor. Çark süresi, ödülleri ve hak işlemleri değişmedi.
