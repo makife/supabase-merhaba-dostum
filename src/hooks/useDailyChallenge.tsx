@@ -28,8 +28,15 @@ const getTurkeyDate = (): string => {
   return new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Istanbul" });
 };
 
-// Challenge types where lower score = better
-const ASCENDING_CHALLENGES: ChallengeType[] = ["puzzle"];
+// Sıralama sunucuda kurulur: gerçek oyuncular ve hazır oyuncular aynı listede, ödülle aynı sırada.
+const fetchChallengeLeaderboard = async (challengeType: ChallengeType, date: string): Promise<any[] | null> => {
+  const { data, error } = await (supabase as any).rpc("daily_challenge_leaderboard", { p_type: challengeType, p_date: date });
+  if (error) {
+    console.error("[DailyChallenge] Leaderboard error:", error);
+    return null;
+  }
+  return data || [];
+};
 
 export function useDailyChallenge(challengeType: ChallengeType) {
   const { user } = useAuth();
@@ -40,7 +47,6 @@ export function useDailyChallenge(challengeType: ChallengeType) {
   const markedRef = useRef(false);
 
   const todayDate = getTurkeyDate();
-  const isAscending = ASCENDING_CHALLENGES.includes(challengeType);
 
   const enrichWithPremium = async (entries: any[]): Promise<any[]> => {
     if (entries.length === 0) return entries;
@@ -56,29 +62,16 @@ export function useDailyChallenge(challengeType: ChallengeType) {
   };
 
   const refreshLeaderboard = useCallback(async () => {
-    const { data } = await supabase
-      .from("challenge_scores" as any)
-      .select("id, user_id, username, avatar_url, score, words_found, moves_count, time_seconds, date")
-      .eq("challenge_type", challengeType)
-      .eq("date", todayDate)
-      .order("score", { ascending: isAscending })
-      .order("created_at", { ascending: true })
-      .limit(50);
-    if (data) {
-      const filtered = isAscending
-        ? (data as any[]).filter((e: any) => e.score > 0)
-        : (data as any[]);
-      const enriched = await enrichWithPremium(filtered);
-      setLeaderboard(enriched as any);
-    }
-  }, [challengeType, todayDate, isAscending]);
+    const entries = await fetchChallengeLeaderboard(challengeType, todayDate);
+    if (entries) setLeaderboard(await enrichWithPremium(entries));
+  }, [challengeType, todayDate]);
 
   // Check if already played today & fetch leaderboard
   useEffect(() => {
     if (!user) { setLoading(false); return; }
 
     const fetchData = async () => {
-      const [myScoreRes, leaderboardRes] = await Promise.all([
+      const [myScoreRes, entries] = await Promise.all([
         supabase
           .from("challenge_scores" as any)
           .select("score, words_found, moves_count, time_seconds")
@@ -86,14 +79,7 @@ export function useDailyChallenge(challengeType: ChallengeType) {
           .eq("challenge_type", challengeType)
           .eq("date", todayDate)
           .maybeSingle(),
-        supabase
-          .from("challenge_scores" as any)
-          .select("id, user_id, username, avatar_url, score, words_found, moves_count, time_seconds, date")
-          .eq("challenge_type", challengeType)
-          .eq("date", todayDate)
-          .order("score", { ascending: isAscending })
-          .order("created_at", { ascending: true })
-          .limit(50),
+        fetchChallengeLeaderboard(challengeType, todayDate),
       ]);
 
       if (myScoreRes.data) {
@@ -102,19 +88,13 @@ export function useDailyChallenge(challengeType: ChallengeType) {
         markedRef.current = true;
       }
 
-      if (leaderboardRes.data) {
-        const filtered = isAscending
-          ? (leaderboardRes.data as any[]).filter((e: any) => e.score > 0)
-          : (leaderboardRes.data as any[]);
-        const enriched = await enrichWithPremium(filtered);
-        setLeaderboard(enriched as any);
-      }
+      if (entries) setLeaderboard(await enrichWithPremium(entries));
 
       setLoading(false);
     };
 
     fetchData();
-  }, [user, challengeType, todayDate, isAscending]);
+  }, [user, challengeType, todayDate]);
 
   // Mark as played immediately (score 0) — called when game starts
   const markAsPlayed = useCallback(async () => {

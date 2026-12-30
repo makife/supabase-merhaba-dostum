@@ -2461,6 +2461,42 @@ export type Database = {
         Args: { p_round: number; p_tournament_id: string }
         Returns: undefined
       }
+      daily_challenge_bot_scores: {
+        Args: { p_as_of?: string; p_date: string; p_type: string }
+        Returns: {
+          avatar_url: string
+          moves_count: number
+          played_at: string
+          score: number
+          time_seconds: number
+          user_id: string
+          username: string
+          words_found: number
+        }[]
+      }
+      daily_challenge_leaderboard: {
+        Args: { p_date: string; p_type: string }
+        Returns: {
+          avatar_url: string
+          date: string
+          id: string
+          moves_count: number
+          score: number
+          time_seconds: number
+          user_id: string
+          username: string
+          words_found: number
+        }[]
+      }
+      daily_challenge_unit: { Args: { p_key: string }; Returns: number }
+      daily_challenge_winner: {
+        Args: { p_date: string; p_type: string }
+        Returns: {
+          score: number
+          user_id: string
+          username: string
+        }[]
+      }
       deduct_tournament_credits: {
         Args: { p_tournament_id: string }
         Returns: Json

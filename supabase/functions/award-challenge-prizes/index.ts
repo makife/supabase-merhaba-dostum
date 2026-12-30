@@ -65,6 +65,13 @@ async function upsertInventoryItem(supabase: any, userId: string, itemType: stri
   }
 }
 
+// Oyuncuların gördüğü sıralamanın birincisi. user_id boşsa birinciliği hazır oyuncu aldı: ödül kimseye verilmez.
+async function getDailyWinner(supabase: any, challengeType: string, date: string): Promise<{ user_id: string | null; username: string; score: number } | null> {
+  const { data, error } = await supabase.rpc("daily_challenge_winner", { p_type: challengeType, p_date: date });
+  if (error) throw new Error(`Winner lookup failed (${challengeType}): ${error.message}`);
+  return data?.[0] ?? null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -199,18 +206,10 @@ Deno.serve(async (req) => {
         results.push(`memory: ${awarded} players awarded`);
       } else if (challengeType === "kelime_avi") {
         // Kelime Avı: top-1 winner gets a CLAIMABLE 1-hour x2 boost (activated by user)
-        const { data: topScorer } = await supabase
-          .from("challenge_scores")
-          .select("user_id, username, score")
-          .eq("challenge_type", "kelime_avi")
-          .eq("date", yesterdayDate)
-          .order("score", { ascending: false })
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
+        const topScorer = await getDailyWinner(supabase, "kelime_avi", yesterdayDate);
 
-        if (!topScorer || !topScorer.user_id || Number(topScorer.score) <= 0) {
-          results.push("kelime_avi: No players");
+        if (!topScorer?.user_id || Number(topScorer.score) <= 0) {
+          results.push("kelime_avi: No prize winner");
           continue;
         }
 
@@ -250,18 +249,10 @@ Deno.serve(async (req) => {
         console.log(`🎁 Kelime Avı pending boost awarded to ${topScorer.username} (now ${newPending} min)`);
       } else {
         // Standard challenge: top 1 winner
-        const { data: topScorer } = await supabase
-          .from("challenge_scores")
-          .select("user_id, username, score")
-          .eq("challenge_type", challengeType)
-          .eq("date", yesterdayDate)
-          .order("score", { ascending: false })
-          .order("created_at", { ascending: true })
-          .limit(1)
-          .maybeSingle();
+        const topScorer = await getDailyWinner(supabase, challengeType, yesterdayDate);
 
-        if (!topScorer || !topScorer.user_id) {
-          results.push(`${challengeType}: No players`);
+        if (!topScorer?.user_id) {
+          results.push(`${challengeType}: No prize winner`);
           continue;
         }
 
