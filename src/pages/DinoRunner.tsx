@@ -314,6 +314,7 @@ const DinoRunner = () => {
   const bgSpeedMultRef = useRef(1); // Parallax bg için ekstra çarpan (portal eşiğinde 0'a iner)
   const portalGecisAudioRef = useRef<HTMLAudioElement | null>(null);
   const playPortalGecisSound = () => {
+    if (isMutedRef.current) return;
     try {
       if (!portalGecisAudioRef.current) {
         portalGecisAudioRef.current = new Audio(`/DinoRunnerPortalGecis.mp3?v=${DINO_RUNNER_ASSET_VERSION}`);
@@ -745,7 +746,7 @@ const DinoRunner = () => {
     velocityRef.current = JUMP_FORCE;
     // Ses, input frame'ini bloklamasın: fizik hemen uygulanır, ses bir sonraki
     // frame'den sonra (idle) çalınır. Böylece basış anında donma olmaz.
-    if (!gameMuted) {
+    if (!isMutedRef.current) {
       const fire = () => playJumpBeep();
       if (typeof requestAnimationFrame === "function") requestAnimationFrame(() => setTimeout(fire, 0));
       else setTimeout(fire, 0);
@@ -879,7 +880,7 @@ const DinoRunner = () => {
         setScore(finalScore);
         if (finalScore > highScore) setHighScore(finalScore);
         // Save to daily challenge
-        if (!gameMuted) playChallengeWinSound();
+        if (!isMutedRef.current) playChallengeWinSound();
         saveChallengeScore(finalScore, completedWordsRef.current.length).then((saved) => {
 
           if (saved) {

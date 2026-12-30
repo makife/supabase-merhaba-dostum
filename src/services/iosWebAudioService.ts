@@ -35,6 +35,8 @@ const MULTI_CHANNEL_IDS = new Set<string>([
   "correct_word",
   "wrong_word",
   "boost_arti_ses",
+  "jump_beep",
+  "swipe_swoosh",
 ]);
 
 const DEFAULT_POOL = 1;

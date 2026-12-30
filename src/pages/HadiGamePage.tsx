@@ -266,7 +266,7 @@ const HadiGamePage = () => {
     ghostTimerRef.current = setTimeout(() => setGhosts([]), 170);
 
     setMoves((m) => m + 1);
-    // Kaydırma sesi: WebAudio ile sentezlenmiş kısa swoosh (arka plan müziği kesilmez)
+    // Kaydırma sesi: sentezlenmiş kısa swoosh
     if (!muted) {
       try { playSwipeSwoosh(); } catch {}
     }

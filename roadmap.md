@@ -393,3 +393,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 ## Günlük oyun sıralamalarında botlar
 - [x] Beş günlük oyunda her gün değişen sayıda bot gün içine yayılarak sıralamaya girer; ödül görünen sıralamanın birincisine göre verilir, bot birinciyse kimseye verilmez.
 - [x] 8 kural testi ve canlı sıralama verisiyle 393/1280 px beş ekran kontrolü geçti; örnek oturum kullanıldı, gerçek hesap ve telefon denenmedi.
+
+## iPhone'da Harf Koşusu sesi
+- [x] Zıplama, harf toplama ve Karma kaydırma sesleri iOS'ta diğer efektlerin ses havuzundan çalar; kısma düğmesi zıplama ve portal seslerini de susturur.
+- [x] Ses üretim testleri ve iOS taklitli tarayıcıda gerçek oyun kontrolü geçti.
+- [ ] Gerçek iPhone'da doğrula: cihaz bu ortamda yok, yeni iOS derlemesi gerekiyor.

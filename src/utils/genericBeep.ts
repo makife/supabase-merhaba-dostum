@@ -1,11 +1,24 @@
 // Simple WebAudio synthetic beeps for mini-games.
 // Kısa, jenerik "bip" sesleri — decode / dosya yüklemesi yok.
+// iOS uygulamasında AudioContext sessiz kalabildiği için aynı tonlar WAV olarak
+// üretilip diğer oyun efektlerinin kullandığı HTML5 ses havuzundan çalınır.
 
 import { Capacitor } from "@capacitor/core";
+import { playIOSWebSound } from "@/services/iosWebAudioService";
+import { swooshSamples, toneSamples, wavDataUri, type ToneShape } from "@/utils/toneWav";
 
 const IS_IOS_NATIVE =
   Capacitor.isNativePlatform() && Capacitor.getPlatform() === "ios";
 
+const iosToneUris = new Map<string, string>();
+const playIOSTone = (id: string, render: () => Float32Array) => {
+  let uri = iosToneUris.get(id);
+  if (!uri) {
+    uri = wavDataUri(render());
+    iosToneUris.set(id, uri);
+  }
+  void playIOSWebSound(id, 1, uri);
+};
 
 let ctx: AudioContext | null = null;
 const getCtx = (): AudioContext | null => {
@@ -15,7 +28,7 @@ const getCtx = (): AudioContext | null => {
       if (!AC) return null;
       ctx = new AC();
     }
-    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") ctx.resume().catch(() => {});
     return ctx;
   } catch {
     return null;
@@ -23,6 +36,11 @@ const getCtx = (): AudioContext | null => {
 };
 
 const beep = (freq: number, duration = 0.08, type: OscillatorType = "square", vol = 0.12) => {
+  if (IS_IOS_NATIVE) {
+    playIOSTone(`tone_${type}_${Math.round(freq)}_${duration}_${vol}`, () =>
+      toneSamples({ freq, shape: type as ToneShape, volume: vol, duration }));
+    return;
+  }
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -53,6 +71,11 @@ export const playTileBeep = (step = 0) => {
 
 // Harf Koşusu zıplama için hafif "boop"
 export const playJumpBeep = () => {
+  if (IS_IOS_NATIVE) {
+    playIOSTone("jump_beep", () =>
+      toneSamples({ freq: 520, endFreq: 880, sweepS: 0.09, shape: "triangle", volume: 0.14, duration: 0.12 }));
+    return;
+  }
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -73,8 +96,11 @@ export const playJumpBeep = () => {
 };
 
 // Karma (2048) kaydırma sesi — kısa "swoosh".
-// WebAudio ile sentezlenir, HTML5 <audio> kullanılmaz; iOS'ta arka plan müziği kesilmez.
 export const playSwipeSwoosh = () => {
+  if (IS_IOS_NATIVE) {
+    playIOSTone("swipe_swoosh", () => swooshSamples());
+    return;
+  }
   const ac = getCtx();
   if (!ac) return;
   try {
@@ -104,47 +130,6 @@ export const playSwipeSwoosh = () => {
     gain.connect(ac.destination);
     src.start(now);
     src.stop(now + dur + 0.02);
-  } catch {}
-};
-
-
-// Dino Runner zıplama sesi — mp3 havuzu
-const DINO_JUMP_URL = "/DinoRunners/dinoRunnerZiplama.mp3";
-let dinoJumpPool: HTMLAudioElement[] | null = null;
-const DINO_POOL_SIZE = 4;
-
-const ensureDinoPool = (): HTMLAudioElement[] => {
-  if (dinoJumpPool) return dinoJumpPool;
-  try {
-    dinoJumpPool = Array.from({ length: DINO_POOL_SIZE }, () => {
-      const a = new Audio(DINO_JUMP_URL);
-      a.preload = "auto";
-      a.volume = 0.7;
-      a.setAttribute("playsinline", "true");
-      return a;
-    });
-  } catch {
-    dinoJumpPool = [];
-  }
-  return dinoJumpPool;
-};
-
-/**
- * iOS nativde HTML5 <audio> çalmak AVAudioSession'ı sıfırlıyor ve arka plan
- * müziğini kesiyor; ayrıca play() ana thread'de hitch yaratıyor.
- * Bu yüzden iOS'ta zıplama sesi paylaşımlı WebAudio ile sentezleniyor.
- */
-export const playDinoJump = () => {
-  if (IS_IOS_NATIVE) {
-    playJumpBeep();
-    return;
-  }
-  const pool = ensureDinoPool();
-  if (pool.length === 0) return;
-  const a = pool.find((x) => x.paused || x.ended) ?? pool[0];
-  try {
-    a.currentTime = 0;
-    void a.play().catch(() => {});
   } catch {}
 };
 
