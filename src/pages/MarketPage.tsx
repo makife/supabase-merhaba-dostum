@@ -287,7 +287,6 @@ const MarketPage = () => {
   const getConfirmationImage = (item: StationeryItem | null, quantity: number): string => {
     if (!item) return "";
 
-    if (item.subtype === "joker_diz") return "/icons/diz.svg";
     if (item.type === "joker") {
       const jokerName =
         item.subtype === "joker_degistir"
@@ -296,6 +295,8 @@ const MarketPage = () => {
           ? "fisilda"
           : item.subtype === "joker_senyaz"
           ? "senyaz"
+          : item.subtype === "joker_diz"
+          ? "diz"
           : "";
       if (jokerName) {
         return marketImages[`/src/assets/marketSatinAlmaGorsel/market${quantity}${jokerName}Gorsel.webp`] || "";
