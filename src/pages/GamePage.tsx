@@ -4557,6 +4557,7 @@ const GamePage = ({
       toast({ title: "Diz", description: "Bu harflerle gösterebileceğim yeni bir kelime yok. Joker hakkın kullanılmadı." });
       return;
     }
+    playSpecialSound("/dizjokerSes.mp3");
     const epoch = dizEpochRef.current;
     dizBusyRef.current = true;
     setIsJokerActive(true);

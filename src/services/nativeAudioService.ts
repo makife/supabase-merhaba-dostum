@@ -39,6 +39,7 @@ const SOUND_DEFINITIONS: SoundDefinition[] = [
   { assetId: 'joker_degistir', assetPath: 'public/degistir.mp3', volume: 0.7 },
   { assetId: 'joker_fisilda', assetPath: 'public/fisilda.mp3', volume: 0.7 },
   { assetId: 'joker_senyaz', assetPath: 'public/senyaz.mp3', volume: 0.7 },
+  { assetId: 'joker_diz', assetPath: 'public/dizjokerSes.mp3', volume: 0.7 },
   
   // Özel sesler
   { assetId: 'yes', assetPath: 'public/yes.mp3', volume: 0.7 },
@@ -399,6 +400,7 @@ export const playSpecialNativeSound = async (soundFile: string, volume: number =
   else if (soundFile.includes('degistir.mp3')) assetId = 'joker_degistir';
   else if (soundFile.includes('fisilda.mp3')) assetId = 'joker_fisilda';
   else if (soundFile.includes('senyaz.mp3')) assetId = 'joker_senyaz';
+  else if (soundFile.includes('dizjokerSes.mp3')) assetId = 'joker_diz';
   else if (soundFile.includes('sampiyon.mp3')) assetId = 'sampiyon';
   else if (soundFile.includes('didyouseethat.mp3')) assetId = 'didyouseethat';
   else if (soundFile.includes('uzunKelimeBulundu.mp3')) assetId = 'longest_word';

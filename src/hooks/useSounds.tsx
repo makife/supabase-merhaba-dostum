@@ -388,6 +388,7 @@ export const useSounds = () => {
       audioCache.current.set('joker_degistir', createAudioPool('degistir.mp3', 3));
       audioCache.current.set('joker_fisilda', createAudioPool('fisilda.mp3', 3));
       audioCache.current.set('joker_senyaz', createAudioPool('senyaz.mp3', 3));
+      audioCache.current.set('joker_diz', createAudioPool('dizjokerSes.mp3', 3));
       // Sampiyon sesi
       audioCache.current.set('special_sampiyon', createAudioPool('sampiyon.mp3', 2));
       // Çark sesi
@@ -775,6 +776,7 @@ export const useSounds = () => {
         else if (soundFile.includes('degistir.mp3')) cacheKey = 'joker_degistir';
         else if (soundFile.includes('fisilda.mp3')) cacheKey = 'joker_fisilda';
         else if (soundFile.includes('senyaz.mp3')) cacheKey = 'joker_senyaz';
+        else if (soundFile.includes('dizjokerSes.mp3')) cacheKey = 'joker_diz';
         else if (soundFile.includes('sampiyon.mp3')) cacheKey = 'special_sampiyon';
         
         else if (soundFile.includes('carkSesi.mp3')) cacheKey = 'special_cark';

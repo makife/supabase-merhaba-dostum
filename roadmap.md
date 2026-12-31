@@ -411,3 +411,8 @@ Not: Hesap oturumu sağlanamadığı için giriş gerektiren canlı maç kontrol
 - [x] Zıplama, harf toplama ve Karma kaydırma sesleri iOS'ta diğer efektlerin ses havuzundan çalar; kısma düğmesi zıplama ve portal seslerini de susturur.
 - [x] Ses üretim testleri ve iOS taklitli tarayıcıda gerçek oyun kontrolü geçti.
 - [ ] Gerçek iPhone'da doğrula: cihaz bu ortamda yok, yeni iOS derlemesi gerekiyor.
+
+## Diz jokeri sesi
+- [x] Diz jokeri kullanılırken public/dizjokerSes.mp3 bir kez çalar; web ses havuzu ve Android/iOS ortak ses eşlemesine bağlandı, ses ayarına uyar.
+- [x] Ses dosyasının tarayıcıda çaldığı (0,65 sn) ve üç modülde doğru eşlendiği kontrol edildi; derleme hatasız.
+- [ ] Gerçek Android/iPhone'da Diz jokeri sesini doğrula: cihaz bu ortamda yok, yeni telefon derlemesi gerekiyor.
