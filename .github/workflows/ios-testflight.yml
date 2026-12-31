@@ -1,0 +1,82 @@
+name: iOS TestFlight
+
+# Elle başlatılır: Actions → iOS TestFlight → Run workflow
+# Sertifika ve provizyon dosyası gerekmez, imzayı Apple atar. Gereken secret'lar:
+# APPSTORE_API_KEY_P8, APPSTORE_API_KEY_ID, APPSTORE_API_ISSUER_ID, APPLE_TEAM_ID
+on:
+  workflow_dispatch:
+    inputs:
+      gonder:
+        description: "TestFlight'a gönder"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - name: Paketleri kur
+        run: |
+          # kilit dosyasındaki Lovable ara sunucusu yerine genel npm deposu (içerik özetleri aynen denetlenir)
+          sed -i '' 's#https://europe-west1-npm.pkg.dev/lovable-core-prod/sandbox-npm-cache/#https://registry.npmjs.org/#g' package-lock.json
+          npm ci --no-audit --no-fund
+      - name: Web'i derle, iOS'a aktar
+        run: npm run build && npx cap sync ios
+      - name: Arşivle
+        run: |
+          xcodebuild -version
+          PROJE=ios/App/App.xcodeproj/project.pbxproj
+          SURUM=$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' $PROJE | head -1)
+          DERLEME="$(sed -n 's/.*CURRENT_PROJECT_VERSION = \(.*\);/\1/p' $PROJE | head -1).$GITHUB_RUN_NUMBER"
+          echo "Sürüm $SURUM, derleme $DERLEME" | tee -a "$GITHUB_STEP_SUMMARY"
+          # Info.plist içinde derleme numarası sabit yazılı, burada güncellenir (yalnız bu derlemede)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $DERLEME" ios/App/App/Info.plist
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Kelimele.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee "$RUNNER_TEMP/arsiv.log" | grep -E 'error:|ARCHIVE|BUILD' || { tail -60 "$RUNNER_TEMP/arsiv.log"; exit 1; }
+      - name: İmzala ve TestFlight'a gönder
+        if: inputs.gonder
+        env:
+          ANAHTAR: ${{ secrets.APPSTORE_API_KEY_P8 }}
+          ANAHTAR_NO: ${{ secrets.APPSTORE_API_KEY_ID }}
+          YAYINCI: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          TAKIM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$ANAHTAR" ] || [ -z "$ANAHTAR_NO" ] || [ -z "$YAYINCI" ] || [ -z "$TAKIM" ]; then
+            echo "::error::App Store Connect secret'ları eksik, TestFlight'a gönderilemedi"; exit 1
+          fi
+          P8="$RUNNER_TEMP/AuthKey_$ANAHTAR_NO.p8"; printf '%s\n' "$ANAHTAR" > "$P8"
+          cat > "$RUNNER_TEMP/gonder.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TAKIM</string>
+          <key>manageAppVersionAndBuildNumber</key><false/>
+          <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          # arşiv imzasız derlenir; önce içteki kütüphaneler, en son uygulama geçici imza alır, dışa aktarma bunları gerçek imzayla değiştirir
+          APP="$RUNNER_TEMP/Kelimele.xcarchive/Products/Applications/App.app"
+          find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 2>/dev/null | while IFS= read -r -d '' f; do codesign --force --sign - --generate-entitlement-der "$f"; done
+          codesign --force --sign - --entitlements ios/App/App/App.entitlements --generate-entitlement-der "$APP"
+          codesign --verify --deep --strict --verbose=1 "$APP"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Kelimele.xcarchive" -exportPath "$RUNNER_TEMP/cikti" \
+            -exportOptionsPlist "$RUNNER_TEMP/gonder.plist" -allowProvisioningUpdates \
+            -authenticationKeyPath "$P8" -authenticationKeyID "$ANAHTAR_NO" -authenticationKeyIssuerID "$YAYINCI"
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
