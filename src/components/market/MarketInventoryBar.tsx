@@ -29,10 +29,11 @@ export const MarketInventoryBar: React.FC = () => {
     { key: "degistir", icon: "/icons/degistir.svg", count: jokers.degistir, label: "Değiştir" },
     { key: "fisilda", icon: "/icons/fisilda.svg", count: jokers.fisilida, label: "Fısılda" },
     { key: "senyaz", icon: "/icons/senyaz.svg", count: jokers.senYaz, label: "Sen Yaz" },
+    { key: "diz", icon: "/icons/diz.svg", count: jokers.diz, label: "Diz" },
   ];
 
   return (
-    <div className="flex items-center justify-between gap-2 mb-2">
+    <div className="flex items-center justify-between flex-wrap gap-2 mb-2">
       <div className="flex items-center gap-1.5">
         {items.map((it) => (
           <div key={it.key} className={chipClass} title={it.label}>

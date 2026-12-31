@@ -40,6 +40,8 @@ import { useMusic } from "@/contexts/MusicContext";
 import { useWordValidation } from "@/hooks/useWordValidation";
 import { useSounds } from "@/hooks/useSounds";
 import { useJokerInventory } from "@/hooks/useJokerInventory";
+import DizWordArrangement from "@/components/DizWordArrangement";
+import { arrangeDizWords, canUseDizJoker, type DizArrangement } from "@/utils/dizJoker";
 import { immediateJokerChange } from "@/utils/immediateJokerChange";
 import { useUserPurchases } from "@/hooks/useUserPurchases";
 import { useNativeGameplay } from "@/hooks/useNativeGameplay";
@@ -408,6 +410,10 @@ const GamePage = ({
   const [highlightedLetters, setHighlightedLetters] = useState<{ row: number; col: number }[]>([]);
   const [isJokerActive, setIsJokerActive] = useState(false);
   const [isFisildaAnimating, setIsFisildaAnimating] = useState(false);
+  const [dizArrangement, setDizArrangement] = useState<DizArrangement | null>(null);
+  const [dizUsed, setDizUsed] = useState(false);
+  const dizBusyRef = useRef(false);
+  const dizEpochRef = useRef(0);
 
   // Wordlist for local validation
   const [wordlist, setWordlist] = useState<Set<string>>(new Set());
@@ -1238,6 +1244,21 @@ const GamePage = ({
     gameGrid.flat().join("|"),
     longestWord.word,
   );
+  useEffect(() => {
+    dizEpochRef.current += 1;
+    dizBusyRef.current = false;
+    setDizArrangement(null);
+    setDizUsed(false);
+    return () => { dizEpochRef.current += 1; };
+  }, [letterBonusMatchKey]);
+  useEffect(() => {
+    if (gameEnded || !gameStarted) {
+      dizEpochRef.current += 1;
+      dizBusyRef.current = false;
+      setDizArrangement(null);
+    }
+  }, [gameEnded, gameStarted]);
+
   const gameEndedRef = useRef(false); // 🔒 Ref for synchronous guard in timer
   const statsUpdatedRef = useRef(false);
   const attemptedAutoCompleteRef = useRef(false);
@@ -1713,6 +1734,7 @@ const GamePage = ({
       "Değiştir jokeri 5 harf değiştirir",
       "Fısılda jokeri yolu gösterir",
       "SenYaz jokeri senin yerine yazar",
+      "Diz jokeri kelimeleri renkli dizer",
     ];
     const t15 = setTimeout(() => {
       if (gameEndedRef.current) return;
@@ -3517,6 +3539,10 @@ const GamePage = ({
     setSelectedJoker(null);
     setHighlightedLetters([]);
     setIsJokerActive(false);
+    dizEpochRef.current += 1;
+    dizBusyRef.current = false;
+    setDizArrangement(null);
+    setDizUsed(false);
     comboCountRef.current = 0;
     setComboEvent({ id: 0, count: 0 });
     setBonusEvent({ id: 0, amount: 0 });
@@ -4522,6 +4548,32 @@ const GamePage = ({
   }, [gameMode, user?.id]);
 
   // JOKER FONKSİYONLARI
+
+  const useDizJoker = async () => {
+    if (!canUseDizJoker({ busy: dizBusyRef.current, used: dizUsed, quantity: jokers.diz, jokerActive: isJokerActive, started: gameStarted, ended: gameEnded, countdown: showCountdown, preparing: !!preparingOpponent })) return;
+    const arrangement = arrangeDizWords(gameGrid, wordEntries, usedWords);
+    if (!arrangement) {
+      toast({ title: "Diz", description: "Bu harflerle gösterebileceğim yeni bir kelime yok. Joker hakkın kullanılmadı." });
+      return;
+    }
+    const epoch = dizEpochRef.current;
+    dizBusyRef.current = true;
+    setIsJokerActive(true);
+    setSelectedJoker("diz");
+    const consumed = await useJoker("diz");
+    if (epoch !== dizEpochRef.current) return;
+    if (!consumed) {
+      dizBusyRef.current = false;
+      setIsJokerActive(false);
+      setSelectedJoker(null);
+      toast({ title: "Diz kullanılamadı", description: "Bağlantını kontrol edip tekrar dene.", variant: "destructive" });
+      return;
+    }
+    setDizUsed(true);
+    jokerUsedInMatchRef.current = true;
+    setDizArrangement(arrangement);
+    showJokerFeedback("Diz!", "joker-blue");
+  };
 
   // 1. Değiştir Jokeri - 5 harf değiştir (3 sesli, 2 sessiz)
   const useDegisTirJoker = async () => {
@@ -9328,7 +9380,7 @@ const GamePage = ({
                       />
                     )}
                   </div>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-4 gap-1.5">
                     {/* Değiştir */}
                     <button
                       className={`joker-button relative flex flex-col items-center justify-center py-2 px-1 transition-colors duration-150 overflow-visible ${
@@ -9431,6 +9483,17 @@ const GamePage = ({
                         </span>
                       </div>
                     </button>
+                    <button type="button" aria-label="Diz" onClick={() => { void useDizJoker(); }}
+                      disabled={jokers.diz <= 0 || dizUsed || isJokerActive || !gameStarted || gameEnded || showCountdown || !!preparingOpponent}
+                      className={`joker-button match-joker match-joker-diz relative flex flex-col items-center justify-center py-2 px-1 ${jokers.diz <= 0 || dizUsed || isJokerActive || !gameStarted ? "opacity-40" : "active:scale-95"}`}
+                      style={{ touchAction: "manipulation", WebkitTapHighlightColor: "transparent" }}>
+                      <img src="/icons/diz.svg" className="w-7 h-7 mb-0.5 object-contain" alt="" />
+                      <span className="match-joker-label">Diz</span>
+                      <div className="absolute -top-2 -right-2 flex items-center justify-center">
+                        <img src="/icons/jokerler-badge.svg" className="w-8 h-8" alt="" />
+                        <span className="match-joker-count" style={{ textShadow: "0 1px 1px black" }}>{jokers.diz}</span>
+                      </div>
+                    </button>
                   </div>
                 </div>
 
@@ -9505,7 +9568,13 @@ const GamePage = ({
                       onStart={() => { void playSpecialSound('/uzunKelimeBulundu.mp3'); }}
                       onComplete={() => longestWord.complete(longestWord.event.id)} />
                   )}
-                  <div className="grid grid-cols-4 gap-x-2 gap-y-3 w-full">
+                  <div className={`grid grid-cols-4 gap-x-2 gap-y-3 w-full relative ${dizArrangement ? "match-grid-diz-active" : ""}`}>
+                    {dizArrangement && <DizWordArrangement arrangement={dizArrangement} onComplete={() => {
+                      setDizArrangement(null);
+                      dizBusyRef.current = false;
+                      setIsJokerActive(false);
+                      setSelectedJoker(null);
+                    }} />}
                     {gameGrid.map((row, rowIndex) =>
                       row.map((letter, colIndex) => {
                         const isSelected = selectedLetters.some((s) => s.row === rowIndex && s.col === colIndex);

@@ -1,3 +1,10 @@
+# Diz jokeri
+- [x] Mevcut harflerden rastgele, çakışmayan kelime grupları; iki saniye renkli gösterim ve eski konuma animasyonlu dönüş. Gerçek ızgara/bonuslar değişmez.
+- [x] Maç düğmesi, tek kullanım koruması ve envanter hakkı tüketimi. Kelime yoksa hak tüketilmez; başarısız kayıtta gösterim başlamaz.
+- [x] Kırtasiye: Diz 25 mürekkep; envanter, onay görseli ve satın alma animasyonu mevcut akışa bağlı. Mevcut envanter tablosu yeni ürün türünü kabul ediyor.
+- [x] 25 kural testi ve gerçek animasyon/maç işleyicisiyle örnek yanıtlı 1280/393/320 px tarayıcı kontrolü: kutu hizaları, 2 saniye bekleme, dönüş, tek hak, başarısızlık, kelime yok, geri sayım ve yeni maç.
+- [ ] Gerçek Android/iPhone hesabıyla kırtasiyeden Diz alıp canlı maçta kullanma: bu ortamda cihaz ve oyuncu oturumu yok; güncel telefon derlemesi gerekiyor.
+
 # Maç ekranı düzeltmeleri
 
 ## Profilde en uzun kelime bulma sayısı

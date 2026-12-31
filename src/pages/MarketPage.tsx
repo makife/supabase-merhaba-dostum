@@ -22,6 +22,7 @@ import Lottie from "lottie-react";
 import successImage from "@/assets/marketSatinAlmaGorsel/marketsatinalmabasariliGorsel.webp";
 import MarketInventoryBar from "@/components/market/MarketInventoryBar";
 import InventoryFlyAnimation, { FlightRequest } from "@/components/market/InventoryFlyAnimation";
+import { DIZ_INK_PRICE } from "@/utils/dizJoker";
 
 // Kırtasiye satın alma görselleri (vite glob ile yüklenir)
 const marketImages = import.meta.glob("/src/assets/marketSatinAlmaGorsel/*.webp", {
@@ -200,6 +201,10 @@ const MarketPage = () => {
       value: 1,
       image: "/icons/senyaz.svg",
     },
+    {
+      id: "j_diz", type: "joker", subtype: "joker_diz", name: "Diz",
+      description: "Kelimeleri 2 saniye renkli dizer", priceInInk: DIZ_INK_PRICE, value: 1, image: "/icons/diz.svg",
+    },
     // Canlar (Sayfa Paketleri)
     {
       id: "h_full",
@@ -282,6 +287,7 @@ const MarketPage = () => {
   const getConfirmationImage = (item: StationeryItem | null, quantity: number): string => {
     if (!item) return "";
 
+    if (item.subtype === "joker_diz") return "/icons/diz.svg";
     if (item.type === "joker") {
       const jokerName =
         item.subtype === "joker_degistir"
@@ -502,6 +508,7 @@ const MarketPage = () => {
           joker_degistir: { key: "degistir", icon: "/icons/degistir.svg" },
           joker_fisildi: { key: "fisilda", icon: "/icons/fisilda.svg" },
           joker_senyaz: { key: "senyaz", icon: "/icons/senyaz.svg" },
+          joker_diz: { key: "diz", icon: "/icons/diz.svg" },
         };
         const t = itemToBuy.subtype ? map[itemToBuy.subtype] : undefined;
         if (t)

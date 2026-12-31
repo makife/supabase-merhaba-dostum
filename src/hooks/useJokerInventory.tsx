@@ -6,6 +6,7 @@ interface JokerInventory {
   degistir: number;
   fisilida: number;
   senYaz: number;
+  diz: number;
 }
 
 export const useJokerInventory = () => {
@@ -14,6 +15,7 @@ export const useJokerInventory = () => {
     degistir: 0,
     fisilida: 0,
     senYaz: 0,
+    diz: 0,
   });
   const [loading, setLoading] = useState(true);
   
@@ -49,12 +51,15 @@ export const useJokerInventory = () => {
           "senYaz",
           "senyaz",
           "joker_senyaz",
+          "joker_diz",
+          "diz",
         ]);
 
       const jokerInventory: JokerInventory = {
         degistir: 0,
         fisilida: 0,
         senYaz: 0,
+        diz: 0,
       };
 
       const keyMap: Record<string, keyof JokerInventory> = {
@@ -67,6 +72,8 @@ export const useJokerInventory = () => {
         senYaz: "senYaz",
         senyaz: "senYaz",
         joker_senyaz: "senYaz",
+        joker_diz: "diz",
+        diz: "diz",
       };
 
       data?.forEach((item) => {
@@ -165,6 +172,7 @@ export const useJokerInventory = () => {
         degistir: "degistir_joker_used",
         fisilida: "fisilida_joker_used",
         senYaz: "senyaz_joker_used",
+        diz: null,
       };
 
       // Inventory Veritabanı Güncelleme
@@ -172,6 +180,7 @@ export const useJokerInventory = () => {
         degistir: ["joker_degistir", "degistir"],
         fisilida: ["fisilda", "fisilida", "joker_fisilida", "joker_fisildi"],
         senYaz: ["joker_senyaz", "senYaz", "senyaz"],
+        diz: ["joker_diz", "diz"],
       };
       const aliases = aliasMap[jokerType];
 
@@ -208,6 +217,7 @@ export const useJokerInventory = () => {
       // Statistics and badges must not delay gameplay or mark an unsuccessful use.
       void (async () => {
         const column = columnMap[jokerType];
+        if (!column) return;
         const { data: profile, error: readError } = await supabase.from("profiles").select(column).eq("id", user.id).single();
         if (readError) throw readError;
         const { error: updateError } = await supabase.from("profiles")

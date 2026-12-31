@@ -5729,3 +5729,27 @@ button.match-result-hit-zone:active { background: transparent; }
   .match-result-ad-spinner,
   .match-result-stage { animation: none; }
 }
+
+/* Diz only rearranges visual copies; the authoritative grid never changes. */
+button.match-joker-diz, button.match-joker-diz:hover, button.match-joker-diz:focus {
+  background: radial-gradient(120% 120% at 50% 20%, hsl(170 74% 43%), hsl(184 75% 19%) 70%);
+}
+.match-grid-diz-active > button { visibility: hidden; }
+.match-diz-arrangement {
+  --diz-row-gap: 12px;
+  position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr)); gap: var(--diz-row-gap) 8px; pointer-events: none; z-index: 30;
+}
+.letter-button.match-diz-tile {
+  display: flex; align-items: center; justify-content: center; transition: transform 450ms cubic-bezier(.22,.8,.3,1);
+  background: linear-gradient(180deg, hsl(var(--diz-light)), hsl(var(--diz-color)));
+  color: hsl(222 70% 14%); box-shadow: inset 0 2px 0 hsl(0 0% 100% / .75), 0 4px 0 hsl(var(--diz-deep));
+}
+.match-diz-tone-0 { --diz-light: 160 90% 83%; --diz-color: 164 76% 58%; --diz-deep: 164 66% 27%; }
+.match-diz-tone-1 { --diz-light: 330 100% 88%; --diz-color: 330 95% 73%; --diz-deep: 330 66% 37%; }
+.match-diz-tone-2 { --diz-light: 45 100% 85%; --diz-color: 45 95% 64%; --diz-deep: 38 78% 34%; }
+.match-diz-tone-3 { --diz-light: 208 100% 88%; --diz-color: 207 95% 74%; --diz-deep: 211 68% 38%; }
+.match-diz-tone-4 { --diz-light: 271 100% 90%; --diz-color: 271 90% 79%; --diz-deep: 271 62% 41%; }
+.match-diz-tone-unused { --diz-light: 38 60% 89%; --diz-color: 38 38% 75%; --diz-deep: 32 37% 35%; }
+@media (max-height: 700px) { .match-diz-arrangement { --diz-row-gap: 8px; } }
+@media (prefers-reduced-motion: reduce) { .letter-button.match-diz-tile { transition: none; } }
