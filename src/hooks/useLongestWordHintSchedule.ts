@@ -1,14 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { MATCH_WARNING_TOTAL_MS } from '@/utils/matchTimeWarning';
-import { LONGEST_WORD_HINT_SECONDS, longestWordHintSecond, longestWordHintLetterCount, shouldShowLongestWordHint } from '@/utils/longestWordHintSchedule';
+import {
+  LONGEST_WORD_HINT_SECONDS,
+  longestWordHintSecond,
+  nextLongestWordHint,
+  type LongestWordHint,
+} from '@/utils/longestWordHintSchedule';
 
-/** Runs a progressively longer hint at 1:30, 1:00 and 0:30 in each timed match. */
-export function useLongestWordHintSchedule(remainingSeconds: number, active: boolean, matchKey: string, gridKey: string, longestWord: string) {
+/** Runs the find-aware, progressive hint at 1:30, 1:00 and 0:30 in each timed match. */
+export function useLongestWordHintSchedule(
+  remainingSeconds: number,
+  active: boolean,
+  matchKey: string,
+  gridKey: string,
+  longestWord: string,
+  longestWordFound: boolean,
+) {
   const played = useRef(new Set<number>());
-  const [event, setEvent] = useState<{ second: number; gridKey: string } | null>(null);
+  const lastHint = useRef<LongestWordHint | null>(null);
+  const [event, setEvent] = useState<{ second: number; gridKey: string; count: number } | null>(null);
 
   useEffect(() => {
     played.current.clear();
+    lastHint.current = null;
     setEvent(null);
   }, [matchKey]);
 
@@ -18,15 +32,18 @@ export function useLongestWordHintSchedule(remainingSeconds: number, active: boo
       // Local rematches can reuse their match key; a fresh 120-second clock is a new match.
       if (remainingSeconds > LONGEST_WORD_HINT_SECONDS[0]) {
         played.current.clear();
+        lastHint.current = null;
       }
       return;
     }
     const second = longestWordHintSecond(remainingSeconds, played.current);
     if (second === null) return;
     played.current.add(second);
-    if (!shouldShowLongestWordHint(longestWord)) return;
-    setEvent({ second, gridKey });
-  }, [remainingSeconds, active, matchKey, gridKey, longestWord]);
+    const hint = nextLongestWordHint(second, longestWord, longestWordFound, lastHint.current);
+    if (!hint) return;
+    lastHint.current = hint;
+    setEvent({ second, gridKey, count: hint.count });
+  }, [remainingSeconds, active, matchKey, gridKey, longestWord, longestWordFound]);
 
   useEffect(() => {
     if (!event) return;
@@ -36,5 +53,5 @@ export function useLongestWordHintSchedule(remainingSeconds: number, active: boo
     return () => window.clearTimeout(timeout);
   }, [event]);
 
-  return active && event !== null && event.gridKey === gridKey ? longestWordHintLetterCount(event.second) : 0;
+  return active && event !== null && event.gridKey === gridKey ? event.count : 0;
 }

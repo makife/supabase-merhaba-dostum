@@ -1243,6 +1243,7 @@ const GamePage = ({
     `${letterBonusMatchKey}:${user?.id ?? "player"}`,
     gameGrid.flat().join("|"),
     longestWord.word,
+    longestWord.found,
   );
   useEffect(() => {
     dizEpochRef.current += 1;

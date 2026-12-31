@@ -1,3 +1,9 @@
+# En uzun kelime ipucunda bulma ve değişim durumu
+- [x] 1:30’da 3 harf; bulunmayan aynı kelimede 1:00/0:30 için 4/5 harf, bulunan değişmeyen kelimede tekrar yok.
+- [x] Bulduktan sonra Değiştir ile oluşan her yeni en uzun kelimede ipucu yeniden 3 harften başlıyor; mevcut pembe animasyon ve ding sesleri korunuyor.
+- [x] 19 kural testi ve gerçek kanca/animasyonla dört tarayıcı senaryosu geçti: bulunan aynı kelime, iki ardışık değişim, bulunmayan aynı kelime ve bulunmayan yeni kelime. Derleme hatasız.
+- [ ] Gerçek Android/iPhone canlı maç kontrolü: bu ortamda cihaz ve oyuncu oturumu yok; güncel telefon derlemesi gerekiyor.
+
 # Diz jokeri
 - [x] Mevcut harflerden rastgele, çakışmayan kelime grupları; iki saniye renkli gösterim ve eski konuma animasyonlu dönüş. Gerçek ızgara/bonuslar değişmez.
 - [x] Maç düğmesi, tek kullanım koruması ve envanter hakkı tüketimi. Kelime yoksa hak tüketilmez; başarısız kayıtta gösterim başlamaz.

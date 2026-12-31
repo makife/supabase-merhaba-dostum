@@ -15,6 +15,7 @@ export function useLongestGridWord(grid: string[][], entries: CountedWord[], mat
   }
   return {
     word: longest,
+    found: played.current === gridKey,
     hintPositions,
     event: event?.gridKey === gridKey ? event : null,
     celebrate(word: string, accepted = true) {
