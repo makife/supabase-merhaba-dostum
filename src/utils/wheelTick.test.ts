@@ -1,46 +1,40 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createWheelTickPlayer, WHEEL_TICK_INTERVAL_MS } from './wheelTick';
+import { createWheelTickPlayer } from './wheelTick';
 
-test('fast boundaries do not overrun the sound pool; slower ticks retain their volume', () => {
+test('every wedge sounds even when multiple wedges pass in one display frame', () => {
   const calls: number[] = [];
-  const tick = createWheelTickPlayer(v => calls.push(v), () => true);
-  tick(0.33, 0);
-  tick(0.32, 16);
-  tick(0.31, WHEEL_TICK_INTERVAL_MS - 1);
-  tick(0.2, WHEEL_TICK_INTERVAL_MS);
-  tick(0.08, 1000);
-  assert.deepEqual(calls, [0.33, 0.2, 0.08]);
-});
-
-test('sound-off suppresses ticks and switching back on resumes immediately', () => {
-  let enabled = false;
-  let calls = 0;
-  const tick = createWheelTickPlayer(() => calls++, () => enabled);
-  tick(0.3, 0);
-  assert.equal(calls, 0);
-  enabled = true;
-  tick(0.3, 16);
-  assert.equal(calls, 1);
-  enabled = false;
-  tick(0.3, 1000);
-  assert.equal(calls, 1);
-});
-
-test('a new spin starts without inheriting the previous spin throttle', () => {
-  let calls = 0;
-  const first = createWheelTickPlayer(() => calls++, () => true);
-  first(0.3, 1000);
-  const second = createWheelTickPlayer(() => calls++, () => true);
-  second(0.3, 1001);
-  assert.equal(calls, 2);
-});
-
-test('default 60ms ticks follow fast and slow boundary crossings without looping between them', () => {
-  assert.equal(WHEEL_TICK_INTERVAL_MS, 60);
-  const calls: number[] = [];
-  const tick = createWheelTickPlayer(() => calls.push(now), () => true);
   let now = 0;
-  for (now of [0, 16, 32, 48, 64, 128, 500, 1100, 2000]) tick(0.2, now);
-  assert.deepEqual(calls, [0, 64, 128, 500, 1100, 2000]);
+  const tick = createWheelTickPlayer((_, delay) => calls.push(now + delay), () => true, t => t * 4, 24, 1000);
+  for (now = 0; now <= 1000; now += 16) tick(now);
+  assert.equal(calls.length, Math.floor(4000 / 24));
+  calls.forEach((at, i) => assert.ok(Math.abs(at - (i + 1) * 6) < .01));
+});
+test('absolute crossings are not lost after complete revolutions or repeated frames', () => {
+  let calls = 0;
+  const tick = createWheelTickPlayer(() => calls++, () => true, t => t * 3.6, 24, 100);
+  tick(0); tick(0); tick(100);
+  assert.equal(calls, 15);
+});
+test('a delayed display frame does not drop wedge sounds', () => {
+  let calls = 0;
+  const tick = createWheelTickPlayer(() => calls++, () => true, t => t * 4, 24, 1000);
+  tick(0); tick(250); tick(500); tick(1000);
+  assert.equal(calls, Math.floor(4000 / 24));
+});
+test('mute skips boundaries and unmute never replays them', () => {
+  let enabled = false, calls = 0;
+  const tick = createWheelTickPlayer(() => calls++, () => enabled, t => t, 24, 300);
+  tick(0);
+  enabled = true; tick(100);
+  assert.equal(calls, 4);
+});
+test('slow ending stays aligned and produces no sound after the last boundary', () => {
+  const calls: number[] = [];
+  let now = 0;
+  const tick = createWheelTickPlayer((_, delay) => calls.push(now + delay), () => true,
+    t => 120 * (1 - (1 - t / 1000) ** 3), 24, 1000);
+  for (now = 0; now <= 1100; now += 10) tick(now);
+  assert.equal(calls.length, 5);
+  assert.ok(calls[4] - calls[3] > calls[1] - calls[0]);
 });

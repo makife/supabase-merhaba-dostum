@@ -1,3 +1,9 @@
+# Çark sesi ve iPhone Harf Koşusu
+- [x] Her çark diliminin geçişini tek tek zamanla; kısa varsayılan ses ve altı saniyelik dönüş korunsun.
+- [x] Harf Koşusu arka planında kare başına yeniden boyamayı, hareket için tüm sayfanın yeniden çizilmesini kaldır; fizik ve puanları koru.
+- [x] Yedi kural testi; tarayıcıda altı saniyede 600 dilim / 600 ses başlangıcı, gerçek koşu sayfasında hareket ve kayan katmanlar doğrulandı. Derleme hatasız.
+- [ ] Gerçek iPhone kontrolü: burada cihaz yok; güncel iOS derlemesi gerekli.
+
 # En uzun kelime ipucunda bulma ve değişim durumu
 - [x] 1:30’da 3 harf; bulunmayan aynı kelimede 1:00/0:30 için 4/5 harf, bulunan değişmeyen kelimede tekrar yok.
 - [x] Bulduktan sonra Değiştir ile oluşan her yeni en uzun kelimede ipucu yeniden 3 harften başlıyor; mevcut pembe animasyon ve ding sesleri korunuyor.

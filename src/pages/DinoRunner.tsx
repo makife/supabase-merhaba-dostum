@@ -228,6 +228,8 @@ const ParallaxBackground: React.FC<{
         if (nat.h > 0) {
           // backgroundSize: auto 100% => render width = naturalW * (containerH / naturalH)
           tileWidthsRef.current[i] = (nat.w * h) / nat.h;
+          const el = layersRef.current[i];
+          if (el) el.style.width = `${(containerRef.current?.clientWidth || 600) + tileWidthsRef.current[i]}px`;
         }
       }
     };
@@ -256,8 +258,8 @@ const ParallaxBackground: React.FC<{
         offsetsRef.current[i] = next;
         const el = layersRef.current[i];
         if (el) {
-          // tam piksele yuvarla (sub-pixel titremesini engeller)
-          el.style.backgroundPositionX = `${-Math.round(next)}px`;
+          // Move the cached layer; changing background-position repaints all pixels on WebKit.
+          el.style.transform = `translate3d(${-next}px, 0, 0)`;
         }
       }
       raf = requestAnimationFrame(tick);
@@ -279,7 +281,7 @@ const ParallaxBackground: React.FC<{
             backgroundRepeat: "repeat-x",
             backgroundPosition: "0 bottom",
             backgroundSize: "auto 100%",
-            willChange: "background-position",
+            willChange: "transform",
           }}
         />
       ))}
@@ -435,6 +437,12 @@ const DinoRunner = () => {
   const nextLetterTimeRef = useRef(0);
   const gameLoopRef = useRef<number>();
   const lastFrameTimeRef = useRef<number>(0);
+  const movingElementsRef = useRef(new Map<string, HTMLDivElement>());
+  const renderSignatureRef = useRef("");
+  const bindMovingElement = (key: string, el: HTMLDivElement | null) => {
+    if (el) movingElementsRef.current.set(key, el);
+    else movingElementsRef.current.delete(key);
+  };
 
   // Portal Ref'leri: her 500 puanda sağ portal, sonraki level başlangıcında sol portal
   const levelRef = useRef(1);
@@ -606,6 +614,7 @@ const DinoRunner = () => {
     speedRef.current = 2;
     scoreRef.current = 0;
     lastFrameTimeRef.current = 0;
+    renderSignatureRef.current = "";
     setScore(0);
     
     // Level Sıfırlama
@@ -1111,19 +1120,41 @@ const DinoRunner = () => {
     if (exitFadeRef.current > 0) {
       dinoOpacity = Math.min(dinoOpacity, 1 - exitFadeRef.current);
     }
-    setRenderState({
-      dinoX: dinoXRef.current,
-      dinoY: dinoYRef.current,
-      dinoRotation: dinoRotationRef.current,
-      dinoOpacity,
-      obstacles: obstaclesRef.current,
-      letters: activeLetters,
-      diamonds: diamondsRef.current,
-      clouds: [],
-      groundOffset: groundOffsetRef.current,
-      portal: portalRef.current ? { x: portalRef.current.x } : null,
-      entryPortal: entryPortalRef.current ? { x: entryPortalRef.current.x } : null,
-    });
+    const move = (key: string, x: number, y: number) => {
+      const el = movingElementsRef.current.get(key);
+      if (el) el.style.transform = `translate3d(${x}px, ${-(y + GROUND_HEIGHT)}px, 0)`;
+    };
+    move("reactor", dinoXRef.current, dinoYRef.current);
+    const reactor = movingElementsRef.current.get("reactor");
+    if (reactor) {
+      if (!selectedCharacter) reactor.style.transform += ` rotate(${dinoRotationRef.current}deg)`;
+      reactor.style.opacity = String(dinoOpacity);
+    }
+    for (const o of obstaclesRef.current) move(`obstacle:${o.id}`, o.x, o.y);
+    for (const l of activeLetters) move(`letter:${l.id}`, l.x, l.y);
+    for (const d of diamondsRef.current) move(`diamond:${d.id}`, d.x, d.y);
+    for (const [key, portal] of [["portal", portalRef.current], ["entryPortal", entryPortalRef.current]] as const) {
+      const el = movingElementsRef.current.get(key);
+      if (el && portal) el.style.transform = `translate3d(${portal.x}px, 0, 0)`;
+    }
+    // React only mounts/removes objects or updates HUD/jump state; motion stays on the frame loop.
+    const signature = JSON.stringify([
+      obstaclesRef.current.map(o => o.id), activeLetters.map(l => l.id),
+      diamondsRef.current.map(d => d.id), !!portalRef.current, !!entryPortalRef.current,
+      dinoYRef.current > 2, Math.floor(scoreRef.current) + wordBonusRef.current,
+    ]);
+    if (signature !== renderSignatureRef.current) {
+      renderSignatureRef.current = signature;
+      setRenderState({
+        dinoX: dinoXRef.current, dinoY: dinoYRef.current,
+        dinoRotation: dinoRotationRef.current, dinoOpacity,
+        obstacles: obstaclesRef.current.map(o => ({ ...o })),
+        letters: activeLetters.map(l => ({ ...l })), diamonds: diamondsRef.current.map(d => ({ ...d })),
+        clouds: [], groundOffset: groundOffsetRef.current,
+        portal: portalRef.current ? { x: portalRef.current.x } : null,
+        entryPortal: entryPortalRef.current ? { x: entryPortalRef.current.x } : null,
+      });
+    }
 
     gameLoopRef.current = requestAnimationFrame(gameLoop);
   };
@@ -1193,7 +1224,7 @@ const DinoRunner = () => {
 
           {/* Level başlangıç portalı (yukarıda, dikeyde kaydırılmış) */}
           {renderState.entryPortal && portalAnim && (
-            <div
+            <div ref={el => bindMovingElement("entryPortal", el)}
               style={{
                 position: "absolute",
                 left: 0,
@@ -1211,7 +1242,7 @@ const DinoRunner = () => {
 
           {/* Sağ level geçiş portalı */}
           {renderState.portal && portalAnim && (
-            <div
+            <div ref={el => bindMovingElement("portal", el)}
               style={{
                 position: "absolute",
                 left: 0,
@@ -1236,6 +1267,7 @@ const DinoRunner = () => {
           {renderState.letters.map((l) => (
             <div
               key={l.id}
+              ref={el => bindMovingElement(`letter:${l.id}`, el)}
               className="letter-box"
               style={{
                 width: l.width,
@@ -1250,6 +1282,7 @@ const DinoRunner = () => {
           {renderState.diamonds.map((d) => (
             <div
               key={d.id}
+              ref={el => bindMovingElement(`diamond:${d.id}`, el)}
               className="runner-diamond"
               style={{ width: DIAMOND_SIZE, height: DIAMOND_SIZE, transform: `translate3d(${d.x}px, ${-(d.y + GROUND_HEIGHT)}px, 0)` }}
             >
@@ -1271,6 +1304,7 @@ const DinoRunner = () => {
             return (
               <div
                 key={o.id}
+                ref={el => bindMovingElement(`obstacle:${o.id}`, el)}
                 className="obstacle"
                 style={{
                   width: o.width,
@@ -1290,6 +1324,7 @@ const DinoRunner = () => {
           })}
 
           <div
+            ref={el => bindMovingElement("reactor", el)}
             className="reactor"
             style={{
               width: DINO_WIDTH,

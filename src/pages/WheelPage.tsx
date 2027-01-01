@@ -11,9 +11,8 @@ import { ArrowLeft, Sparkles, Trophy, Lock } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { usePageResync } from "@/hooks/useGlobalResync";
 import { useSounds } from "@/hooks/useSounds";
-import { playNativeSound } from "@/services/nativeAudioService";
 import { areSoundEffectsEnabled } from "@/services/soundSettings";
-import { createWheelTickPlayer } from "@/utils/wheelTick";
+import { createWheelTickAudio, createWheelTickPlayer } from "@/utils/wheelTick";
 import Lottie from "lottie-react";
 import cicekCarkLoadingAnim from "@/assets/cicekCarkLoading.json";
 import merakEmojiCarkAnim from "@/assets/merakEmojiCark.json";
@@ -99,7 +98,11 @@ const WheelPage = () => {
   const rafRef = useRef<number | null>(null);
 
   const soundsRef = useRef<{ playSpecialSound: (path: string, volume?: number) => void } | null>(null);
-  const lastSegmentIndexRef = useRef<number>(-1);
+  const tickAudio = useMemo(() => createWheelTickAudio(), []);
+  useEffect(() => {
+    void tickAudio.prepare();
+    return () => tickAudio.dispose();
+  }, [tickAudio]);
 
   const renderedSegments = useMemo(() => {
     const getCoordinatesForPercent = (percent: number) => {
@@ -404,17 +407,12 @@ const WheelPage = () => {
       return 0.70 + 0.30 * easeOut;
     };
 
-    const segmentAngleSize = 360 / RAW_SEGMENTS.length;
-    lastSegmentIndexRef.current = -1;
-
-    // The original short default tick, on the shared iOS/Android/web path.
-    // Segment crossings slow the ticks naturally as the wheel comes to rest.
-    const playTick = createWheelTickPlayer(
-      volume => { void playNativeSound("cark_tick", volume); },
-      areSoundEffectsEnabled,
-    );
-
+    tickAudio.resume();
+    const rotationAt = (elapsed: number) => startRotation + totalRotation * easeTwoPhase(Math.min(elapsed / SPIN_DURATION, 1));
+    const playTick = createWheelTickPlayer(tickAudio.play, areSoundEffectsEnabled,
+      rotationAt, segmentAngle, SPIN_DURATION);
     const startTime = performance.now();
+    playTick(0);
 
     const animate = (now: number) => {
       const elapsed = now - startTime;
@@ -422,15 +420,7 @@ const WheelPage = () => {
       const progress = easeTwoPhase(t);
       const currentDeg = startRotation + totalRotation * progress;
 
-      // Tick sound: detect segment boundary crossings
-      const normalizedDeg = ((currentDeg % 360) + 360) % 360;
-      const currentSegIdx = Math.floor(normalizedDeg / segmentAngleSize);
-      if (lastSegmentIndexRef.current !== -1 && currentSegIdx !== lastSegmentIndexRef.current) {
-        const speed = 1 - t;
-        const vol = 0.08 + speed * 0.25;
-        playTick(vol, now);
-      }
-      lastSegmentIndexRef.current = currentSegIdx;
+      playTick(elapsed);
 
       if (wheelRef.current) {
         wheelRef.current.style.transform = `rotate(${currentDeg}deg)`;
